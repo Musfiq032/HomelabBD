@@ -21,3 +21,8 @@ def is_link(cell):
 def is_number(cell):
     from decimal import Decimal
     return isinstance(cell, (int, float, Decimal)) and not isinstance(cell, bool)
+
+
+@register.filter
+def get_item(mapping, key):
+    return mapping.get(key, key) if hasattr(mapping, "get") else key

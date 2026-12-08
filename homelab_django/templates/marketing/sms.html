@@ -1,0 +1,47 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}SMS মার্কেটিং{% endblock %}
+{% block staff_content %}
+<h1>SMS মার্কেটিং</h1>
+{% include "marketing/_tabs.html" %}
+<div class="grid-2 wide-left">
+  <div>
+    {% if preview %}
+    <div class="card confirm-card">
+      <h3>পাঠানোর আগে দেখে নিন</h3>
+      <div class="stats compact">
+        <div class="stat"><span>সঠিক নম্বর</span><strong>{{ preview.numbers }}</strong></div>
+        <div class="stat"><span>প্রতি নম্বরে SMS</span><strong>{{ preview.parts }}</strong></div>
+        <div class="stat"><span>মোট SMS খরচ</span><strong>{{ preview.total }}</strong></div>
+      </div>
+      {% if preview.invalid %}<p class="notice-error small">ভুল নম্বর ({{ preview.invalid|length }}টি, বাদ যাবে): {{ preview.invalid|join:", "|truncatechars:300 }}</p>{% endif %}
+      {% if preview.duplicates %}<p class="small muted">একই নম্বর একাধিকবার ছিল ({{ preview.duplicates|length }}টি), একবারই যাবে।</p>{% endif %}
+      <p class="small"><strong>বার্তা:</strong> {{ form.message.value|linebreaksbr }}</p>
+      <form method="post">{% csrf_token %}
+        <input type="hidden" name="numbers" value="{{ preview.valid|join:',' }}">
+        <input type="hidden" name="message" value="{{ form.message.value }}">
+        <input type="hidden" name="note" value="{{ form.note.value|default_if_none:'' }}">
+        <input type="hidden" name="confirm" value="1">
+        <button class="btn btn-primary">হ্যাঁ, {{ preview.numbers }}টি নম্বরে পাঠান</button>
+        <a class="btn btn-outline" href="{% url 'marketing:sms' %}">বাতিল</a>
+      </form>
+    </div>
+    {% endif %}
+    <form method="post" novalidate {% if preview %}hidden{% endif %}>{% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <p class="small muted" data-sms-count></p>
+      <button class="btn btn-primary">যাচাই করুন</button>
+    </form>
+  </div>
+  <aside class="card">
+    <h3>গ্রাহকের নম্বর বসান</h3>
+    <p class="small"><a class="btn btn-outline btn-sm" href="?source=accounts">অ্যাকাউন্ট আছে এমন সব গ্রাহক</a></p>
+    <form method="get" class="small"><input type="hidden" name="source" value="orders">
+      <p>এই সময়ে যাঁরা অর্ডার করেছেন:</p>
+      {{ range_form.start }} {{ range_form.end }}
+      <button class="btn btn-outline btn-sm" style="margin-top:8px">নম্বর বসান</button>
+    </form>
+    <p class="muted small" style="margin-top:12px">প্রমোশনাল SMS-এ সবসময় প্রতিষ্ঠানের নাম দিন। বাংলায় ৭০ অক্ষরে, ইংরেজিতে ১৬০ অক্ষরে এক SMS ধরা হয়।</p>
+  </aside>
+</div>
+{{ drafts|json_script:"sms-drafts" }}
+{% endblock %}

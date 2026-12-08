@@ -18,8 +18,10 @@
     <tr class="subtotal"><td>মোট লাভ (অন্যান্য খরচের আগে)</td><td class="num">৳{{ s.gross|floatformat:0|intcomma }}</td></tr>
 
     <tr class="head"><td colspan="2">অন্যান্য খরচ</td></tr>
+    <tr><td>কর্মচারীর বেতন</td><td class="num">৳{{ s.salaries|floatformat:0|intcomma }}</td></tr>
+    {% if s.bonuses %}<tr><td>বোনাস</td><td class="num">৳{{ s.bonuses|floatformat:0|intcomma }}</td></tr>{% endif %}
     {% for e in s.expenses %}<tr><td>{{ e.category__name }}</td><td class="num">৳{{ e.t|floatformat:0|intcomma }}</td></tr>
-    {% empty %}<tr><td class="muted">এই সময়ে কোনো খরচ লেখা হয়নি</td><td class="num">৳0</td></tr>{% endfor %}
+    {% endfor %}
     <tr class="total"><td>মোট অন্যান্য খরচ</td><td class="num">৳{{ s.other|floatformat:0|intcomma }}</td></tr>
 
     <tr class="net {% if s.net < 0 %}loss{% endif %}"><td>নিট {% if s.net < 0 %}ক্ষতি{% else %}লাভ{% endif %}</td><td class="num">৳{{ s.net_abs|floatformat:0|intcomma }}</td></tr>
@@ -33,5 +35,5 @@
     <tr><td>এখনো বকেয়া</td><td class="num">৳{{ s.orders.due|floatformat:0|intcomma }}</td></tr>
   </table>
 </div>
-<p class="muted small">হিসাব নগদভিত্তিক: এই তারিখগুলোর মধ্যে যত টাকা আসলে এসেছে বা গেছে। ল্যাব বিল ও কমিশন যেদিন লেখা হয়েছে সেই তারিখে, সংগ্রহকারীর পারিশ্রমিক যেদিন পরিশোধিত হয়েছে সেই তারিখে ধরা হয়েছে।</p>
+<p class="muted small">হিসাব নগদভিত্তিক: এই তারিখগুলোর মধ্যে যত টাকা আসলে এসেছে বা গেছে। ল্যাব বিল ও কমিশন যেদিন লেখা হয়েছে সেই তারিখে, সংগ্রহকারীর পারিশ্রমিক যেদিন পরিশোধিত হয়েছে সেই তারিখে ধরা হয়েছে। কর্মচারীর বেতন HR পেজ থেকে নিজে থেকেই আসে, তাই খরচের খাতে বেতন আবার লিখবেন না।</p>
 {% endblock %}

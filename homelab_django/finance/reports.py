@@ -48,7 +48,7 @@ def income_statement(start, end, params=None):
 
     আয় = গ্রাহকের কাছ থেকে জমা + ল্যাব থেকে পাওয়া কমিশন
     সরাসরি খরচ = রিফান্ড + ল্যাব বিল + সংগ্রহকারীর পারিশ্রমিক (পরিশোধিত)
-    অন্যান্য খরচ = খরচের খাত অনুযায়ী (অফিস, ভাড়া, বেতন ইত্যাদি)
+    অন্যান্য খরচ = কর্মচারীর বেতন ও বোনাস (HR পেজ থেকে) + খরচের খাত অনুযায়ী (অফিস, ভাড়া ইত্যাদি)
     """
     payments = Payment.objects.filter(**in_days("created_at", start, end))
     paid_orders = Order.objects.filter(pk__in=payments.values("order_id"))
@@ -59,7 +59,10 @@ def income_statement(start, end, params=None):
     provider = _sum(ProviderAssignment.objects.filter(is_paid=True, **in_days("paid_at", start, end)), "amount")
     expenses = list(Expense.objects.filter(expense_date__range=(start, end)).values("category__name")
                     .annotate(t=Sum("amount")).order_by("-t"))
-    other = sum((e["t"] for e in expenses), ZERO)
+    from hr.models import Bonus, SalaryPayment
+    salaries = _sum(SalaryPayment.objects.filter(**in_days("created_at", start, end)), "amount")
+    bonuses = _sum(Bonus.objects.filter(is_paid=True, **in_days("created_at", start, end)), "amount")
+    other = sum((e["t"] for e in expenses), ZERO) + salaries + bonuses
     revenue = received + commission
     direct = refunds + lab_bills + provider
     return {
@@ -70,7 +73,7 @@ def income_statement(start, end, params=None):
         "received": received, "commission": commission, "revenue": revenue,
         "refunds": refunds, "lab_bills": lab_bills, "provider": provider, "direct": direct,
         "gross": revenue - direct,
-        "expenses": expenses, "other": other,
+        "expenses": expenses, "salaries": salaries, "bonuses": bonuses, "other": other,
         "net": revenue - direct - other,
         "net_abs": abs(revenue - direct - other),
     }
@@ -249,6 +252,71 @@ def provider_payments(start, end, params=None):
                  summary=[(p["provider__name"], p["t"], MONEY) for p in by_p])
 
 
+# ------------------------------------------------------------------ HR (পুরনো hr/reports-&-printing)
+def _month_label(m, y):
+    from hr.forms import MONTH_NAMES
+    return f"{MONTH_NAMES.get(m, m)} {y}"
+
+
+def _months_in(start, end):
+    """start-end-এর মধ্যে পড়া (মাস, বছর) জোড়াগুলোর শর্ত।"""
+    from django.db.models import Q as _Q
+    q = _Q(pk__in=[])
+    y, m = start.year, start.month
+    while (y, m) <= (end.year, end.month):
+        q |= _Q(year=y, month=m)
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    return q
+
+
+def salary_sheet(start, end, params=None):
+    """যেসব মাসের বেতন শিট এই সময়ের মধ্যে পড়ে (পুরনো salary-entry-wise)।"""
+    from hr.models import Salary
+    qs = Salary.objects.filter(_months_in(start, end)).select_related("employee", "employee__designation").order_by(
+        "year", "month", "employee__employee_id")
+    rows = [[_month_label(s.month, s.year), s.employee.employee_id, s.employee.name, s.employee.designation.name,
+             s.salary, s.deduction, s.net_salary, s.paid, s.due] for s in qs]
+    return Table([("মাস", TEXT), ("আইডি", TEXT), ("নাম", TEXT), ("পদবি", TEXT), ("বেতন", MONEY), ("কর্তন", MONEY),
+                  ("নিট", MONEY), ("পরিশোধিত", MONEY), ("বকেয়া", MONEY)], rows,
+                 ["মোট", "", f"{len(rows)}জন", "", _sum(qs, "salary"), _sum(qs, "deduction"), _sum(qs, "net_salary"),
+                  _sum(qs, "paid"), _sum(qs, "due")])
+
+
+def salary_summary(start, end, params=None):
+    """মাস অনুযায়ী মোট বেতন (পুরনো salary-summary)।"""
+    from hr.models import Salary
+    groups = (Salary.objects.filter(_months_in(start, end)).values("year", "month")
+              .annotate(n=Count("id"), net=Sum("net_salary"), paid=Sum("paid"), due=Sum("due")).order_by("year", "month"))
+    rows = [[_month_label(g["month"], g["year"]), g["n"], g["net"], g["paid"], g["due"]] for g in groups]
+    tot = lambda k: sum((g[k] or ZERO for g in groups), ZERO)  # noqa: E731
+    return Table([("মাস", TEXT), ("কর্মচারী", INT), ("নিট বেতন", MONEY), ("পরিশোধিত", MONEY), ("বকেয়া", MONEY)],
+                 rows, ["মোট", sum(g["n"] for g in groups), tot("net"), tot("paid"), tot("due")])
+
+
+def salary_payments(start, end, params=None):
+    """এই সময়ে আসলে কত বেতন দেওয়া হলো (পুরনো salary-payment-wise)।"""
+    from hr.models import SalaryPayment
+    qs = (SalaryPayment.objects.filter(**in_days("created_at", start, end))
+          .select_related("salary", "salary__employee", "created_by").order_by("created_at"))
+    rows = [[_local(p.created_at), p.salary.employee.name, _month_label(p.salary.month, p.salary.year),
+             p.get_type_display(), p.get_method_display(), p.created_by.name if p.created_by else "", p.amount]
+            for p in qs]
+    return Table([("সময়", TEXT), ("কর্মচারী", TEXT), ("কোন মাসের", TEXT), ("ধরন", TEXT), ("মাধ্যম", TEXT),
+                  ("কে দিলেন", TEXT), ("টাকা", MONEY)], rows, ["মোট", "", "", "", "", "", _sum(qs, "amount")])
+
+
+def bonus_report(start, end, params=None):
+    from hr.models import Bonus
+    qs = (Bonus.objects.filter(is_paid=True, **in_days("created_at", start, end))
+          .select_related("employee", "bonus_type", "created_by").order_by("created_at"))
+    rows = [[_local(b.created_at), b.employee.name, b.bonus_type.name, b.get_method_display(),
+             b.created_by.name if b.created_by else "", b.amount] for b in qs]
+    by_type = qs.values("bonus_type__name").annotate(t=Sum("amount")).order_by("-t")
+    return Table([("সময়", TEXT), ("কর্মচারী", TEXT), ("বোনাস", TEXT), ("মাধ্যম", TEXT), ("কে দিলেন", TEXT),
+                  ("টাকা", MONEY)], rows, ["মোট", "", "", "", "", _sum(qs, "amount")],
+                 summary=[(b["bonus_type__name"], b["t"], MONEY) for b in by_type])
+
+
 # ------------------------------------------------------------------ তালিকা
 # (slug, শিরোনাম, ফাংশন, কোন রোল দেখতে পারে: "finance" বা "orders")
 REPORTS = [
@@ -267,6 +335,10 @@ REPORTS = [
     ("commissions", "প্রাপ্ত কমিশন", commission_report, "finance"),
     ("provider-assignments", "সংগ্রহকারীর কাজ", provider_assignments, "orders"),
     ("provider-payments", "সংগ্রহকারীর পারিশ্রমিক (পরিশোধিত)", provider_payments, "finance"),
+    ("salary-sheet", "বেতন শিট (মাস অনুযায়ী)", salary_sheet, "hr"),
+    ("salary-summary", "বেতনের মাসিক সারাংশ", salary_summary, "hr"),
+    ("salary-payments", "বেতন প্রদান", salary_payments, "hr"),
+    ("bonuses", "বোনাস প্রদান", bonus_report, "hr"),
 ]
 REPORT_MAP = {slug: (title, fn, access) for slug, title, fn, access in REPORTS}
 

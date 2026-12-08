@@ -1,0 +1,46 @@
+{% extends "staff/base_staff.html" %}
+{% load humanize finance_tags %}
+{% block title %}{{ emp.name }}{% endblock %}
+{% block staff_content %}
+<div class="section-head">
+  <div><a class="small" href="{% url 'hr:employees' %}">← সব কর্মচারী</a><h1 style="margin:4px 0 0">{{ emp.name }} <span class="tag">{{ emp.employee_id }}</span></h1></div>
+  <a class="btn btn-outline btn-sm" href="{% url 'admin:hr_employee_change' emp.pk %}">তথ্য বদলান</a>
+</div>
+<div class="detail">
+  <div>
+    <div class="card">
+      <div class="kv">
+        <span>বিভাগ</span><strong>{{ emp.department.name }}</strong>
+        <span>পদবি</span><strong>{{ emp.designation.name }}</strong>
+        <span>মোবাইল</span><strong>{{ emp.contact_no }}</strong>
+        <span>যোগদান</span><strong>{{ emp.date_of_joining|date:"d M Y" }}</strong>
+        <span>মূল বেতন</span><strong>৳{{ emp.base_salary|floatformat:0|intcomma }}</strong>
+        <span>বর্তমান বেতন</span><strong>৳{{ emp.salary|floatformat:0|intcomma }}</strong>
+        <span>অবস্থা</span><strong>{{ emp.get_status_display }}</strong>
+      </div>
+    </div>
+    <h3 style="margin-top:20px">মাসিক বেতন</h3>
+    <table class="table compact">
+      <thead><tr><th>মাস</th><th class="num">নিট</th><th class="num">পরিশোধিত</th><th class="num">বকেয়া</th></tr></thead>
+      <tbody>{% for s in salaries %}<tr><td>{{ month_names|get_item:s.month }} {{ s.year }}</td><td class="num">৳{{ s.net_salary|floatformat:0|intcomma }}</td><td class="num">৳{{ s.paid|floatformat:0|intcomma }}</td><td class="num">{% if s.due %}<strong>৳{{ s.due|floatformat:0|intcomma }}</strong>{% else %}-{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">এখনো কোনো বেতন দেওয়া হয়নি।</td></tr>{% endfor %}</tbody>
+    </table>
+    <h3 style="margin-top:20px">বোনাস</h3>
+    <table class="table compact">
+      <tbody>{% for b in bonuses %}<tr><td>{{ b.created_at|date:"d M Y" }}</td><td>{{ b.bonus_type.name }}</td><td class="num">৳{{ b.amount|floatformat:0|intcomma }}</td></tr>
+      {% empty %}<tr><td class="muted">কোনো বোনাস নেই।</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+  <aside>
+    <div class="card">
+      <h3>বেতন বাড়ান / কমান</h3>
+      <form method="post" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}<button class="btn btn-primary btn-sm">সংরক্ষণ</button></form>
+    </div>
+    <div class="card" style="margin-top:16px">
+      <h3>বেতন পরিবর্তনের ইতিহাস</h3>
+      <ul class="plain small">{% for c in changes %}<li>{{ c.created_at|date:"d M Y" }}: <strong>{{ c.get_kind_display }}</strong> ৳{{ c.previous_salary|floatformat:0 }} → ৳{{ c.new_salary|floatformat:0 }}{% if c.reason %} ({{ c.reason }}){% endif %}</li>
+      {% empty %}<li class="muted">কোনো পরিবর্তন নেই।</li>{% endfor %}</ul>
+    </div>
+  </aside>
+</div>
+{% endblock %}

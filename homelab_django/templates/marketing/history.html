@@ -1,0 +1,15 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}SMS ইতিহাস{% endblock %}
+{% block staff_content %}
+<h1>SMS মার্কেটিং</h1>
+{% include "marketing/_tabs.html" %}
+<div class="chips"><span class="chip">মোট পাঠানো নম্বর: <strong>{{ totals.n|default:0 }}</strong></span><span class="chip">মোট SMS: <strong>{{ totals.sms|default:0 }}</strong></span></div>
+<table class="table compact">
+  <thead><tr><th>সময়</th><th>বার্তা</th><th class="num">নম্বর</th><th class="num">SMS</th><th>ফল</th><th>কে পাঠালেন</th></tr></thead>
+  <tbody>{% for l in page_obj %}<tr class="{% if not l.is_success %}row-warn{% endif %}"><td>{{ l.created_at|date:"d M Y, h:i A" }}</td><td class="small">{{ l.message|truncatechars:90 }}{% if l.note %}<br><span class="muted">{{ l.note }}</span>{% endif %}</td>
+    <td class="num">{{ l.total_numbers }}</td><td class="num">{{ l.sms_count }}</td><td>{% if l.is_success %}সফল{% else %}<strong>ব্যর্থ</strong>{% endif %}</td><td>{{ l.created_by.name|default:"-" }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="muted">এখনো কোনো SMS পাঠানো হয়নি।</td></tr>{% endfor %}</tbody>
+</table>
+{% include "partials/pagination.html" %}
+<p class="muted small">এখানে OTP ও অর্ডারের স্বয়ংক্রিয় SMS নেই, শুধু মার্কেটিং SMS।</p>
+{% endblock %}

@@ -22,6 +22,16 @@
       <a href="{% url 'finance:commissions' %}" class="{% if n == 'commissions' %}active{% endif %}">ল্যাবের কমিশন</a>
       <a href="{% url 'finance:expenses' %}" class="{% if n == 'expenses' %}active{% endif %}">খরচ</a>
     {% endif %}
+    {% if can_hr %}
+      <span class="nav-label">HR</span>
+      <a href="{% url 'hr:employees' %}" class="{% if n == 'employees' or n == 'employee_detail' %}active{% endif %}">কর্মচারী</a>
+      <a href="{% url 'hr:salaries' %}" class="{% if n == 'salaries' %}active{% endif %}">বেতন</a>
+      <a href="{% url 'hr:bonuses' %}" class="{% if n == 'bonuses' %}active{% endif %}">বোনাস</a>
+    {% endif %}
+    {% if can_marketing %}
+      <span class="nav-label">মার্কেটিং</span>
+      <a href="{% url 'marketing:sms' %}" class="{% if n == 'sms' or n == 'drafts' or n == 'history' %}active{% endif %}">SMS মার্কেটিং</a>
+    {% endif %}
     {% if user.role == "provider" %}
       <a href="{% url 'staff:my_collections' %}" class="{% if n == 'my_collections' %}active{% endif %}">আমার সংগ্রহ</a>
     {% endif %}

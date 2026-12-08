@@ -293,3 +293,7 @@ details.action form { margin-top: 12px; }
 @media (max-width: 800px) { .grid-2.wide-left { grid-template-columns: 1fr; } }
 .filters select { flex: 1 1 180px; width: auto; }
 .filters .btn { align-self: center; }
+.stats.compact { margin-bottom: 12px; }
+.confirm-card { border-color: var(--sky); margin-bottom: 16px; }
+.inline-pay select { width: auto; flex: 0 0 auto; }
+.inline-pay .btn { white-space: nowrap; }
