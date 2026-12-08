@@ -195,7 +195,7 @@ def upload_prescription(request):
             p.customer = p.created_by = request.user
         p.save()
         Notification.objects.create(message=f"নতুন প্রেসক্রিপশন: {p.name} ({p.contact_no})",
-                                    link=f"/office/orders/prescription/{p.pk}/change/",
+                                    link="/staff/prescriptions/",
                                     audience=Notification.Audience.ADMIN)
         messages.success(request, "প্রেসক্রিপশন পেয়েছি। আমাদের টিম শিগগিরই আপনাকে ফোন করবে।")
         return redirect("orders:upload_prescription")

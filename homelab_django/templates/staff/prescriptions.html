@@ -1,0 +1,19 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}প্রেসক্রিপশন{% endblock %}
+{% block staff_content %}
+<h1>প্রেসক্রিপশন</h1>
+<div class="tabs">
+  <a href="?tab=pending" class="{% if tab == 'pending' %}active{% endif %}">অপেক্ষমাণ</a>
+  <a href="?tab=resolved" class="{% if tab == 'resolved' %}active{% endif %}">সমাধান হয়েছে</a>
+</div>
+<table class="table compact">
+  <thead><tr><th>সময়</th><th>নাম</th><th>মোবাইল</th><th>ফাইল</th><th></th></tr></thead>
+  <tbody>
+  {% for p in items %}
+    <tr><td>{{ p.created_at|date:"d M, h:i A" }}</td><td>{{ p.name }}</td><td><a href="tel:{{ p.contact_no }}">{{ p.contact_no }}</a></td>
+      <td><a href="{{ p.image.url }}" target="_blank">দেখুন</a></td>
+      <td>{% if p.status == "pending" %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ p.pk }}"><a class="btn btn-sm btn-outline" href="{% url 'staff:order_create' %}">অর্ডার তৈরি</a> <button class="btn btn-sm btn-primary">সমাধান হয়েছে</button></form>{% else %}{{ p.resolved_by.name|default:"" }}{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">কিছু নেই।</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

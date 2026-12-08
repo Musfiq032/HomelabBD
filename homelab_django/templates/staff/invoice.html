@@ -1,0 +1,48 @@
+{% load static %}<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><title>ইনভয়েস #{{ order.order_id }}</title>
+<link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@600;700&family=Hind+Siliguri:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  body { font-family: "Hind Siliguri", sans-serif; color: #0E2235; margin: 0; padding: 24px; font-size: 14px; }
+  .inv { max-width: 760px; margin: auto; }
+  header { display: flex; justify-content: space-between; align-items: center; border-bottom: 3px solid #0975BC; padding-bottom: 12px; }
+  header .brand { display: flex; gap: 10px; align-items: center; font: 700 1.4rem "Anek Bangla", sans-serif; }
+  header img { width: 44px; }
+  h2 { font: 700 1.1rem "Anek Bangla", sans-serif; margin: 0; }
+  .oid { font: 700 1.6rem "Anek Bangla", sans-serif; color: #0975BC; letter-spacing: 1px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid #D5E5F2; text-align: left; }
+  th { background: #EAF4FB; }
+  .num { text-align: right; }
+  .tot td { font-weight: 700; }
+  .foot { margin-top: 24px; font-size: 12px; color: #56697D; border-top: 1px solid #D5E5F2; padding-top: 8px; }
+  .stamp { display: inline-block; border: 2px solid #1F7A52; color: #1F7A52; padding: 2px 10px; border-radius: 6px; font-weight: 700; }
+  .stamp.due { border-color: #C4141B; color: #C4141B; }
+  @media print { .no-print { display: none; } body { padding: 0; } }
+</style></head>
+<body><div class="inv">
+  <p class="no-print"><button onclick="window.print()">প্রিন্ট করুন</button></p>
+  <header>
+    <div class="brand"><img src="{% static 'img/logo-mark.svg' %}" alt=""> {{ site_name }}<br></div>
+    <div style="text-align:right"><div class="oid">#{{ order.order_id }}</div><small>{{ order.created_at|date:"d M Y" }}</small></div>
+  </header>
+  <div class="grid">
+    <div><h2>রোগী</h2>{{ order.patient_name }}{% if order.age_years %}, {{ order.age_years }} বছর{% endif %}{% if order.gender %}, {{ order.get_gender_display }}{% endif %}<br>{{ order.contact_no }}<br>{{ order.address }}{% if order.thana %}, {{ order.thana }}{% endif %}</div>
+    <div><h2>সংগ্রহ</h2>{{ order.sample_collection_date|date:"d M Y" }}, {{ order.get_time_slot_display }}<br>ল্যাব: {{ order.lab.name }}<br>রিপোর্ট: {{ order.get_report_mode_display }}</div>
+  </div>
+  <table>
+    <thead><tr><th>#</th><th>টেস্ট</th><th class="num">দাম</th></tr></thead>
+    <tbody>
+      {% for i in items %}<tr><td>{{ forloop.counter }}</td><td>{{ i.service.name }}</td><td class="num">৳{{ i.price|floatformat:0 }}</td></tr>{% endfor %}
+      <tr><td></td><td class="num">টেস্টের দাম</td><td class="num">৳{{ order.subtotal|floatformat:0 }}</td></tr>
+      {% if order.discount_amount %}<tr><td></td><td class="num">ছাড়</td><td class="num">- ৳{{ order.discount_amount|floatformat:0 }}</td></tr>{% endif %}
+      <tr><td></td><td class="num">কালেকশন চার্জ</td><td class="num">৳{{ order.collection_charge|floatformat:0 }}</td></tr>
+      <tr><td></td><td class="num">ম্যাটেরিয়াল</td><td class="num">৳{{ order.material_cost|floatformat:0 }}</td></tr>
+      <tr class="tot"><td></td><td class="num">মোট</td><td class="num">৳{{ order.total|floatformat:0 }}</td></tr>
+      <tr><td></td><td class="num">জমা</td><td class="num">৳{{ order.received_amount|floatformat:0 }}</td></tr>
+      <tr class="tot"><td></td><td class="num">বকেয়া</td><td class="num">৳{{ order.due|floatformat:0 }}</td></tr>
+    </tbody>
+  </table>
+  <p style="margin-top:12px"><span class="stamp {% if order.due %}due{% endif %}">{{ order.get_payment_status_display }}</span></p>
+  <div class="foot">রিপোর্ট দেখতে: {{ request.scheme }}://{{ request.get_host }}/track/ · অর্ডার আইডি ও মোবাইল নম্বর দিন। হটলাইন: {{ site_phone }}<br>রিপোর্টের ফলাফল বুঝতে সবসময় আপনার চিকিৎসকের পরামর্শ নিন। প্রিন্ট: {{ printed_at|date:"d M Y, h:i A" }}</div>
+</div></body></html>

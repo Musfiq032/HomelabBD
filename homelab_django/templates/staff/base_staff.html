@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% load static %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<div class="staff-layout">
+  <aside class="staff-nav no-print">
+    {% with n=request.resolver_match.url_name %}
+    {% if user.is_staff %}
+      <a href="{% url 'staff:dashboard' %}" class="{% if n == 'dashboard' %}active{% endif %}">ড্যাশবোর্ড</a>
+      <a href="{% url 'staff:order_list' %}" class="{% if n == 'order_list' or n == 'order_detail' %}active{% endif %}">অর্ডার</a>
+      <a href="{% url 'staff:order_create' %}" class="{% if n == 'order_create' %}active{% endif %}">+ ফোনের অর্ডার</a>
+      <a href="{% url 'staff:assignments' %}" class="{% if n == 'assignments' %}active{% endif %}">সংগ্রহকারী ও বিল</a>
+      <a href="{% url 'staff:prescriptions' %}" class="{% if n == 'prescriptions' %}active{% endif %}">প্রেসক্রিপশন</a>
+    {% endif %}
+    {% if user.role == "provider" %}
+      <a href="{% url 'staff:my_collections' %}" class="{% if n == 'my_collections' %}active{% endif %}">আমার সংগ্রহ</a>
+    {% endif %}
+      <a href="{% url 'staff:notifications' %}" class="{% if n == 'notifications' %}active{% endif %}">নোটিফিকেশন <span class="count" data-unread hidden></span></a>
+    {% if user.is_staff %}
+      <hr>
+      <a href="{% url 'admin:index' %}">অফিস প্যানেল (সব ডাটা)</a>
+    {% endif %}
+    {% endwith %}
+  </aside>
+  <div class="staff-main">
+    {% block staff_content %}{% endblock %}
+  </div>
+</div>
+<div class="toast" data-toast hidden></div>
+{% endblock %}
+{% block scripts %}
+<script>
+  window.HOMELAB_POLL = {url: "{% url 'staff:notifications_poll' %}", sound: "{% static 'audio/notification.mp3' %}"};
+</script>
+<script src="{% static 'js/staff.js' %}" defer></script>
+{% endblock %}

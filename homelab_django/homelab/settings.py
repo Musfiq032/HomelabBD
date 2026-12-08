@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     "finance",
     "hr",
     "marketing",
+    "staff",
 ]
 
 MIDDLEWARE = [

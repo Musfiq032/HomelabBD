@@ -1,0 +1,31 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}সংগ্রহকারী{% endblock %}
+{% block staff_content %}
+<h1>সংগ্রহকারী ও তাঁদের বিল</h1>
+<div class="tabs">
+  <a href="?tab=active{% if selected_provider %}&provider={{ selected_provider }}{% endif %}" class="{% if tab == 'active' %}active{% endif %}">চলমান কাজ</a>
+  <a href="?tab=unpaid{% if selected_provider %}&provider={{ selected_provider }}{% endif %}" class="{% if tab == 'unpaid' %}active{% endif %}">বিল বাকি</a>
+  <a href="?tab=paid{% if selected_provider %}&provider={{ selected_provider }}{% endif %}" class="{% if tab == 'paid' %}active{% endif %}">বিল পরিশোধিত</a>
+  <a href="?tab=all{% if selected_provider %}&provider={{ selected_provider }}{% endif %}" class="{% if tab == 'all' %}active{% endif %}">সব</a>
+</div>
+<form class="toolbar" method="get"><input type="hidden" name="tab" value="{{ tab }}">
+  <select name="provider" onchange="this.form.submit()"><option value="">সব সংগ্রহকারী</option>{% for p in providers %}<option value="{{ p.pk }}" {% if p.pk == selected_provider %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select>
+</form>
+<form method="post">{% csrf_token %}
+<table class="table compact">
+  <thead><tr>{% if tab == 'unpaid' %}<th></th>{% endif %}<th>অর্ডার</th><th>সংগ্রহকারী</th><th>তারিখ</th><th>অবস্থা</th><th class="num">পারিশ্রমিক</th></tr></thead>
+  <tbody>
+  {% for a in assignments %}
+    <tr>{% if tab == 'unpaid' %}<td><input type="checkbox" name="ids" value="{{ a.pk }}" checked></td>{% endif %}
+      <td><a href="{% url 'staff:order_detail' a.order.order_id %}">#{{ a.order.order_id }}</a><br><small class="muted">{{ a.order.patient_name }}</small></td>
+      <td>{{ a.provider.name }}</td><td>{{ a.scheduled_date|date:"d M" }} · {{ a.get_time_slot_display }}</td>
+      <td>{{ a.get_status_display }}{% if a.is_paid %} · বিল পরিশোধিত{% endif %}</td><td class="num">৳{{ a.amount|floatformat:0 }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="muted">কিছু নেই।</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% if tab == 'unpaid' and assignments %}
+  <p style="margin-top:12px">মোট বাকি: <strong>৳{{ unpaid_total|floatformat:0 }}</strong></p>
+  <button class="btn btn-primary btn-sm" name="action" value="pay">বাছাই করাগুলো পরিশোধিত হিসেবে চিহ্নিত করুন</button>
+{% endif %}
+</form>
+{% endblock %}

@@ -1,0 +1,9 @@
+<details class="action" {% if open_action == name %}open{% endif %}>
+  <summary>{{ title }}</summary>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <input type="hidden" name="action" value="{{ name }}">
+    {% include "partials/form_fields.html" %}
+    <button class="btn btn-sm {% if danger %}btn-danger{% else %}btn-primary{% endif %}" type="submit">{{ button }}</button>
+  </form>
+</details>

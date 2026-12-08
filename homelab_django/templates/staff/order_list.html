@@ -1,0 +1,18 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}অর্ডার{% endblock %}
+{% block staff_content %}
+<div class="section-head"><h1>অর্ডার</h1><a class="btn btn-primary btn-sm" href="{% url 'staff:order_create' %}">+ ফোনের অর্ডার</a></div>
+<div class="tabs">
+  <a href="{% url 'staff:order_list' %}" class="{% if not form.status.value %}active{% endif %}">সব</a>
+  {% for key, label, n in status_tabs %}<a href="?status={{ key }}" class="{% if form.status.value == key %}active{% endif %}">{{ label }} <small>{{ n }}</small></a>{% endfor %}
+</div>
+<form class="toolbar filters" method="get">
+  {{ form.q }}
+  <input type="hidden" name="status" value="{{ form.status.value|default:'' }}">
+  {{ form.date }}
+  <label class="inline">{{ form.due }} {{ form.due.label }}</label>
+  <button class="btn btn-primary btn-sm" type="submit">খুঁজুন</button>
+</form>
+{% include "staff/_order_table.html" with orders=page_obj %}
+{% include "partials/pagination.html" %}
+{% endblock %}
