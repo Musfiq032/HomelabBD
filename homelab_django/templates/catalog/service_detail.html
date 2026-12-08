@@ -36,9 +36,21 @@
         {% endif %}
       </div>
       <aside class="card">
-        <span class="muted small">শুরু</span>
-        <span class="price">{% if service.lowest_price %}৳{{ service.lowest_price|floatformat:0 }}{% else %}কল করুন{% endif %}</span>
-        <a class="btn btn-primary btn-block" href="tel:{{ site_phone|cut:'-' }}">ফোনে বুক করুন</a>
+        {% if prices %}
+        <form method="post" action="{% url 'orders:cart_add_service' service.pk %}">
+          {% csrf_token %}
+          <strong>ল্যাব বেছে নিন</strong>
+          <div class="price-options">
+            {% for p in prices %}
+            <label class="price-option"><span><input type="radio" name="lab" value="{{ p.lab.pk }}" {% if forloop.first %}checked{% endif %}> {{ p.lab.name }}</span><strong>৳{{ p.price|floatformat:0 }}</strong></label>
+            {% endfor %}
+          </div>
+          <button class="btn btn-primary btn-block" type="submit" name="then" value="checkout">বুক করুন</button>
+          <button class="btn btn-outline btn-block" type="submit" style="margin-top:8px">কার্টে যোগ করুন</button>
+        </form>
+        {% else %}
+          <a class="btn btn-primary btn-block" href="tel:{{ site_phone|cut:'-' }}">ফোনে বুক করুন</a>
+        {% endif %}
         <p class="muted small">সকাল ৮টা থেকে রাত ৮টা, ঘরে এসে স্যাম্পল নেওয়া হয়।</p>
         {% if packages %}
           <hr style="border:0;border-top:1px solid var(--line);width:100%">

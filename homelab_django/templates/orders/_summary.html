@@ -1,0 +1,9 @@
+{# কার্ট ও চেকআউট দুই পেজেই একই হিসাবের বাক্স #}
+<table class="summary">
+  <tr><td>টেস্টের দাম</td><td class="num">৳{{ s.subtotal|floatformat:0 }}</td></tr>
+  {% if s.package_discount %}<tr><td>প্যাকেজ ছাড়</td><td class="num">- ৳{{ s.package_discount|floatformat:0 }}</td></tr>{% endif %}
+  {% if coupon_discount %}<tr><td>কুপন ছাড় ({{ s.coupon_code }})</td><td class="num">- ৳{{ coupon_discount|floatformat:0 }}</td></tr>{% endif %}
+  <tr><td>কালেকশন চার্জ</td><td class="num">৳{{ s.collection_charge|floatformat:0 }}</td></tr>
+  <tr><td>ম্যাটেরিয়াল খরচ</td><td class="num">৳{{ s.material_cost|floatformat:0 }}</td></tr>
+  <tr class="total"><td>মোট</td><td class="num">৳{{ grand_total|floatformat:0 }}</td></tr>
+</table>

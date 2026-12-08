@@ -7,6 +7,7 @@ from django.urls import include, path
 urlpatterns = [
     path("office/", admin.site.urls),  # স্টাফ প্যানেল (Django Admin)
     path("accounts/", include("accounts.urls")),
+    path("", include("orders.urls")),
     path("", include("catalog.urls")),
     path("", include("core.urls")),
 ]

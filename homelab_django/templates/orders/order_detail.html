@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}অর্ডার #{{ order.order_id }}{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap">
+  <h1>অর্ডার #{{ order.order_id }}</h1>
+  {% if order.status == "canceled" %}
+    <p class="notice">এই অর্ডারটি বাতিল করা হয়েছে।</p>
+  {% else %}
+  <ol class="progress">
+    {% for key, label in steps %}
+      <li class="{% if forloop.counter0 < step_index %}done{% elif forloop.counter0 == step_index %}current{% endif %}">{{ label }}</li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+  <div class="detail">
+    <div>
+      <table class="table">
+        <thead><tr><th>টেস্ট</th><th>রিপোর্ট</th><th class="num">দাম</th></tr></thead>
+        <tbody>
+        {% for i in items %}
+          <tr><td>{{ i.service.name }}</td><td>{{ i.get_report_status_display }}</td><td class="num">৳{{ i.price|floatformat:0 }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      <div class="card" style="margin-top:20px">
+        <h3>স্যাম্পল সংগ্রহ</h3>
+        <p>{{ order.patient_name }}{% if order.age_years %}, {{ order.age_years }} বছর{% endif %} · {{ order.contact_no }}<br>
+           {{ order.address }}{% if order.thana %}, {{ order.thana }}{% endif %}<br>
+           {{ order.sample_collection_date|date:"d M Y" }}, {{ order.get_time_slot_display }}<br>
+           ল্যাব: {{ order.lab.name }} · রিপোর্ট: {{ order.get_report_mode_display }}</p>
+      </div>
+    </div>
+    <aside class="card">
+      <h3>হিসাব</h3>
+      <table class="summary">
+        <tr><td>টেস্টের দাম</td><td class="num">৳{{ order.subtotal|floatformat:0 }}</td></tr>
+        {% if order.discount_amount %}<tr><td>ছাড়</td><td class="num">- ৳{{ order.discount_amount|floatformat:0 }}</td></tr>{% endif %}
+        <tr><td>কালেকশন চার্জ</td><td class="num">৳{{ order.collection_charge|floatformat:0 }}</td></tr>
+        <tr><td>ম্যাটেরিয়াল খরচ</td><td class="num">৳{{ order.material_cost|floatformat:0 }}</td></tr>
+        <tr class="total"><td>মোট</td><td class="num">৳{{ order.total|floatformat:0 }}</td></tr>
+        <tr><td>পরিশোধিত</td><td class="num">৳{{ order.received_amount|floatformat:0 }}</td></tr>
+        <tr><td><strong>বকেয়া</strong></td><td class="num"><strong>৳{{ order.due|floatformat:0 }}</strong></td></tr>
+      </table>
+      <span class="tag">{{ order.get_payment_status_display }}</span>
+      <p class="muted small">প্রশ্ন থাকলে কল করুন: <a href="tel:{{ site_phone|cut:'-' }}">{{ site_phone }}</a></p>
+    </aside>
+  </div>
+</div></section>
+{% endblock %}

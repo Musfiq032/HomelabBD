@@ -1,0 +1,110 @@
+"""সাইনআপ, পাসওয়ার্ড রিসেট ও প্রোফাইল।
+
+সাইনআপ দুই ধাপে: (১) নাম ও ফোন দিলে SMS-এ কোড যায়, (২) কোড ও পাসওয়ার্ড দিলে অ্যাকাউন্ট তৈরি হয়।
+মাঝের তথ্য (নাম, ফোন) সেশনে রাখি, যাতে দ্বিতীয় পেজে আবার জিজ্ঞেস করতে না হয়।
+"""
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
+
+from .forms import OTPPasswordForm, ProfileForm, ResetStartForm, SignupStartForm
+from .models import OTP, User
+from .otp import OTPError, send_otp, verify_otp
+
+
+def _safe_next(request, fallback="core:home"):
+    nxt = request.POST.get("next") or request.GET.get("next") or request.session.get("signup_next")
+    if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
+        return nxt
+    return fallback
+
+
+def signup(request):
+    if request.user.is_authenticated:
+        return redirect("core:home")
+    form = SignupStartForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            send_otp(form.cleaned_data["phone"], OTP.Purpose.SIGNUP)
+        except OTPError as e:
+            form.add_error(None, str(e))
+        else:
+            request.session["signup"] = {"name": form.cleaned_data["name"], "phone": form.cleaned_data["phone"]}
+            request.session["signup_next"] = request.GET.get("next", "")
+            return redirect("accounts:signup_verify")
+    return render(request, "accounts/signup.html", {"form": form, "next": request.GET.get("next", "")})
+
+
+def signup_verify(request):
+    data = request.session.get("signup")
+    if not data:
+        return redirect("accounts:signup")
+    form = OTPPasswordForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            verify_otp(data["phone"], OTP.Purpose.SIGNUP, form.cleaned_data["code"], request.session)
+        except OTPError as e:
+            form.add_error("code", str(e))
+        else:
+            if User.objects.filter(phone=data["phone"]).exists():
+                messages.error(request, "এই নম্বরে আগেই অ্যাকাউন্ট আছে।")
+                return redirect("accounts:login")
+            user = User.objects.create_user(data["phone"], form.cleaned_data["password1"], name=data["name"])
+            login(request, user)
+            nxt = _safe_next(request)
+            request.session.pop("signup", None)
+            request.session.pop("signup_next", None)
+            messages.success(request, "অ্যাকাউন্ট তৈরি হয়েছে। স্বাগতম!")
+            return redirect(nxt)
+    return render(request, "accounts/otp_verify.html", {
+        "form": form, "phone": data["phone"], "title": "ফোন নম্বর যাচাই",
+        "resend_url": "accounts:signup", "button": "অ্যাকাউন্ট তৈরি করুন",
+    })
+
+
+def password_reset(request):
+    form = ResetStartForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            send_otp(form.cleaned_data["phone"], OTP.Purpose.RESET)
+        except OTPError as e:
+            form.add_error(None, str(e))
+        else:
+            request.session["reset_phone"] = form.cleaned_data["phone"]
+            return redirect("accounts:password_reset_verify")
+    return render(request, "accounts/password_reset.html", {"form": form})
+
+
+def password_reset_verify(request):
+    phone = request.session.get("reset_phone")
+    if not phone:
+        return redirect("accounts:password_reset")
+    form = OTPPasswordForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        try:
+            verify_otp(phone, OTP.Purpose.RESET, form.cleaned_data["code"], request.session)
+        except OTPError as e:
+            form.add_error("code", str(e))
+        else:
+            user = User.objects.get(phone=phone)
+            user.set_password(form.cleaned_data["password1"])
+            user.save(update_fields=["password"])
+            request.session.pop("reset_phone", None)
+            messages.success(request, "পাসওয়ার্ড বদলানো হয়েছে। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।")
+            return redirect("accounts:login")
+    return render(request, "accounts/otp_verify.html", {
+        "form": form, "phone": phone, "title": "নতুন পাসওয়ার্ড দিন",
+        "resend_url": "accounts:password_reset", "button": "পাসওয়ার্ড বদলান",
+    })
+
+
+@login_required
+def profile(request):
+    form = ProfileForm(request.POST or None, instance=request.user)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        messages.success(request, "প্রোফাইল আপডেট হয়েছে।")
+        return redirect("accounts:profile")
+    return render(request, "accounts/profile.html", {"form": form})

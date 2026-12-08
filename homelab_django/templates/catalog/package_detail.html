@@ -28,7 +28,9 @@
       <aside class="card">
         <span class="muted small">প্যাকেজের দাম</span>
         <span class="price">৳{{ package.price|floatformat:0 }}{% if package.discount_percentage %}<del>৳{{ package.regular_price|floatformat:0 }}</del>{% endif %}</span>
-        <a class="btn btn-primary btn-block" href="tel:{{ site_phone|cut:'-' }}">ফোনে বুক করুন</a>
+        <form method="post" action="{% url 'orders:cart_add_package' package.pk %}">{% csrf_token %}
+          <button class="btn btn-primary btn-block" type="submit">বুক করুন</button>
+        </form>
         <p class="muted small">সকাল ৮টা থেকে রাত ৮টা, ঘরে এসে স্যাম্পল নেওয়া হয়।</p>
       </aside>
     </div>

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}প্রেসক্রিপশন দিন{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="auth-box" style="max-width:520px">
+    <h1 style="font-size:1.6rem">প্রেসক্রিপশন দিন, বাকিটা আমরা করব</h1>
+    <p class="muted small">ডাক্তারের দেওয়া প্রেসক্রিপশনের ছবি তুলে পাঠান। আমাদের টিম দেখে আপনাকে ফোন করে টেস্ট ও দাম জানাবে।</p>
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <button class="btn btn-primary btn-block" type="submit">পাঠান</button>
+    </form>
+    <p class="muted small" style="margin-top:12px">ছবি বা PDF, সর্বোচ্চ ৫ MB। ৯০ দিন পর প্রেসক্রিপশন মুছে ফেলা হয়।</p>
+  </div>
+</div>
+{% endblock %}
