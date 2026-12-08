@@ -1,0 +1,7 @@
+# cPanel-বান্ধব: কোনোটাতেই C কম্পাইলার লাগে না (Pillow-এর wheel আসে তৈরি অবস্থায়)
+Django>=5.2,<5.3
+PyMySQL>=1.1
+whitenoise>=6.6
+python-dotenv>=1.0
+requests>=2.31
+Pillow>=10.0

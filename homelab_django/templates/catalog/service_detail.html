@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ service.name }} টেস্টের দাম{% endblock %}
+{% block description %}{{ service.name }} টেস্ট ঘরে বসে করান। {{ service.description|truncatechars:140 }}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <div class="breadcrumb"><a href="{% url 'core:home' %}">হোম</a> / <a href="{% url 'catalog:service_list' %}">টেস্ট</a>{% if service.group %} / <a href="{% url 'catalog:service_list' %}?group={{ service.group.pk }}">{{ service.group.name }}</a>{% endif %}</div>
+    <div class="detail">
+      <div>
+        <h1>{{ service.name }}</h1>
+        <div class="facts">
+          {% if service.sample_type %}<span class="tag">স্যাম্পল: {{ service.sample_type }}</span>{% endif %}
+          <span class="tag">রিপোর্ট {{ service.report_days }} দিনে</span>
+          {% if service.group %}<span class="tag">{{ service.group.name }}</span>{% endif %}
+        </div>
+        {% if service.description %}<p>{{ service.description|linebreaksbr }}</p>{% endif %}
+
+        <h2 style="margin-top:28px">ল্যাব অনুযায়ী দাম</h2>
+        {% if prices %}
+        <table class="table">
+          <thead><tr><th>ল্যাব</th><th class="num">দাম</th></tr></thead>
+          <tbody>
+            {% for p in prices %}
+            <tr><td>{{ p.lab.name }}</td><td class="num"><strong>৳{{ p.price|floatformat:0 }}</strong></td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+        {% else %}
+          <p class="notice">এই টেস্টের দাম জানতে কল করুন।</p>
+        {% endif %}
+        <p class="muted small" style="margin-top:12px">রিপোর্টের ফলাফল বুঝতে সবসময় আপনার চিকিৎসকের পরামর্শ নিন।</p>
+
+        {% if related %}
+        <h2 style="margin-top:36px">একই ধরনের আরও টেস্ট</h2>
+        <div class="grid grid-4">{% for s in related %}{% include "partials/service_card.html" %}{% endfor %}</div>
+        {% endif %}
+      </div>
+      <aside class="card">
+        <span class="muted small">শুরু</span>
+        <span class="price">{% if service.lowest_price %}৳{{ service.lowest_price|floatformat:0 }}{% else %}কল করুন{% endif %}</span>
+        <a class="btn btn-primary btn-block" href="tel:{{ site_phone|cut:'-' }}">ফোনে বুক করুন</a>
+        <p class="muted small">সকাল ৮টা থেকে রাত ৮টা, ঘরে এসে স্যাম্পল নেওয়া হয়।</p>
+        {% if packages %}
+          <hr style="border:0;border-top:1px solid var(--line);width:100%">
+          <strong>এই টেস্ট যেসব প্যাকেজে আছে</strong>
+          {% for p in packages %}<a href="{{ p.get_absolute_url }}">{{ p.name }}</a>{% endfor %}
+        {% endif %}
+      </aside>
+    </div>
+  </div>
+</section>
+{% endblock %}

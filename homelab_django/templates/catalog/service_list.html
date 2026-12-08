@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{% if selected_group %}{{ selected_group.name }} টেস্ট{% else %}সব টেস্ট{% endif %}{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <h1>{% if selected_group %}{{ selected_group.name }}{% else %}সব ডায়াগনস্টিক টেস্ট{% endif %}</h1>
+    <div class="layout-sidebar">
+      <aside class="sidebar">
+        <h3>টেস্টের গ্রুপ</h3>
+        <ul>
+          <li><a href="{% url 'catalog:service_list' %}{% if q %}?q={{ q|urlencode }}{% endif %}" class="{% if not selected_group %}active{% endif %}">সব</a></li>
+          {% for g in groups %}
+            <li><a href="?group={{ g.pk }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if selected_group.pk == g.pk %}active{% endif %}">{{ g.name }} <span class="muted">{{ g.n }}</span></a></li>
+          {% endfor %}
+        </ul>
+      </aside>
+      <div>
+        <form class="toolbar" method="get" role="search">
+          {% if selected_group %}<input type="hidden" name="group" value="{{ selected_group.pk }}">{% endif %}
+          <input type="search" name="q" value="{{ q }}" placeholder="টেস্টের নাম লিখুন" aria-label="টেস্ট খুঁজুন">
+          <button class="btn btn-primary" type="submit">খুঁজুন</button>
+        </form>
+        <p class="muted small">{{ total }}টি টেস্ট পাওয়া গেছে</p>
+        {% if page_obj.object_list %}
+          <div class="grid grid-4">
+            {% for s in page_obj %}{% include "partials/service_card.html" %}{% endfor %}
+          </div>
+          {% include "partials/pagination.html" %}
+        {% else %}
+          <div class="empty">
+            <p>"{{ q }}" নামে কোনো টেস্ট পাওয়া যায়নি।</p>
+            <p>প্রেসক্রিপশন হাতে থাকলে কল করুন: <a href="tel:{{ site_phone|cut:'-' }}">{{ site_phone }}</a></p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

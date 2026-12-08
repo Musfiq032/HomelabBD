@@ -1,0 +1,11 @@
+{% load static %}
+<article class="card">
+  {% if p.image %}<img class="card-img" src="{{ p.image.url }}" alt="{{ p.name }}" loading="lazy">{% endif %}
+  <span class="tag">{{ p.lab.name }}</span>
+  <h3><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></h3>
+  <p class="muted small">{{ p.services.count }}টি টেস্ট{% if p.category %} · {{ p.category.name }}{% endif %}</p>
+  <div class="actions">
+    <span class="price">৳{{ p.price|floatformat:0 }}{% if p.discount_percentage %}<del>৳{{ p.regular_price|floatformat:0 }}</del>{% endif %}</span>
+    <a class="btn btn-outline btn-sm" href="{{ p.get_absolute_url }}">বিস্তারিত</a>
+  </div>
+</article>

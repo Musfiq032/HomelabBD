@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}হেলথ চেকআপ প্যাকেজ{% endblock %}
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <h1>হেলথ চেকআপ প্যাকেজ</h1>
+    <p class="muted">কয়েকটি টেস্ট একসাথে, ছাড়সহ।</p>
+    <div class="toolbar">
+      <a class="btn btn-sm {% if not selected_category %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'catalog:package_list' %}">সব</a>
+      {% for c in categories %}
+        <a class="btn btn-sm {% if selected_category == c.pk %}btn-primary{% else %}btn-outline{% endif %}" href="?category={{ c.pk }}">{{ c.name }}</a>
+      {% endfor %}
+    </div>
+    {% if packages %}
+      <div class="grid grid-3">{% for p in packages %}{% include "partials/package_card.html" %}{% endfor %}</div>
+    {% else %}
+      <div class="empty">এই ক্যাটাগরিতে এখন কোনো প্যাকেজ নেই।</div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
