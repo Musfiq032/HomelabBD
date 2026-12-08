@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}অনুমতি নেই{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap error-page">
+  <p class="error-code">403</p>
+  <h1>এই পেজ দেখার অনুমতি আপনার নেই</h1>
+  <p class="muted">দরকার হলে অফিসের অ্যাডমিনকে আপনার রোল বদলে দিতে বলুন।</p>
+  <div class="btn-row"><a class="btn btn-primary" href="{% url 'core:home' %}">হোম পেজ</a>{% if user.is_staff %} <a class="btn btn-outline" href="{% url 'staff:dashboard' %}">স্টাফ প্যানেল</a>{% endif %}</div>
+</div></section>
+{% endblock %}

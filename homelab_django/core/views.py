@@ -34,3 +34,12 @@ def terms(request):
 
 def privacy(request):
     return render(request, "core/privacy.html")
+
+
+def robots_txt(request):
+    """সার্চ ইঞ্জিনকে বলে কোন পেজ দেখবে না (স্টাফ, অফিস, কার্ট, অ্যাকাউন্ট)।"""
+    from django.http import HttpResponse
+    lines = ["User-agent: *", "Disallow: /office/", "Disallow: /staff/", "Disallow: /accounts/",
+             "Disallow: /cart/", "Disallow: /checkout/", "Disallow: /orders/", "Disallow: /my-orders/",
+             "Disallow: /reports/", "", f"Sitemap: {request.build_absolute_uri('/sitemap.xml')}", ""]
+    return HttpResponse("\n".join(lines), content_type="text/plain")

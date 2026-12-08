@@ -29,6 +29,7 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "django.contrib.sitemaps",
     "django.contrib.humanize",
     # Homelab apps
     "core",
@@ -155,10 +156,27 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    # SSL ঠিকমতো চলছে নিশ্চিত হওয়ার পর .env-এ SECURE_HSTS_SECONDS=31536000 দিন (গাইড দেখুন)
+    SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "0"))
+    if SECRET_KEY.startswith("dev-only"):
+        from django.core.exceptions import ImproperlyConfigured
+        raise ImproperlyConfigured(".env-এ SECRET_KEY দিন (DEBUG=False অবস্থায় ডিফল্ট কী চলবে না)।")
+SECURE_REFERRER_POLICY = "same-origin"
+X_FRAME_OPTIONS = "DENY"
 
+# লগ: লোকালে টার্মিনালে, সার্ভারে logs/homelab.log ফাইলে (১ MB হলে নতুন ফাইল, শেষ ৫টি থাকে)
+LOG_DIR = Path(os.getenv("LOG_DIR", BASE_DIR / "logs"))
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "formatters": {"plain": {"format": "%(asctime)s %(levelname)s %(name)s: %(message)s"}},
+    "handlers": {"console": {"class": "logging.StreamHandler", "formatter": "plain"}},
     "root": {"handlers": ["console"], "level": "INFO"},
 }
+if not DEBUG:
+    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    LOGGING["handlers"]["file"] = {
+        "class": "logging.handlers.RotatingFileHandler", "filename": str(LOG_DIR / "homelab.log"),
+        "maxBytes": 1024 * 1024, "backupCount": 5, "formatter": "plain", "encoding": "utf-8",
+    }
+    LOGGING["root"] = {"handlers": ["file"], "level": os.getenv("LOG_LEVEL", "WARNING")}

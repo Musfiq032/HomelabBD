@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}পেজটি পাওয়া যায়নি{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap error-page">
+  <p class="error-code">404</p>
+  <h1>দুঃখিত, পেজটি পাওয়া যায়নি</h1>
+  <p class="muted">লিংকটি হয়তো পুরনো বা ভুল। নিচের যেকোনো জায়গা থেকে আবার শুরু করতে পারেন।</p>
+  <div class="btn-row">
+    <a class="btn btn-primary" href="{% url 'core:home' %}">হোম পেজ</a>
+    <a class="btn btn-outline" href="{% url 'catalog:service_list' %}">সব টেস্ট</a>
+    <a class="btn btn-outline" href="{% url 'orders:track' %}">অর্ডার ও রিপোর্ট খুঁজুন</a>
+  </div>
+</div></section>
+{% endblock %}
