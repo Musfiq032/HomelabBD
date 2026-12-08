@@ -1,0 +1,409 @@
+[{
+  "_id": {
+    "$oid": "6874b50cefabc47f32a545c0"
+  },
+  "name": "Dengue and Chikungunya Screening",
+  "slug": "dengue-and-chikungunya-screening-1",
+  "services": [
+    {
+      "$oid": "6884dd0b9dc3830a29e1a254"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1ec4"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1ec3"
+    },
+    {
+      "$oid": "6874eba2d5a580f232103a19"
+    }
+  ],
+  "description": "Dengue is a mosquito-borne viral infection caused by the dengue virus (DENV), primarily spread by the Aedes aegypti mosquito. It leads to sudden high fever, severe headache, muscle and joint pain, skin rash, and sometimes bleeding.",
+  "status": "active",
+  "hospital": {
+    "$oid": "67ffb72d0e2fd63426740528"
+  },
+  "discountPercentage": 0,
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "updatedBy": {
+    "$oid": "6866410203583bd9834965cb"
+  },
+  "createdAt": {
+    "$date": "2025-07-14T07:43:08.401Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-01T12:32:35.687Z"
+  },
+  "__v": 0,
+  "imgURL": "package/1753251643882-490038788-Dengue-Test-Price-In-Bangladesh.jpg",
+  "serviceGroup": {
+    "$oid": "687672ca7cd72119243c05c8"
+  },
+  "bookCount": 4
+},
+{
+  "_id": {
+    "$oid": "6874b651efabc47f32a54602"
+  },
+  "name": "Complete Health Checkup",
+  "slug": "complete-health-checkup",
+  "imgURL": "package/1752611220714-803521727-1752601086531-878444299-nature image.jpg",
+  "services": [
+    {
+      "$oid": "6884dd0b9dc3830a29e1a254"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1de3"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1d9e"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1dad"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1e7a"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1db6"
+    }
+  ],
+  "description": "A Complete Health Checkup is a comprehensive medical examination that assesses your overall health. It includes tests for vital organs, blood, urine, and key health indicators such as heart, liver, kidney, and thyroid function. This checkup helps detect early signs of illness, monitor existing conditions, and promote preventive care. Ideal for all age groups, it ensures timely diagnosis and better management of your health and well-being.",
+  "status": "active",
+  "hospital": {
+    "$oid": "67ffb7460e2fd63426740530"
+  },
+  "discountPercentage": 25,
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-14T07:48:33.705Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-17T19:30:28.632Z"
+  },
+  "__v": 0,
+  "serviceGroup": {
+    "$oid": "6876728d7cd72119243c05c3"
+  },
+  "bookCount": 6
+},
+{
+  "_id": {
+    "$oid": "687691fe3c983b0076e23d6f"
+  },
+  "serviceGroup": {
+    "$oid": "6876728d7cd72119243c05c3"
+  },
+  "name": "Child care basic",
+  "slug": "child-care-basic",
+  "imgURL": "package/1753251633543-598248555-child-health-care.png",
+  "services": [
+    {
+      "$oid": "6870995ad4304cb9e49c1ed4"
+    },
+    {
+      "$oid": "6884dd0b9dc3830a29e1a254"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1de1"
+    }
+  ],
+  "description": "A child basic health care test includes essential checkups like blood tests, growth assessment, vision, hearing, and vital signs monitoring. It helps detect early signs of illness, ensures proper development, and supports overall well-being. Regular testing is key for healthy growth.",
+  "status": "active",
+  "hospital": {
+    "$oid": "67ffb72d0e2fd63426740528"
+  },
+  "discountPercentage": 20,
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-15T17:38:06.730Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-17T17:09:52.482Z"
+  },
+  "__v": 0,
+  "bookCount": 3
+},
+{
+  "_id": {
+    "$oid": "687696de9ef3f9d3eb6fd07e"
+  },
+  "serviceGroup": {
+    "$oid": "6876728d7cd72119243c05c3"
+  },
+  "name": "Basic Health Package",
+  "slug": "basic-health-package-1",
+  "imgURL": "package/1752611185928-624018403-healthy-living-in-desktop.jpg",
+  "services": [
+    {
+      "$oid": "6870995ad4304cb9e49c1d9e"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1dad"
+    },
+    {
+      "$oid": "6884dd0b9dc3830a29e1a254"
+    }
+  ],
+  "description": "The Basic Health Package is a preventive health checkup plan designed to monitor essential body functions. It typically includes tests like complete blood count (CBC), blood sugar, cholesterol, liver and kidney function, and urine analysis. This package helps detect early signs of common illnesses and supports maintaining overall health and well-being.",
+  "status": "active",
+  "hospital": {
+    "$oid": "67ffb7460e2fd63426740530"
+  },
+  "discountPercentage": 30,
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-15T17:58:54.886Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-16T14:53:53.643Z"
+  },
+  "__v": 0,
+  "bookCount": 1
+},
+{
+  "_id": {
+    "$oid": "68b58985aa679022a88e44b9"
+  },
+  "bookCount": 0,
+  "serviceGroup": {
+    "$oid": "6876728d7cd72119243c05c3"
+  },
+  "name": "Health Checkup For male ABOVE 40 years",
+  "slug": "health-checkup-for-male-above-40-years",
+  "imgURL": "package/1756727685699-789213041-5ca28ffb-5302-4b19-b6e6-db049bf680bb.jpg",
+  "services": [
+    {
+      "$oid": "6884dd0b9dc3830a29e1a254"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1d9e"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1d9c"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1dad"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1e56"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1dd2"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1dfe"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1dec"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1e27"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1e7a"
+    }
+  ],
+  "description": "৪০ বছরের পর একজন পুরুষের শরীরে বিভিন্ন ধরণের পরিবর্তন আসে। এই সময় থেকে অনেক নীরব রোগ (Silent Diseases) ধীরে ধীরে শরীরে বাসা বাঁধতে পারে। তাই নিয়মিত স্বাস্থ্য পরীক্ষা বা Routine Health Checkup অত্যন্ত গুরুত্বপূর্ণ।",
+  "status": "active",
+  "hospital": {
+    "$oid": "685590f48c4c8ad934f40896"
+  },
+  "discountPercentage": 30,
+  "createdBy": {
+    "$oid": "6866410203583bd9834965cb"
+  },
+  "updatedBy": null,
+  "createdAt": {
+    "$date": "2025-09-01T11:54:45.907Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-01T11:54:45.907Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b590e4aa679022a88e44f0"
+  },
+  "bookCount": 0,
+  "serviceGroup": {
+    "$oid": "687672f87cd72119243c05cd"
+  },
+  "name": "Health Checkup For Female 40 Years ABOVE",
+  "slug": "health-checkup-for-female-40-years-above-1",
+  "imgURL": "package/1756729572514-64190598-f182415f-06f8-43a6-a25a-b60a27b96c63.jpg",
+  "services": [
+    {
+      "$oid": "6884dd0b9dc3830a29e1a254"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1d9e"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1d9c"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1dad"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1e56"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1dd2"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1dfe"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1e00"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1dec"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1e7a"
+    }
+  ],
+  "description": "৪০ বছরের ঊর্ধ্বে মহিলাদের জন্য স্বাস্থ্য পরীক্ষা একটি প্রতিরোধমূলক ও নির্ণয়মূলক চিকিৎসা মূল্যায়ন, যার উদ্দেশ্য হলো সামগ্রিক স্বাস্থ্য পর্যবেক্ষণ করা, সম্ভাব্য ঝুঁকি চিহ্নিত করা এবং বয়সজনিত রোগের প্রাথমিক লক্ষণগুলো শনাক্ত করা।\r\n\r\nবয়স বাড়ার সাথে সাথে নারীদের দেহে বিভিন্ন ধরণের জৈবিক ও হরমোনজনিত পরিবর্তন ঘটে, যার ফলে হৃদরোগ, ডায়াবেটিস, উচ্চ রক্তচাপ, অস্টিওপোরোসিস (হাড় ক্ষয়), স্তন ও জরায়ু সংক্রান্ত সমস্যা এবং ক্যান্সারের মতো দীর্ঘমেয়াদি রোগের ঝুঁকি বাড়ে।",
+  "status": "active",
+  "hospital": {
+    "$oid": "685590f48c4c8ad934f40896"
+  },
+  "discountPercentage": 30,
+  "createdBy": {
+    "$oid": "6866410203583bd9834965cb"
+  },
+  "updatedBy": {
+    "$oid": "6866410203583bd9834965cb"
+  },
+  "createdAt": {
+    "$date": "2025-09-01T12:26:12.699Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-01T12:40:52.418Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b5935caa679022a88e4537"
+  },
+  "bookCount": 0,
+  "serviceGroup": {
+    "$oid": "687672f87cd72119243c05cd"
+  },
+  "name": "Pregnancy Profile checkup",
+  "slug": "pregnancy-profile-checkup-1",
+  "imgURL": "package/1756730204613-107056411-WhatsApp Image 2025-09-01 at 6.31.49 PM.jpeg",
+  "services": [
+    {
+      "$oid": "6884dd0b9dc3830a29e1a254"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1ed4"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1d9e"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1dad"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1dec"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1ecb"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1e7a"
+    }
+  ],
+  "description": "গর্ভবতী নারীর শরীরের কোনো রোগ বা দুর্বলতা আগেই শনাক্ত করা যায়\r\nগর্ভস্থ শিশুর বিকাশের জন্য ঝুঁকি আছে কি না তা জানা যায়\r\nসংক্রামক রোগ থাকলে তা দ্রুত চিকিৎসা করা যায়\r\nমা ও শিশুর উভয়ের জন্য নিরাপদ গর্ভকালীন ও প্রসবকালীন পরিকল্পনা করা যায়",
+  "status": "active",
+  "hospital": {
+    "$oid": "67ffb72d0e2fd63426740528"
+  },
+  "discountPercentage": 15,
+  "createdBy": {
+    "$oid": "6866410203583bd9834965cb"
+  },
+  "updatedBy": {
+    "$oid": "6866410203583bd9834965cb"
+  },
+  "createdAt": {
+    "$date": "2025-09-01T12:36:44.809Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-01T12:40:28.665Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68bc5cd3fe1faa44fb759fc7"
+  },
+  "bookCount": 0,
+  "serviceGroup": {
+    "$oid": "687672ca7cd72119243c05c8"
+  },
+  "name": "Fever screening",
+  "slug": "fever-screening-1",
+  "imgURL": "package/1757174994918-780537989-543369275_122160231254757409_2728561789779552458_n.jpg",
+  "services": [
+    {
+      "$oid": "6884dd0b9dc3830a29e1a254"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1ec3"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1ec0"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1ed3"
+    },
+    {
+      "$oid": "6870995ad4304cb9e49c1e7a"
+    },
+    {
+      "$oid": "6874eba2d5a580f232103a19"
+    }
+  ],
+  "description": "জ্বর অনেক কারণে হতে পারে – ডেঙ্গু, টাইফয়েড, চিকুনগুনিয়া ইত্যাদি। শুধু উপসর্গ দেখে রোগ ধরা সব সময় সম্ভব না।সঠিক টেস্ট করলে দ্রুত রোগ চিহ্নিত করা যায়।আগে থেকে রোগ ধরা গেলে জটিলতা, হাসপাতালে ভর্তি হওয়া বা মারাত্মক অবস্থা এড়ানো যায়।সঠিক রোগ জানা মানেই সঠিক চিকিৎসা শুরু করা।\r\n\r\n✦ তাই জ্বর হলে দেরি না করে প্রয়োজনীয় Fever Screening Test (Dengue, Widal, Chikungunya) করানো খুব জরুরি।",
+  "status": "active",
+  "hospital": {
+    "$oid": "685590f48c4c8ad934f40896"
+  },
+  "discountPercentage": 25,
+  "createdBy": {
+    "$oid": "6866410203583bd9834965cb"
+  },
+  "updatedBy": {
+    "$oid": "6866410203583bd9834965cb"
+  },
+  "createdAt": {
+    "$date": "2025-09-06T16:09:55.137Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-06T16:21:22.347Z"
+  },
+  "__v": 0
+}]

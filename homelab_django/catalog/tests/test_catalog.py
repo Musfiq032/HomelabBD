@@ -1,0 +1,57 @@
+from decimal import Decimal
+
+from django.core.management import call_command
+from django.test import TestCase
+from django.urls import reverse
+
+from catalog.models import Lab, LabPrice, Package, Service, ServiceGroup
+from orders.models import Order
+
+
+class SeedTests(TestCase):
+    def test_seed_loads_catalogue_and_is_repeatable(self):
+        call_command("seed_catalog", verbosity=0)
+        call_command("seed_catalog", verbosity=0)  # দ্বিতীয়বার চালালেও ডুপ্লিকেট হবে না
+        self.assertEqual(Service.objects.count(), 420)
+        self.assertEqual(Lab.objects.count(), 8)
+        self.assertEqual(Package.objects.count(), 8)
+        self.assertEqual(LabPrice.objects.count(), 901)
+        self.assertEqual(Order.objects.count(), 0)  # গ্রাহকের ডাটা আসে না
+
+
+class CatalogueViewTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.lab = Lab.objects.create(code="L1", name="Test Lab")
+        cls.group = ServiceGroup.objects.create(name="Diabetes")
+        cls.cbc = Service.objects.create(code=1, name="CBC", group=cls.group, sample_type="Blood")
+        cls.sugar = Service.objects.create(code=2, name="RBS")
+        LabPrice.objects.create(service=cls.cbc, lab=cls.lab, price=400, b2b_price=200)
+        LabPrice.objects.create(service=cls.sugar, lab=cls.lab, price=200, b2b_price=100)
+        cls.pkg = Package.objects.create(name="Basic", lab=cls.lab, discount_percentage=25)
+        cls.pkg.services.set([cls.cbc, cls.sugar])
+
+    def test_package_price_applies_discount(self):
+        self.assertEqual(self.pkg.regular_price, Decimal("600"))
+        self.assertEqual(self.pkg.price, Decimal("450"))
+
+    def test_margin(self):
+        self.assertEqual(self.cbc.prices.first().margin, Decimal("200"))
+
+    def test_pages_render(self):
+        for url in [reverse("core:home"), reverse("catalog:service_list"), self.cbc.get_absolute_url(),
+                    reverse("catalog:package_list"), self.pkg.get_absolute_url(), reverse("core:faq"),
+                    reverse("accounts:login")]:
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+
+    def test_search_and_group_filter(self):
+        r = self.client.get(reverse("catalog:service_list"), {"q": "cbc"})
+        self.assertContains(r, "CBC")
+        self.assertNotContains(r, "RBS")
+        r = self.client.get(reverse("catalog:service_list"), {"group": self.group.pk})
+        self.assertEqual(r.context["total"], 1)
+
+    def test_inactive_service_is_hidden(self):
+        self.sugar.status = "deactive"
+        self.sugar.save()
+        self.assertEqual(self.client.get(self.sugar.get_absolute_url()).status_code, 404)

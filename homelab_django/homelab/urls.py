@@ -1,0 +1,15 @@
+"""সাইটের সব URL এখান থেকে শুরু। প্রতিটি অ্যাপের নিজের urls.py আছে।"""
+from django.conf import settings
+from django.conf.urls.static import static
+from django.contrib import admin
+from django.urls import include, path
+
+urlpatterns = [
+    path("office/", admin.site.urls),  # স্টাফ প্যানেল (Django Admin)
+    path("accounts/", include("accounts.urls")),
+    path("", include("catalog.urls")),
+    path("", include("core.urls")),
+]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

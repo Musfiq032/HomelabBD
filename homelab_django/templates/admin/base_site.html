@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:"Homelab BD" }}{% endblock %}
+{% block extrastyle %}{{ block.super }}
+<link rel="icon" href="{% static 'img/favicon.ico' %}">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Django Admin-এ ব্র্যান্ডের রং ও ফন্ট */
+  :root, html[data-theme="light"] {
+    --primary: #0975BC; --secondary: #0A3D6B; --header-bg: #0A3D6B; --header-link-color: #fff;
+    --breadcrumbs-bg: #1964B0; --link-fg: #0975BC; --link-hover-color: #1964B0;
+    --button-bg: #0975BC; --button-hover-bg: #1964B0; --default-button-bg: #1964B0;
+    --selected-row: #EAF4FB; --font-family-primary: "Hind Siliguri", system-ui, sans-serif;
+  }
+  #branding h1 a { display: flex; align-items: center; gap: 10px; color: #fff; }
+</style>
+{% endblock %}
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}"><img src="{% static 'img/logo-mark.svg' %}" alt="" width="32" height="32" style="background:#fff;border-radius:50%;padding:2px;vertical-align:middle"> {{ site_header|default:_('Django administration') }}</a></div>
+{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}
+{% block nav-global %}{% endblock %}

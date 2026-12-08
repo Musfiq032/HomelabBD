@@ -1,0 +1,80 @@
+[{
+  "_id": {
+    "$oid": "6831ded5a7f1d7675fbf6357"
+  },
+  "name": "SMS active",
+  "value": "active",
+  "description": "edited description",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-05-24T14:59:33.316Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-07T06:48:21.294Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  }
+},
+{
+  "_id": {
+    "$oid": "6831deefa7f1d7675fbf635b"
+  },
+  "name": "SMS limit",
+  "value": 2490,
+  "description": "Limit define the total remain SMS",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-05-24T14:59:59.639Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-24T18:06:32.931Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  }
+},
+{
+  "_id": {
+    "$oid": "685ce81e2e646ba725eebc74"
+  },
+  "name": "SMS charge",
+  "value": "0.40",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-06-26T06:26:38.795Z"
+  },
+  "updatedAt": {
+    "$date": "2025-06-26T06:26:38.795Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68bd2bd0fe1faa44fb75a32a"
+  },
+  "name": "SMS validity",
+  "value": "07-Nov-2025",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-09-07T06:53:04.658Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-07T06:53:41.723Z"
+  },
+  "__v": 0
+}]

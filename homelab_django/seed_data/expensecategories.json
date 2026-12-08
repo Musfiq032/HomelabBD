@@ -1,0 +1,210 @@
+[{
+  "_id": {
+    "$oid": "6831dc5da7f1d7675fbf633a"
+  },
+  "name": "Employee salary",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-05-24T14:49:01.904Z"
+  },
+  "updatedAt": {
+    "$date": "2025-05-24T14:54:44.485Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  }
+},
+{
+  "_id": {
+    "$oid": "68507fb472ec98427b97b1ae"
+  },
+  "name": "Purchase of goods",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-06-16T20:33:56.787Z"
+  },
+  "updatedAt": {
+    "$date": "2025-06-16T20:33:56.787Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68507fbc72ec98427b97b1b2"
+  },
+  "name": "Marketing",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-06-16T20:34:04.636Z"
+  },
+  "updatedAt": {
+    "$date": "2025-06-16T20:34:04.636Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "687167b5b89614d92d73524c"
+  },
+  "name": "Rreferral Commission",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T19:36:21.769Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-11T19:36:21.769Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "687167cab89614d92d735251"
+  },
+  "name": "Utility bill",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T19:36:42.860Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-11T19:36:42.860Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6871682bb89614d92d735256"
+  },
+  "name": "Facebook marketing",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T19:38:19.771Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-11T19:38:19.771Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6871685eb89614d92d735263"
+  },
+  "name": "Transport cost",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T19:39:10.645Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-11T19:39:10.645Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "687350e7b89614d92d736398"
+  },
+  "name": "Miscellaneous",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-13T06:23:35.735Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-13T06:23:35.735Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6873516cb89614d92d7363a1"
+  },
+  "name": "Software Bill",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-13T06:25:48.530Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-15T20:36:04.278Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  }
+},
+{
+  "_id": {
+    "$oid": "6899802223660f1a0deb75e5"
+  },
+  "name": "Design elements",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-08-11T05:31:14.755Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-11T05:31:14.755Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b29153c4a23733db9b8245"
+  },
+  "name": "Business meeting",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-08-30T05:51:15.620Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-30T05:51:15.620Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68c878dd32ffebd39cd6c58d"
+  },
+  "name": "Sample collection",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-09-15T20:36:45.160Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-15T20:36:45.160Z"
+  },
+  "__v": 0
+}]

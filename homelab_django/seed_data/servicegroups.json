@@ -1,0 +1,585 @@
+[{
+  "_id": {
+    "$oid": "67ffb83bdd341ff4d96ed538"
+  },
+  "name": "Hematology",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-04-16T14:01:31.890Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "67ffb846dd341ff4d96ed53c"
+  },
+  "name": "Biochemistry",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-04-16T14:01:42.069Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "67ffb84cdd341ff4d96ed53e"
+  },
+  "name": "Immunology",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-04-16T14:01:48.436Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "67ffb855dd341ff4d96ed540"
+  },
+  "name": "Clinical Pathology",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-04-16T14:01:57.788Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "67ffb85fdd341ff4d96ed542"
+  },
+  "name": "Microbiology Tests",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-04-16T14:02:07.172Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "6870746d3f1fe91f0dfa48b7"
+  },
+  "name": "Diabetes",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T02:18:21.334Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "687074913f1fe91f0dfa48c5"
+  },
+  "name": "Kidney Disease",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T02:18:57.961Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "687074ae3f1fe91f0dfa48ca"
+  },
+  "name": "Heart Disease",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T02:19:26.465Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "687074cb3f1fe91f0dfa48cf"
+  },
+  "name": "Anemia Profile",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T02:19:55.433Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "6870750c3f1fe91f0dfa48dc"
+  },
+  "name": "Serum Electrolytes",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T02:21:00.081Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "68707e3f3f1fe91f0dfa4933"
+  },
+  "name": "Liver Disease",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T03:00:15.578Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "68707e683f1fe91f0dfa4938"
+  },
+  "name": "Thyroid Disorders",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T03:00:56.697Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "68707e803f1fe91f0dfa493d"
+  },
+  "name": "Reproductive Tests",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T03:01:20.269Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "68707e9c3f1fe91f0dfa4942"
+  },
+  "name": "Cancer Markers",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T03:01:48.466Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "68707ec53f1fe91f0dfa4947"
+  },
+  "name": "Endocrine and metabolic disorder",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T03:02:29.786Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "68707fc93f1fe91f0dfa4954"
+  },
+  "name": "Infectious Diseases",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T03:06:49.979Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "68707fee3f1fe91f0dfa4959"
+  },
+  "name": "Arthritis Disease",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T03:07:26.788Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "6870801e3f1fe91f0dfa495e"
+  },
+  "name": "Auto-Immune Dysfunctions",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T03:08:14.251Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "6870824b3f1fe91f0dfa496b"
+  },
+  "name": "Urine/Stool Sample",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T03:17:31.948Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "6870827e3f1fe91f0dfa497b"
+  },
+  "name": "Vitamins",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T03:18:22.127Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "687082953f1fe91f0dfa4980"
+  },
+  "name": "Others",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T03:18:45.079Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "687082ae3f1fe91f0dfa4985"
+  },
+  "name": "Coagulation",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T03:19:10.070Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "687082b63f1fe91f0dfa498a"
+  },
+  "name": "PCR",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T03:19:18.244Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "687082c83f1fe91f0dfa4997"
+  },
+  "name": "Allergy Tests",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T03:19:36.862Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "68709157d6fcdf1fbdaa8154"
+  },
+  "name": "Thalassemia",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-11T04:21:43.870Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "6872aaabb89614d92d73611a"
+  },
+  "name": "Serology",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-12T18:34:19.820Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:18:11.386Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "type": "service"
+},
+{
+  "_id": {
+    "$oid": "6876728d7cd72119243c05c3"
+  },
+  "name": "Health Checkup",
+  "type": "package",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-15T15:23:57.063Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:23:57.063Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "687672ca7cd72119243c05c8"
+  },
+  "name": "Fever Checkup",
+  "type": "package",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-15T15:24:58.997Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-25T16:35:36.373Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  }
+},
+{
+  "_id": {
+    "$oid": "687672f87cd72119243c05cd"
+  },
+  "name": "Women's Care",
+  "type": "package",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-15T15:25:44.078Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:25:44.078Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6876732b7cd72119243c05d2"
+  },
+  "name": "Covid checkup",
+  "type": "package",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-15T15:26:35.028Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T15:26:35.028Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "687673377cd72119243c05d7"
+  },
+  "name": "Child Care",
+  "type": "package",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-15T15:26:47.998Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-15T16:14:37.895Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  }
+}]

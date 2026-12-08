@@ -1,0 +1,40 @@
+[{
+  "_id": {
+    "$oid": "67e57dc148ecfd66ebaac92e"
+  },
+  "name": "Pathology",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-03-27T16:33:05.047Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-07T15:27:37.692Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  }
+},
+{
+  "_id": {
+    "$oid": "67e57dd348ecfd66ebaac932"
+  },
+  "name": "Radiology",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-03-27T16:33:23.190Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-07T15:27:29.811Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  }
+}]

@@ -1,0 +1,9 @@
+<article class="card">
+  {% if s.group %}<span class="tag">{{ s.group.name }}</span>{% endif %}
+  <h3><a href="{{ s.get_absolute_url }}">{{ s.name }}</a></h3>
+  <p class="muted small">{% if s.sample_type %}স্যাম্পল: {{ s.sample_type }} · {% endif %}রিপোর্ট {{ s.report_days }} দিনে</p>
+  <div class="actions">
+    <span class="price">{% if s.min_price %}৳{{ s.min_price|floatformat:0 }} থেকে{% else %}দাম জানতে ফোন করুন{% endif %}</span>
+    <a class="btn btn-outline btn-sm" href="{{ s.get_absolute_url }}">বিস্তারিত</a>
+  </div>
+</article>

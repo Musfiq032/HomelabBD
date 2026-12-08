@@ -1,0 +1,61 @@
+# Homelab BD (Django সংস্করণ)
+
+পুরনো Node.js + Next.js সাইটের বদলে Django + MySQL + সার্ভারে তৈরি HTML টেমপ্লেট।
+পুরো পরিকল্পনা: [`../docs/audit-report-bn.md`](../docs/audit-report-bn.md)। cPanel-এ তোলার নিয়ম: [`../docs/cpanel-deploy-bn.md`](../docs/cpanel-deploy-bn.md)।
+
+## নিজের কম্পিউটারে চালানো
+
+```bash
+cd homelab_django
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+python manage.py migrate           # টেবিল তৈরি (SQLite, কোনো সেটআপ লাগে না)
+python manage.py seed_catalog      # ৪২০টি টেস্ট, ল্যাব, প্যাকেজ, এলাকা তোলা
+python manage.py createsuperuser   # অফিস প্যানেলের জন্য অ্যাডমিন (ফোন নম্বর দিয়ে)
+python manage.py runserver
+```
+
+- সাইট: http://127.0.0.1:8000/
+- অফিস প্যানেল (Django Admin): http://127.0.0.1:8000/office/
+- টেস্ট চালাতে: `python manage.py test`
+
+লোকালি MySQL ব্যবহার করতে চাইলে `.env.example` কপি করে `.env` বানান এবং `DB_ENGINE=mysql` দিন।
+
+## পুরনো কোডের কোন অংশ কোথায় গেল
+
+| পুরনো (Node/Next.js) | নতুন (Django) | কী করে |
+|---|---|---|
+| `homelab-backend/src/app/modules/*/*.model.ts` (Mongoose স্কিমা) | প্রতিটি অ্যাপের `models.py` | ডাটাবেসের টেবিল |
+| `*.route.ts` + `*.controller.ts` + `*.service.ts` | `urls.py` + `views.py` | কোন URL-এ কী দেখাবে |
+| `*.validation.ts` (Zod) | `forms.py` / মডেলের `choices` | ইনপুট যাচাই |
+| `homelab-frontend/src/app/**/page.tsx` (React) | `templates/**.html` | পেজের HTML |
+| Tailwind CSS | `static/css/homelab.css` | ডিজাইন |
+| JWT কুকি + `middleware.ts` | Django সেশন লগইন + `@login_required` | লগইন |
+| `permission` অ্যারে | Django Group ও Permission (অফিস প্যানেলে) | কে কী করতে পারবে |
+| অ্যাডমিন CRUD পেজ (`(admin)/admin/*`) | Django Admin (`*/admin.py`) | ডাটা যোগ/বদল |
+| `helpers/sendSMS.ts` | `core/sms.py` | BulkSMSBD দিয়ে SMS |
+| `node-cron` | management command + cPanel Cron Jobs | নির্দিষ্ট সময়ে কাজ |
+| Socket.IO | কয়েক সেকেন্ড পরপর চেক (polling) | নতুন অর্ডারের নোটিফিকেশন |
+
+## অ্যাপগুলো
+
+| অ্যাপ | কী আছে |
+|---|---|
+| `homelab/` | সেটিংস, মূল `urls.py`, `wsgi.py` |
+| `core/` | হোম পেজ, FAQ, সাইট সেটিং, নোটিফিকেশন, SMS হেল্পার, সব মডেলের কমন ফিল্ড (`TimeStampedModel`) |
+| `accounts/` | ফোন নম্বর দিয়ে লগইন করা `User`, রোল, OTP |
+| `locations/` | বিভাগ, জেলা, থানা |
+| `catalog/` | ল্যাব, টেস্ট, ল্যাবভিত্তিক দাম (B2C/B2B), প্যাকেজ, ব্যানার, `seed_catalog` কমান্ড |
+| `orders/` | অর্ডার, আইটেম, পেমেন্ট, রিফান্ড, কুপন, সংগ্রহকারী নির্ধারণ, প্রেসক্রিপশন, রেটিং |
+| `reports/` | রিপোর্ট ফাইল, রিপোর্ট ডিসপ্যাচ |
+| `finance/` | খরচ, ল্যাব বিল, প্রাপ্ত কমিশন |
+| `hr/` | কর্মচারী, বেতন, বেতন পরিবর্তন, বোনাস |
+| `marketing/` | SMS খসড়া ও ইতিহাস |
+
+## Django-র কয়েকটি মূল ধারণা (Node থেকে আসলে)
+
+- **মডেল** (`models.py`): একটি Python ক্লাস = একটি টেবিল। ফিল্ড বদলালে `python manage.py makemigrations` তারপর `migrate` চালান, Django নিজেই টেবিল বদলে দেয়।
+- **ভিউ** (`views.py`): একটি ফাংশন, যে রিকোয়েস্ট নেয়, ডাটাবেস থেকে তথ্য আনে, আর `render()` দিয়ে টেমপ্লেটে পাঠায়। React-এর মতো আলাদা API কল লাগে না।
+- **টেমপ্লেট** (`templates/`): সাধারণ HTML, ভেতরে `{{ variable }}` আর `{% for %}`। `base.html` সব পেজের কাঠামো, অন্য পেজ `{% extends "base.html" %}` দিয়ে শুরু হয়।
+- **Admin** (`admin.py`): মডেল রেজিস্টার করলেই অফিস প্যানেলে তালিকা, সার্চ, ফিল্টার, ফর্ম তৈরি হয়ে যায়।

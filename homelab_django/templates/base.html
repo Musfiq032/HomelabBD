@@ -1,0 +1,33 @@
+{% load static %}<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}ঘরে বসে ল্যাব টেস্ট{% endblock %} | {{ site_name }}</title>
+  <meta name="description" content="{% block description %}ঘরে বসে রক্ত, প্রস্রাবসহ সব ধরনের স্যাম্পল সংগ্রহ এবং বিশ্বস্ত ল্যাব থেকে রিপোর্ট। {{ site_name_en }}{% endblock %}">
+  <link rel="icon" href="{% static 'img/favicon.ico' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anek+Bangla:wght@500;600;700&family=Hind+Siliguri:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/homelab.css' %}">
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <div class="topbar">
+    <div class="wrap">
+      <span>সকাল ৮টা থেকে রাত ৮টা, ঘরে বসে স্যাম্পল সংগ্রহ</span>
+      <span>হটলাইন: <a href="tel:{{ site_phone|cut:'-' }}">{{ site_phone }}</a></span>
+    </div>
+  </div>
+  {% include "partials/header.html" %}
+  <main>
+    {% if messages %}
+      <div class="wrap"><ul class="messages">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul></div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  {% include "partials/footer.html" %}
+  <script src="{% static 'js/site.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

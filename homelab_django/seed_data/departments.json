@@ -1,0 +1,21 @@
+[{
+  "_id": {
+    "$oid": "6847b4b21b04ca7907700610"
+  },
+  "name": "Administration",
+  "description": "",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-06-10T04:29:38.554Z"
+  },
+  "updatedAt": {
+    "$date": "2025-06-10T04:29:56.592Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  }
+}]

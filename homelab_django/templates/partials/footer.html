@@ -1,0 +1,38 @@
+{% load static %}
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h4>{{ site_name }}</h4>
+        <p class="small">ঘরে বসে স্যাম্পল সংগ্রহ, আর দেশের বিশ্বস্ত ল্যাব থেকে রিপোর্ট। রিপোর্টের ফলাফল বুঝতে সবসময় আপনার চিকিৎসকের পরামর্শ নিন।</p>
+        <p class="small">আগারগাঁও, ঢাকা<br>হটলাইন: <a href="tel:{{ site_phone|cut:'-' }}">{{ site_phone }}</a></p>
+      </div>
+      <div>
+        <h4>সেবা</h4>
+        <ul>
+          <li><a href="{% url 'catalog:service_list' %}">সব টেস্ট</a></li>
+          <li><a href="{% url 'catalog:package_list' %}">হেলথ প্যাকেজ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>সহায়তা</h4>
+        <ul>
+          <li><a href="{% url 'core:faq' %}">প্রশ্নোত্তর</a></li>
+          <li><a href="{% url 'core:terms' %}">শর্তাবলি</a></li>
+          <li><a href="{% url 'core:privacy' %}">গোপনীয়তা নীতি</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>যোগাযোগ</h4>
+        <ul>
+          <li><a href="https://facebook.com/homelabbd" rel="noopener" target="_blank">Facebook</a></li>
+          <li><a href="https://youtube.com/@HomelabBD" rel="noopener" target="_blank">YouTube</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© {% now "Y" %} {{ site_name_en }}</span>
+      <span>সকাল ৮টা থেকে রাত ৮টা</span>
+    </div>
+  </div>
+</footer>

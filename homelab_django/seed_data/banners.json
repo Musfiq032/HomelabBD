@@ -1,0 +1,48 @@
+[{
+  "_id": {
+    "$oid": "68028656235ef4644178e1e5"
+  },
+  "title": "Package Banner",
+  "description": "some description goes here",
+  "imgURL": "banner/1750490469781-48254893-Healthcare_Anytime.2e16d0ba.fill-844x557-c0.format-webp.webp",
+  "link": "https://homelabbd.com/package",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-04-18T17:05:26.871Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-29T07:44:05.413Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "target": "_self"
+},
+{
+  "_id": {
+    "$oid": "682dcecb7debc42eeb92f8b2"
+  },
+  "title": "Diagnostic Banner",
+  "description": "some description",
+  "imgURL": "banner/1750436452245-60163781-Diagnosis_you_can_.2e16d0ba.fill-844x557-c0.format-webp.webp",
+  "link": "https://homelabbd.com/diagnostic",
+  "status": "active",
+  "createdBy": {
+    "$oid": "6818e90cb7bfd9d1c04936e4"
+  },
+  "createdAt": {
+    "$date": "2025-05-21T13:02:03.766Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-29T07:43:59.818Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "target": "_self"
+}]
