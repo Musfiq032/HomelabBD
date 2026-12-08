@@ -37,8 +37,16 @@ def cart_add_service(request, service_id):
     lab_id = request.POST.get("lab")
     if lab_id and not LabPrice.objects.filter(service=service, lab_id=lab_id).exists():
         lab_id = None
-    Cart(request).add_service(service.pk, int(lab_id) if lab_id else None)
-    messages.success(request, f"{service.name} কার্টে যোগ হয়েছে।")
+    cart = Cart(request)
+    result = cart.add_service(service.pk, int(lab_id) if lab_id else None)
+    if result == "in_package":
+        messages.info(request, f"{service.name} আপনার কার্টের প্যাকেজেই আছে, তাই আলাদা করে যোগ করা হয়নি।")
+    else:
+        messages.success(request, f"{service.name} কার্টে যোগ হয়েছে।")
+        package = cart.summary()["package"]
+        if lab_id and package and int(lab_id) != package.lab_id:
+            messages.info(request, f"কার্টে {package.lab.name}-এর প্যাকেজ আছে, তাই এই টেস্টও "
+                                   f"{package.lab.name}-এ হবে।")
     if request.POST.get("then") == "checkout":
         return redirect("orders:cart")
     return redirect(request.POST.get("back") or service.get_absolute_url())
@@ -53,8 +61,14 @@ def cart_remove_service(request, service_id):
 @require_POST
 def cart_add_package(request, package_id):
     package = get_object_or_404(Package.objects.active(), pk=package_id)
-    Cart(request).set_package(package)
+    removed, lab_changed = Cart(request).set_package(package)
     messages.success(request, f"{package.name} কার্টে যোগ হয়েছে।")
+    if removed:
+        names = ", ".join(Service.objects.filter(pk__in=removed).order_by("name").values_list("name", flat=True))
+        messages.info(request, f"{names} প্যাকেজেই আছে, তাই আলাদা লিস্ট থেকে সরিয়ে দেওয়া হয়েছে।")
+    if lab_changed:
+        messages.info(request, f"প্যাকেজটি {package.lab.name}-এর, তাই কার্টের বাকি টেস্টের ল্যাবও "
+                               f"{package.lab.name} করা হয়েছে। দাম কার্টে দেখে নিন।")
     return redirect("orders:cart")
 
 

@@ -57,6 +57,38 @@ class CheckoutTests(TestCase):
         self.assertEqual(r.context["s"]["subtotal"], 600)
         self.assertEqual(r.context["grand_total"], 850)  # 600 + 200 + 50
 
+    def test_package_removes_its_tests_from_cart_and_reports_lab_change(self):
+        pkg = Package.objects.create(name="Basic", lab=self.lab_a, discount_percentage=0)
+        pkg.services.set([self.cbc])
+        self.client.post(reverse("orders:cart_add_service", args=[self.cbc.pk]), {"lab": self.lab_b.pk})
+        r = self.client.post(reverse("orders:cart_add_package", args=[pkg.pk]), follow=True)
+        msgs = [str(m) for m in r.context["messages"]]
+        self.assertTrue(any("প্যাকেজেই আছে" in m for m in msgs))
+        self.assertEqual(r.context["s"]["lines"], [])  # CBC আর আলাদাভাবে নেই
+        self.assertEqual(r.context["s"]["subtotal"], 400)  # শুধু প্যাকেজের CBC, দুবার না
+        # প্যাকেজের টেস্ট আবার আলাদা করে যোগ করা যায় না
+        r = self.client.post(reverse("orders:cart_add_service", args=[self.cbc.pk]), {"lab": self.lab_a.pk},
+                             follow=True)
+        self.assertTrue(any("প্যাকেজেই আছে" in str(m) for m in r.context["messages"]))
+        self.assertEqual(self.client.session["cart"]["services"], [])
+
+    def test_package_from_other_lab_tells_customer(self):
+        pkg = Package.objects.create(name="Basic", lab=self.lab_a, discount_percentage=0)
+        pkg.services.set([self.rbs])
+        self.client.post(reverse("orders:cart_add_service", args=[self.cbc.pk]), {"lab": self.lab_b.pk})
+        r = self.client.post(reverse("orders:cart_add_package", args=[pkg.pk]), follow=True)
+        self.assertTrue(any("ল্যাবও" in str(m) for m in r.context["messages"]))
+        self.assertEqual(r.context["s"]["lab"], self.lab_a)
+
+    def test_old_session_with_duplicate_is_not_charged_twice(self):
+        pkg = Package.objects.create(name="Basic", lab=self.lab_a, discount_percentage=0)
+        pkg.services.set([self.cbc])
+        session = self.client.session
+        session["cart"] = {"services": [self.cbc.pk], "package": pkg.pk, "lab": self.lab_a.pk, "coupon": None}
+        session.save()
+        r = self.client.get(reverse("orders:cart"))
+        self.assertEqual(r.context["s"]["subtotal"], 400)
+
     def test_checkout_requires_login(self):
         self.client.post(reverse("orders:cart_add_service", args=[self.cbc.pk]), {"lab": self.lab_a.pk})
         r = self.client.get(reverse("orders:checkout"))

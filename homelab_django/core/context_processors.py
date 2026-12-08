@@ -2,10 +2,13 @@ from django.conf import settings
 
 
 def site(request):
-    """সব টেমপ্লেটে site_name, site_phone ও কার্টে কয়টি আইটেম আছে তা পাওয়া যায়।"""
+    """সব টেমপ্লেটে brand_name, site_phone ও কার্টে কয়টি আইটেম আছে তা পাওয়া যায়।
+
+    নাম "brand_name", "site_name" না: Django-র লগইন/পাসওয়ার্ড পেজ নিজের site_name (ডোমেইন)
+    দিয়ে ওটা ঢেকে দেয়, তখন লোগোর পাশে "homelabbd.amcghbd.org" দেখাত।"""
     cart = request.session.get("cart", {})
     return {
-        "site_name": settings.SITE_NAME,
+        "brand_name": settings.SITE_NAME,
         "site_name_en": settings.SITE_NAME_EN,
         "site_phone": settings.SITE_PHONE,
         "can_finance": _has(request, "FINANCE_ROLES"),
