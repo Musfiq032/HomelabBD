@@ -170,3 +170,14 @@ class CheckoutTests(TestCase):
         r = self.client.post(reverse("orders:upload_prescription"),
                              {"name": "করিম", "contact_no": "01733333333", "image": bad})
         self.assertEqual(Prescription.objects.count(), 1)
+
+
+class AdminNoTimezoneTruncTests(TestCase):
+    def test_order_admin_does_not_use_datetime_hierarchy(self):
+        """cPanel MySQL-এ টাইমজোন টেবিল নেই: DateTimeField-এ date_hierarchy দিলে /office/orders/order/ 500 দেয়।"""
+        from django.contrib import admin
+        from django.db import models as m
+        for model, model_admin in admin.site._registry.items():
+            if model_admin.date_hierarchy:
+                field = model._meta.get_field(model_admin.date_hierarchy)
+                self.assertNotIsInstance(field, m.DateTimeField, f"{model.__name__}: {model_admin.date_hierarchy}")
