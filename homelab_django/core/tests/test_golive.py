@@ -1,0 +1,42 @@
+import secrets
+
+from django.test import TestCase, override_settings
+
+from accounts.models import User
+from catalog.models import Lab, LabPrice, Service
+
+
+class GoLiveTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        lab = Lab.objects.create(code="A", name="Lab A")
+        cls.cbc = Service.objects.create(code=1, name="CBC")
+        LabPrice.objects.create(service=cls.cbc, lab=lab, price=400, b2b_price=200)
+
+    def test_robots_and_sitemap(self):
+        r = self.client.get("/robots.txt")
+        self.assertContains(r, "Disallow: /staff/")
+        self.assertContains(r, "Sitemap: http://testserver/sitemap.xml")
+        s = self.client.get("/sitemap.xml")
+        self.assertEqual(s.status_code, 200)
+        self.assertContains(s, self.cbc.get_absolute_url())
+        self.assertNotContains(s, "/staff/")
+
+    @override_settings(DEBUG=False)
+    def test_branded_404(self):
+        r = self.client.get("/no-such-page/")
+        self.assertEqual(r.status_code, 404)
+        self.assertContains(r, "পেজটি পাওয়া যায়নি", status_code=404)
+
+    def test_branded_403(self):
+        u = User.objects.create_user("01700000001", secrets.token_urlsafe(12), name="P")
+        self.client.force_login(u)
+        u.is_staff = True
+        u.save()
+        r = self.client.get("/staff/finance/reports/")
+        self.assertContains(r, "অনুমতি আপনার নেই", status_code=403)
+
+    def test_500_template_renders_without_context(self):
+        from django.template.loader import get_template
+        html = get_template("500.html").render({})
+        self.assertIn("সাময়িক একটি সমস্যা", html)

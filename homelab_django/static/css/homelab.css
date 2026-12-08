@@ -297,3 +297,8 @@ details.action form { margin-top: 12px; }
 .confirm-card { border-color: var(--sky); margin-bottom: 16px; }
 .inline-pay select { width: auto; flex: 0 0 auto; }
 .inline-pay .btn { white-space: nowrap; }
+
+/* ভুলের পেজ */
+.error-page { text-align: center; padding: 48px 0 64px; max-width: 640px; }
+.error-page .error-code { font: 700 4rem var(--font-display); color: var(--blue); margin: 0; }
+.error-page .btn-row { justify-content: center; flex-wrap: wrap; }
