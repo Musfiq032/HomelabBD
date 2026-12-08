@@ -1,3 +1,5 @@
+import secrets
+
 from django.test import TestCase
 from django.utils import timezone
 
@@ -34,10 +36,13 @@ class OrderModelTests(TestCase):
 
 
 class UserTests(TestCase):
+    # টেস্টের পাসওয়ার্ড প্রতিবার র‍্যান্ডম তৈরি হয়, কোডে কোনো পাসওয়ার্ড লেখা থাকে না
+    password = secrets.token_urlsafe(12)
+
     def test_phone_login(self):
-        User.objects.create_user("01722222222", "secret123", name="Test")
-        self.assertTrue(self.client.login(username="01722222222", password="secret123"))
+        User.objects.create_user("01722222222", self.password, name="Test")
+        self.assertTrue(self.client.login(username="01722222222", password=self.password))
 
     def test_inactive_user_cannot_login(self):
-        User.objects.create_user("01733333333", "secret123", name="Test", status="deactive")
-        self.assertFalse(self.client.login(username="01733333333", password="secret123"))
+        User.objects.create_user("01733333333", self.password, name="Test", status="deactive")
+        self.assertFalse(self.client.login(username="01733333333", password=self.password))
