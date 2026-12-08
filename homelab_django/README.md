@@ -1,6 +1,8 @@
 # Homelab BD (Django সংস্করণ)
 
 পুরনো Node.js + Next.js সাইটের বদলে Django + MySQL + সার্ভারে তৈরি HTML টেমপ্লেট।
+
+**ভার্সন:** cPanel-এ Python 3.8 আছে বলে Django 4.2 ব্যবহার হচ্ছে। কোড Python 3.8 থেকে 3.13 আর Django 4.2 থেকে 5.2 সবগুলোতেই চলে (টেস্ট করা)। নতুন কোড লেখার সময় Python 3.8-এ চলে না এমন সিনট্যাক্স (যেমন `str | None`, `match`) ব্যবহার করবেন না।
 পুরো পরিকল্পনা: [`../docs/audit-report-bn.md`](../docs/audit-report-bn.md)। cPanel-এ তোলার নিয়ম: [`../docs/cpanel-deploy-bn.md`](../docs/cpanel-deploy-bn.md)।
 
 ## নিজের কম্পিউটারে চালানো

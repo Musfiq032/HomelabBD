@@ -2,7 +2,9 @@
 
 ## হোস্টিং কেনার আগে যাচাই করুন
 - cPanel-এ **"Setup Python App"** আছে কি না (CloudLinux Python Selector)
-- Python **3.10 বা তার বেশি** আছে কি না (3.11/3.12 হলে ভালো)
+- Python **3.8 বা তার বেশি** আছে কি না। বর্তমান সার্ভারে 3.8.20 আছে, তাই প্রজেক্ট Django 4.2-এ চলে।
+
+> **নিরাপত্তা নোট:** Python 3.8 (অক্টোবর ২০২৪) আর Django 4.2 (এপ্রিল ২০২৬) দুটোরই নিরাপত্তা আপডেট বন্ধ হয়ে গেছে। হোস্ট পরে Python 3.10 বা তার বেশি দিলে `requirements.txt`-এ `Django>=5.2,<5.3` বসিয়ে `pip install -r requirements.txt` চালালেই হবে, কোড বদলাতে হবে না।
 - **Terminal** বা SSH অ্যাক্সেস আছে কি না
 - MySQL ডাটাবেস তৈরি করা যায় কি না
 
@@ -23,7 +25,7 @@ git clone https://github.com/Musfiq032/HomelabBD.git ~/homelabbd
 
 ## ধাপ ৩: Python App তৈরি
 1. cPanel > **Setup Python App** > **Create Application**
-2. Python version: সর্বশেষটি (3.11+)
+2. Python version: তালিকার সর্বশেষটি (এখন 3.8.20)
 3. Application root: `homelabbd/homelab_django`
 4. Application URL: আপনার ডোমেইন
 5. Application startup file: `passenger_wsgi.py`
