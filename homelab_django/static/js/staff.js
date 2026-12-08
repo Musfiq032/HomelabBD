@@ -50,3 +50,22 @@
     });
   });
 })();
+
+// রিপোর্টের তারিখ: "আজ", "এ মাস" ইত্যাদিতে ক্লিক করলে তারিখ বসিয়ে ফর্ম জমা দেয়
+document.addEventListener("click", function (e) {
+  var a = e.target.closest("[data-range]");
+  if (!a) return;
+  e.preventDefault();
+  var form = a.closest("form");
+  var now = new Date();
+  var iso = function (d) {
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  };
+  var y = now.getFullYear(), m = now.getMonth(), start = now, end = now;
+  if (a.dataset.range === "month") { start = new Date(y, m, 1); }
+  if (a.dataset.range === "last-month") { start = new Date(y, m - 1, 1); end = new Date(y, m, 0); }
+  if (a.dataset.range === "year") { start = new Date(y, 0, 1); }
+  form.querySelector("[name=start]").value = iso(start);
+  form.querySelector("[name=end]").value = iso(end);
+  form.submit();
+});

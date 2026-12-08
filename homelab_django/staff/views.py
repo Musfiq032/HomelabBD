@@ -15,6 +15,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from accounts.models import User
+from core.dates import day_start, in_days
 from core.models import Notification
 from orders.cart import setting_amount
 from orders.models import Order, OrderStatus, Payment, Prescription, ProviderAssignment
@@ -45,16 +46,16 @@ def dashboard(request):
     month_start = today.replace(day=1)
     live = Order.objects.exclude(status=OrderStatus.CANCELED)
     stats = {
-        "new_today": Order.objects.filter(created_at__date=today).count(),
+        "new_today": Order.objects.filter(**in_days("created_at", today)).count(),
         "pending": live.filter(status=OrderStatus.PENDING).count(),
         "collect_today": live.filter(sample_collection_date=today,
                                      status__in=[OrderStatus.PENDING, OrderStatus.CONFIRMED,
                                                  OrderStatus.ASSIGNED]).count(),
         "processing": live.filter(status__in=[OrderStatus.COLLECTED, OrderStatus.PROCESSING]).count(),
         "due_total": live.aggregate(t=Sum("due"))["t"] or 0,
-        "month_received": Payment.objects.filter(created_at__date__gte=month_start).aggregate(
+        "month_received": Payment.objects.filter(created_at__gte=day_start(month_start)).aggregate(
             t=Sum("amount"))["t"] or 0,
-        "month_orders": live.filter(created_at__date__gte=month_start).count(),
+        "month_orders": live.filter(created_at__gte=day_start(month_start)).count(),
         "prescriptions": Prescription.objects.filter(status=Prescription.Status.PENDING).count(),
         "reports_ready": ready_undispatched().count(),
     }

@@ -1,0 +1,43 @@
+{% extends "staff/base_staff.html" %}
+{% load humanize %}
+{% block title %}{{ title }}{% endblock %}
+{% block staff_content %}
+<h1>{{ title }}</h1>
+<p class="muted small">{% if lab_bill %}যেসব অর্ডারের টাকা এখনো ল্যাবকে দেওয়া হয়নি। আগে থেকে বসানো টাকা = টেস্টগুলোর B2B দামের যোগফল; ল্যাবের বিলে অন্য অঙ্ক থাকলে বদলে দিন।{% else %}যেসব অর্ডারে ল্যাব থেকে কমিশন পাওয়ার কথা কিন্তু এখনো লেখা হয়নি। কমিশন না থাকলে ০ লিখে বন্ধ করে দিন।{% endif %}</p>
+<div class="tabs">
+  <a href="?tab=unpaid" class="{% if tab != 'paid' %}active{% endif %}">বাকি</a>
+  <a href="?tab=paid" class="{% if tab == 'paid' %}active{% endif %}">{% if lab_bill %}পরিশোধিত{% else %}পাওয়া গেছে{% endif %}</a>
+</div>
+<form class="toolbar filters" method="get">
+  <input type="hidden" name="tab" value="{{ tab }}">
+  {{ form.q }} {{ form.lab }}
+  <button class="btn btn-primary btn-sm" type="submit">খুঁজুন</button>
+</form>
+<table class="table compact">
+{% if tab == "paid" %}
+  <thead><tr><th>সময়</th><th>অর্ডার</th><th>ল্যাব</th><th>নোট</th><th>কে লিখলেন</th><th class="num">টাকা</th><th></th></tr></thead>
+  <tbody>
+  {% for b in page_obj %}
+    <tr><td>{{ b.created_at|date:"d M Y, h:i A" }}</td><td><a href="{% url 'staff:order_detail' b.order.order_id %}">#{{ b.order.order_id }}</a></td>
+      <td>{{ b.lab.name }}</td><td>{{ b.note }}</td><td>{{ b.created_by.name|default:"" }}</td><td class="num">৳{{ b.amount|floatformat:0|intcomma }}</td>
+      <td><form method="post" onsubmit="return confirm('এটা বাতিল করে অর্ডারটি আবার বাকির তালিকায় ফেরত পাঠাবেন?')">{% csrf_token %}<input type="hidden" name="action" value="undo"><input type="hidden" name="id" value="{{ b.pk }}"><button class="btn btn-sm btn-outline">ফেরত</button></form></td></tr>
+  {% empty %}<tr><td colspan="7" class="muted">কিছু নেই।</td></tr>{% endfor %}
+  </tbody>
+{% else %}
+  <thead><tr><th>অর্ডার</th><th>রোগী</th><th>ল্যাব</th><th>অবস্থা</th><th class="num">B2B যোগফল</th><th>{% if lab_bill %}ল্যাবকে দিন{% else %}কমিশন লিখুন{% endif %}</th></tr></thead>
+  <tbody>
+  {% for o in page_obj %}
+    <tr><td><a href="{% url 'staff:order_detail' o.order_id %}">#{{ o.order_id }}</a><br><small class="muted">{{ o.created_at|date:"d M Y" }}</small></td>
+      <td>{{ o.patient_name }}</td><td>{{ o.lab.name }}</td><td><span class="tag status-{{ o.status }}">{{ o.get_status_display }}</span></td>
+      <td class="num">৳{{ o.lab_cost|floatformat:0|intcomma }}</td>
+      <td><form method="post" class="inline-pay">{% csrf_token %}<input type="hidden" name="order" value="{{ o.pk }}">
+        <input type="number" name="amount" min="0" step="1" required value="{% if lab_bill %}{{ o.lab_cost|floatformat:0 }}{% endif %}" placeholder="৳" aria-label="টাকা">
+        <input type="text" name="note" placeholder="নোট (ঐচ্ছিক)" aria-label="নোট">
+        <button class="btn btn-sm btn-primary">{% if lab_bill %}পরিশোধ{% else %}লিখুন{% endif %}</button></form></td></tr>
+  {% empty %}<tr><td colspan="6" class="muted">কিছু বাকি নেই।</td></tr>{% endfor %}
+  </tbody>
+{% endif %}
+</table>
+{% if page_total is not None and page_obj %}<p class="small">এই পেজে মোট B2B: <strong>৳{{ page_total|floatformat:0|intcomma }}</strong></p>{% endif %}
+{% include "partials/pagination.html" %}
+{% endblock %}
