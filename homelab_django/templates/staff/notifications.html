@@ -1,0 +1,10 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}নোটিফিকেশন{% endblock %}
+{% block staff_content %}
+<div class="section-head"><h1>নোটিফিকেশন</h1>
+  <form method="post">{% csrf_token %}<button class="btn btn-outline btn-sm">সব পড়া হয়েছে</button></form></div>
+<ul class="plain notif-list">
+  {% for n in items %}<li class="{% if not n.is_read %}unread{% endif %}"><a href="{{ n.link|default:'#' }}">{{ n.message }}</a><small class="muted">{{ n.created_at|date:"d M, h:i A" }}</small></li>
+  {% empty %}<li class="muted">কিছু নেই।</li>{% endfor %}
+</ul>
+{% endblock %}

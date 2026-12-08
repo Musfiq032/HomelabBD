@@ -1,0 +1,20 @@
+{% if orders %}
+<div class="table-wrap">
+<table class="table compact">
+  <thead><tr><th>অর্ডার</th><th>রোগী</th><th>সংগ্রহ</th><th>ল্যাব</th><th>অবস্থা</th><th class="num">মোট</th><th class="num">বকেয়া</th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr>
+      <td><a href="{% url 'staff:order_detail' o.order_id %}"><strong>#{{ o.order_id }}</strong></a>{% if o.source == "on-call" %} <span class="tag">ফোন</span>{% endif %}</td>
+      <td>{{ o.patient_name }}<br><small class="muted">{{ o.contact_no }}{% if o.thana %} · {{ o.thana }}{% endif %}</small></td>
+      <td>{{ o.sample_collection_date|date:"d M" }}<br><small class="muted">{{ o.get_time_slot_display }}</small></td>
+      <td><small>{{ o.lab.name }}</small></td>
+      <td><span class="tag status-{{ o.status }}">{{ o.get_status_display }}</span></td>
+      <td class="num">৳{{ o.total|floatformat:0 }}</td>
+      <td class="num">{% if o.due %}<strong class="text-red">৳{{ o.due|floatformat:0 }}</strong>{% else %}-{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}<p class="empty">{{ empty|default:"কোনো অর্ডার পাওয়া যায়নি।" }}</p>{% endif %}

@@ -14,6 +14,32 @@ from .models import CouponUsage, Order, OrderItem
 logger = logging.getLogger(__name__)
 
 
+def build_summary(lab, services, package=None, collection_charge=0, material_cost=0):
+    """স্টাফের ফোন-কলের অর্ডারের জন্য কার্টের মতো একই আকারের হিসাব বানায়।"""
+    from decimal import Decimal
+
+    from catalog.models import LabPrice
+
+    prices = {p.service_id: p for p in LabPrice.objects.filter(lab=lab, service__in=services)}
+    lines, missing = [], []
+    for s in services:
+        if s.pk in prices:
+            lines.append({"service": s, "price": prices[s.pk].price, "b2b": prices[s.pk].b2b_price})
+        else:
+            missing.append(s)
+    package_lines = []
+    if package:
+        pp = {p.service_id: p for p in LabPrice.objects.filter(lab=package.lab, service__in=package.services.all())}
+        package_lines = [{"service": s, "price": pp[s.pk].price, "b2b": pp[s.pk].b2b_price}
+                         for s in package.services.all() if s.pk in pp]
+    return {
+        "lab": lab, "package": package, "lines": lines, "package_lines": package_lines, "missing": missing,
+        "subtotal": sum((l["price"] for l in lines + package_lines), Decimal("0")),
+        "package_discount": (package.regular_price - package.price) if package else Decimal("0"),
+        "collection_charge": Decimal(collection_charge or 0), "material_cost": Decimal(material_cost or 0),
+    }
+
+
 @transaction.atomic
 def create_order_from_cart(*, form, summary, user, coupon=None, coupon_discount=0, source=Order.Source.ONLINE):
     order = form.save(commit=False)
@@ -27,12 +53,12 @@ def create_order_from_cart(*, form, summary, user, coupon=None, coupon_discount=
     order.material_cost = summary["material_cost"]
     order.discount_amount = summary["package_discount"] + coupon_discount
     order.coupon = coupon
-    order.created_by = order.customer
+    order.created_by = order.created_by or order.customer
     order.save()
 
     for line in summary["package_lines"] + summary["lines"]:
         OrderItem.objects.create(order=order, service=line["service"], price=line["price"], b2b_price=line["b2b"],
-                                 created_by=order.customer)
+                                 created_by=order.created_by)
     order.recalculate()
     if order.subtotal:
         order.discount_percent = round(order.discount_amount * 100 / order.subtotal, 2)
@@ -44,9 +70,10 @@ def create_order_from_cart(*, form, summary, user, coupon=None, coupon_discount=
     if summary["package"]:
         Package.objects.filter(pk=summary["package"].pk).update(book_count=F("book_count") + 1)
 
-    Notification.objects.create(
-        message=f"নতুন অর্ডার #{order.order_id}: {order.patient_name}, ৳{order.total:.0f}",
-        link=f"/office/orders/order/{order.pk}/change/", audience=Notification.Audience.ADMIN)
+    if source == Order.Source.ONLINE:
+        Notification.objects.create(
+            message=f"নতুন অর্ডার #{order.order_id}: {order.patient_name}, ৳{order.total:.0f}",
+            link=f"/staff/orders/{order.order_id}/", audience=Notification.Audience.ADMIN)
 
     transaction.on_commit(lambda: send_sms(
         order.contact_no,

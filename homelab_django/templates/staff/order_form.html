@@ -1,0 +1,38 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}ফোনের অর্ডার{% endblock %}
+{% block staff_content %}
+<h1>ফোনে পাওয়া অর্ডার</h1>
+<form method="post" novalidate class="card">
+  {% csrf_token %}
+  {% if form.non_field_errors %}<ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+  <h3>টেস্ট</h3>
+  <div class="form-grid">
+    <div class="field">{{ form.lab.label_tag }}{{ form.lab }}{{ form.lab.errors }}</div>
+    <div class="field">{{ form.package.label_tag }}{{ form.package }}{{ form.package.errors }}</div>
+    <div class="field span-2">{{ form.services.label_tag }}{{ form.services }}<small class="muted">একাধিক বাছতে Ctrl (Mac-এ Cmd) চেপে ক্লিক করুন।</small>{{ form.services.errors }}</div>
+  </div>
+  <h3>রোগী</h3>
+  <div class="form-grid">
+    <div class="field span-2">{{ form.patient_name.label_tag }}{{ form.patient_name }}{{ form.patient_name.errors }}</div>
+    <div class="field">{{ form.age_years.label_tag }}{{ form.age_years }}{{ form.age_years.errors }}</div>
+    <div class="field">{{ form.gender.label_tag }}{{ form.gender }}{{ form.gender.errors }}</div>
+    <div class="field">{{ form.contact_no.label_tag }}{{ form.contact_no }}{{ form.contact_no.errors }}</div>
+    <div class="field">{{ form.email.label_tag }}{{ form.email }}{{ form.email.errors }}</div>
+    <div class="field span-2">{{ form.thana.label_tag }}{{ form.thana }}{{ form.thana.errors }}</div>
+    <div class="field span-2">{{ form.address.label_tag }}{{ form.address }}{{ form.address.errors }}</div>
+    <div class="field">{{ form.sample_collection_date.label_tag }}{{ form.sample_collection_date }}{{ form.sample_collection_date.errors }}</div>
+    <div class="field">{{ form.time_slot.label_tag }}{{ form.time_slot }}{{ form.time_slot.errors }}</div>
+    <div class="field span-2">{{ form.report_mode.label_tag }}<div class="radio-list">{{ form.report_mode }}</div></div>
+  </div>
+  <h3>চার্জ ও ছাড়</h3>
+  <div class="form-grid">
+    <div class="field">{{ form.collection_charge.label_tag }}{{ form.collection_charge }}{{ form.collection_charge.errors }}</div>
+    <div class="field">{{ form.material_cost.label_tag }}{{ form.material_cost }}{{ form.material_cost.errors }}</div>
+    <div class="field">{{ form.extra_discount.label_tag }}{{ form.extra_discount }}{{ form.extra_discount.errors }}</div>
+    <div class="field">{{ form.referred_by.label_tag }}{{ form.referred_by }}{{ form.referred_by.errors }}</div>
+    <div class="field span-2">{{ form.note.label_tag }}{{ form.note }}</div>
+  </div>
+  {{ form.coupon_code.as_hidden }}
+  <button class="btn btn-primary" type="submit">অর্ডার তৈরি করুন</button>
+</form>
+{% endblock %}

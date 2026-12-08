@@ -186,6 +186,7 @@ class Command(BaseCommand):
         # অর্ডারের চার্জ (পুরনো সাইটে কোডে লেখা ছিল; এখন অফিস প্যানেলের "সাইট সেটিংস" থেকে বদলানো যায়)
         for name, value, desc in (("Collection charge", "200", "প্রতি অর্ডারে কালেকশন চার্জ (টাকা)"),
                                   ("Hard copy charge", "100", "হার্ড কপি রিপোর্ট চাইলে অতিরিক্ত (টাকা)"),
-                                  ("Material cost", "50", "প্রতি অর্ডারে ম্যাটেরিয়াল খরচ (টাকা)")):
+                                  ("Material cost", "50", "প্রতি অর্ডারে ম্যাটেরিয়াল খরচ (টাকা)"),
+                                  ("Provider fee", "0", "প্রতি সংগ্রহে সংগ্রহকারীর পারিশ্রমিক (টাকা)")):
             SiteSetting.objects.get_or_create(name=name, defaults={"value": value, "description": desc})
         self.stdout.write("  ব্যানার, খরচের ক্যাটাগরি, HR বিভাগ/পদবি, সেটিংস: হয়েছে")

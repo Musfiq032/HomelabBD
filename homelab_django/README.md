@@ -19,7 +19,8 @@ python manage.py runserver
 ```
 
 - সাইট: http://127.0.0.1:8000/
-- অফিস প্যানেল (Django Admin): http://127.0.0.1:8000/office/
+- স্টাফ প্যানেল (প্রতিদিনের কাজ): http://127.0.0.1:8000/staff/
+- অফিস প্যানেল (Django Admin, সব ডাটা): http://127.0.0.1:8000/office/
 - টেস্ট চালাতে: `python manage.py test`
 
 লোকালি MySQL ব্যবহার করতে চাইলে `.env.example` কপি করে `.env` বানান এবং `DB_ENGINE=mysql` দিন।
@@ -36,6 +37,7 @@ python manage.py runserver
 | JWT কুকি + `middleware.ts` | Django সেশন লগইন + `@login_required` | লগইন |
 | `permission` অ্যারে | Django Group ও Permission (অফিস প্যানেলে) | কে কী করতে পারবে |
 | অ্যাডমিন CRUD পেজ (`(admin)/admin/*`) | Django Admin (`*/admin.py`) | ডাটা যোগ/বদল |
+| স্টাফদের কাজের পেজ (`(admin)/user/*`) | `staff/` অ্যাপ + `orders/workflow.py` | অর্ডার, পেমেন্ট, সংগ্রহকারী |
 | `helpers/sendSMS.ts` | `core/sms.py` | BulkSMSBD দিয়ে SMS |
 | `node-cron` | management command + cPanel Cron Jobs | নির্দিষ্ট সময়ে কাজ |
 | Socket.IO | কয়েক সেকেন্ড পরপর চেক (polling) | নতুন অর্ডারের নোটিফিকেশন |
@@ -54,6 +56,7 @@ python manage.py runserver
 | `finance/` | খরচ, ল্যাব বিল, প্রাপ্ত কমিশন |
 | `hr/` | কর্মচারী, বেতন, বেতন পরিবর্তন, বোনাস |
 | `marketing/` | SMS খসড়া ও ইতিহাস |
+| `staff/` | স্টাফ প্যানেল: ড্যাশবোর্ড, অর্ডারের কাজ, ফোনের অর্ডার, সংগ্রহকারী, ইনভয়েস, নোটিফিকেশন (কোনো নিজস্ব মডেল নেই) |
 
 ## Django-র কয়েকটি মূল ধারণা (Node থেকে আসলে)
 

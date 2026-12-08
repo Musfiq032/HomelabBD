@@ -1,0 +1,99 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}অর্ডার #{{ order.order_id }}{% endblock %}
+{% block staff_content %}
+<div class="section-head">
+  <div>
+    <h1 style="margin:0">#{{ order.order_id }} <span class="tag status-{{ order.status }}">{{ order.get_status_display }}</span></h1>
+    <p class="muted small" style="margin:4px 0 0">{{ order.get_source_display }} · {{ order.created_at|date:"d M Y, h:i A" }}{% if order.created_by %} · {{ order.created_by.name }}{% endif %}</p>
+  </div>
+  <div class="btn-row">
+    <a class="btn btn-outline btn-sm" href="{% url 'staff:order_invoice' order.order_id %}" target="_blank">ইনভয়েস প্রিন্ট</a>
+    <a class="btn btn-outline btn-sm" href="{% url 'admin:orders_order_change' order.pk %}">অফিস প্যানেলে খুলুন</a>
+  </div>
+</div>
+
+<div class="detail">
+  <div>
+    <div class="card">
+      <h3>রোগী ও সংগ্রহ</h3>
+      <div class="kv">
+        <span>নাম</span><strong>{{ order.patient_name }}{% if order.age_years %}, {{ order.age_years }} বছর{% endif %}{% if order.gender %}, {{ order.get_gender_display }}{% endif %}</strong>
+        <span>মোবাইল</span><strong><a href="tel:{{ order.contact_no }}">{{ order.contact_no }}</a></strong>
+        <span>ঠিকানা</span><strong>{{ order.address }}{% if order.thana %}, {{ order.thana }}{% endif %}</strong>
+        <span>সংগ্রহ</span><strong>{{ order.sample_collection_date|date:"d M Y" }}, {{ order.get_time_slot_display|default:"-" }}</strong>
+        <span>ল্যাব</span><strong>{{ order.lab.name }}{% if order.package %} · {{ order.package.name }}{% endif %}</strong>
+        <span>রিপোর্ট</span><strong>{{ order.get_report_mode_display }}</strong>
+        {% if order.customer %}<span>অ্যাকাউন্ট</span><strong>{{ order.customer }}</strong>{% endif %}
+        {% if order.referred_by %}<span>রেফার</span><strong>{{ order.referred_by }}</strong>{% endif %}
+        {% if order.note %}<span>নোট</span><strong>{{ order.note|linebreaksbr }}</strong>{% endif %}
+      </div>
+    </div>
+
+    <h3 style="margin-top:20px">টেস্ট</h3>
+    <table class="table compact">
+      <thead><tr><th>টেস্ট</th><th>রিপোর্ট</th><th class="num">দাম</th><th class="num">B2B</th></tr></thead>
+      <tbody>
+      {% for i in items %}<tr><td>{{ i.service.name }}</td><td>{{ i.get_report_status_display }}</td><td class="num">৳{{ i.price|floatformat:0 }}</td><td class="num muted">৳{{ i.b2b_price|floatformat:0 }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+
+    <h3 style="margin-top:20px">সংগ্রহকারী</h3>
+    {% if assignments %}
+    <table class="table compact">
+      <thead><tr><th>নাম</th><th>তারিখ</th><th>অবস্থা</th><th class="num">পারিশ্রমিক</th><th></th></tr></thead>
+      <tbody>
+      {% for a in assignments %}
+        <tr><td>{{ a.provider.name }}<br><small class="muted">{{ a.provider.phone }}</small></td>
+          <td>{{ a.scheduled_date|date:"d M" }} · {{ a.get_time_slot_display }}</td>
+          <td>{{ a.get_status_display }}{% if a.cancellation_reason %}<br><small class="muted">{{ a.cancellation_reason }}</small>{% endif %}</td>
+          <td class="num">৳{{ a.amount|floatformat:0 }}{% if a.is_paid %} ✓{% endif %}</td>
+          <td>{% if a.status == "pending" or a.status == "confirmed" %}
+            <form method="post" action="{% url 'staff:assignment_update' a.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.path }}"><button class="btn btn-sm btn-outline" name="action" value="complete">স্যাম্পল নেওয়া হয়েছে</button></form>
+          {% endif %}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">এখনো কাউকে দেওয়া হয়নি।</p>{% endif %}
+
+    <h3 style="margin-top:20px">পেমেন্ট ও রিফান্ড</h3>
+    {% if payments or refunds %}
+    <table class="table compact">
+      <thead><tr><th>সময়</th><th>ধরন</th><th>মাধ্যম</th><th class="num">টাকা</th><th>কে নিলেন</th></tr></thead>
+      <tbody>
+      {% for p in payments %}<tr><td>{{ p.created_at|date:"d M, h:i A" }}</td><td>{{ p.get_type_display }}{% if p.discount_amount %} (+ছাড় ৳{{ p.discount_amount|floatformat:0 }}){% endif %}</td><td>{{ p.get_method_display }}{% if p.note %}<br><small class="muted">{{ p.note }}</small>{% endif %}</td><td class="num">৳{{ p.amount|floatformat:0 }}</td><td>{{ p.created_by.name|default:"-" }}</td></tr>{% endfor %}
+      {% for r in refunds %}<tr class="row-warn"><td>{{ r.created_at|date:"d M, h:i A" }}</td><td>রিফান্ড</td><td>{{ r.get_method_display }}{% if r.note %}<br><small class="muted">{{ r.note }}</small>{% endif %}</td><td class="num">- ৳{{ r.amount|floatformat:0 }}</td><td>{{ r.created_by.name|default:"-" }}</td></tr>{% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">এখনো কোনো পেমেন্ট নেই।</p>{% endif %}
+  </div>
+
+  <aside>
+    <div class="card">
+      <h3>হিসাব</h3>
+      <table class="summary">
+        <tr><td>টেস্টের দাম</td><td class="num">৳{{ order.subtotal|floatformat:0 }}</td></tr>
+        {% if order.discount_amount %}<tr><td>ছাড়{% if order.coupon %} ({{ order.coupon }}){% endif %}</td><td class="num">- ৳{{ order.discount_amount|floatformat:0 }}</td></tr>{% endif %}
+        <tr><td>কালেকশন চার্জ</td><td class="num">৳{{ order.collection_charge|floatformat:0 }}</td></tr>
+        <tr><td>ম্যাটেরিয়াল</td><td class="num">৳{{ order.material_cost|floatformat:0 }}</td></tr>
+        <tr class="total"><td>মোট</td><td class="num">৳{{ order.total|floatformat:0 }}</td></tr>
+        <tr><td>জমা</td><td class="num">৳{{ order.received_amount|floatformat:0 }}</td></tr>
+        {% if order.refund_amount %}<tr><td>রিফান্ড</td><td class="num">৳{{ order.refund_amount|floatformat:0 }}</td></tr>{% endif %}
+        <tr><td><strong>বকেয়া</strong></td><td class="num"><strong>৳{{ order.due|floatformat:0 }}</strong></td></tr>
+        <tr><td class="muted">টেস্টে মার্জিন</td><td class="num muted">৳{{ margin|floatformat:0 }}</td></tr>
+      </table>
+      <span class="tag">{{ order.get_payment_status_display }}</span>
+    </div>
+
+    {% if order.status != "canceled" %}
+    <div class="card actions-card">
+      <h3>কাজ</h3>
+      {% include "staff/_action.html" with name="payment" title="পেমেন্ট নিন" form=forms.payment button="জমা করুন" %}
+      {% include "staff/_action.html" with name="assign" title="সংগ্রহকারী দিন" form=forms.assign button="দিন" %}
+      {% include "staff/_action.html" with name="status" title="অবস্থা বদলান" form=forms.status button="বদলান" %}
+      {% include "staff/_action.html" with name="refund" title="রিফান্ড" form=forms.refund button="রিফান্ড দিন" %}
+      {% include "staff/_action.html" with name="cancel" title="অর্ডার বাতিল" form=forms.cancel button="বাতিল করুন" danger=True %}
+    </div>
+    {% endif %}
+  </aside>
+</div>
+{% endblock %}
