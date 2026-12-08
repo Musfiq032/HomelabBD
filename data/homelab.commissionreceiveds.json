@@ -1,0 +1,20 @@
+[{
+  "_id": {
+    "$oid": "68be858baa679022a88e6dc3"
+  },
+  "hospital": {
+    "$oid": "67ffb72d0e2fd63426740528"
+  },
+  "ORDERID": "25000002",
+  "amount": 460,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-09-08T07:28:11.870Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-08T07:28:11.870Z"
+  },
+  "__v": 0
+}]

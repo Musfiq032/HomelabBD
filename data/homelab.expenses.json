@@ -1,0 +1,488 @@
+[{
+  "_id": {
+    "$oid": "68944cee9e2992564ea6ac76"
+  },
+  "purpose": "Transport cost",
+  "expenseDate": {
+    "$date": "2025-08-07T00:00:00.000Z"
+  },
+  "description": "vara",
+  "amount": 60,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T06:51:26.371Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T06:51:26.371Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689623a4a3c194b771b07319"
+  },
+  "purpose": "Purchase of goods",
+  "expenseDate": {
+    "$date": "2025-02-03T00:00:00.000Z"
+  },
+  "description": "SIM purchase",
+  "amount": 250,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T16:19:48.688Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T16:19:48.688Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68962418a3c194b771b07323"
+  },
+  "purpose": "Software Bil",
+  "expenseDate": {
+    "$date": "2025-03-26T00:00:00.000Z"
+  },
+  "description": "Logo desing",
+  "amount": 1000,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T16:21:44.299Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T16:21:44.299Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68962486dc144c05c08c5337"
+  },
+  "purpose": "Software Bil",
+  "expenseDate": {
+    "$date": "2025-09-04T00:00:00.000Z"
+  },
+  "description": "cover photo page setup + page like(1500+200)",
+  "amount": 3500,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T16:23:34.175Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T16:23:34.175Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689624a7dc144c05c08c533d"
+  },
+  "purpose": "Software Bil",
+  "expenseDate": {
+    "$date": {
+      "$numberLong": "-62065180800000"
+    }
+  },
+  "description": "Domain hosting",
+  "amount": 8559,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T16:24:07.337Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T16:24:53.694Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  }
+},
+{
+  "_id": {
+    "$oid": "689624f9a3c194b771b0733b"
+  },
+  "purpose": "Facebook marketing",
+  "expenseDate": {
+    "$date": "2025-04-19T00:00:00.000Z"
+  },
+  "description": "page promote",
+  "amount": 4000,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T16:25:29.753Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T16:25:29.753Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68962522dc144c05c08c5351"
+  },
+  "purpose": "Marketing",
+  "expenseDate": {
+    "$date": "2025-04-25T00:00:00.000Z"
+  },
+  "description": "Video making advanced",
+  "amount": 2000,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T16:26:10.101Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T16:26:10.101Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68962558dc144c05c08c5357"
+  },
+  "purpose": "Software Bil",
+  "expenseDate": {
+    "$date": "2025-06-17T00:00:00.000Z"
+  },
+  "description": "web site backend",
+  "amount": 5000,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T16:27:04.783Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T16:27:04.783Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6896259ba3c194b771b0734d"
+  },
+  "purpose": "Software Bil",
+  "expenseDate": {
+    "$date": "2025-06-26T00:00:00.000Z"
+  },
+  "description": "Hosting",
+  "amount": 8037,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T16:28:11.791Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T16:28:11.791Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689625caa3c194b771b07353"
+  },
+  "purpose": "Marketing",
+  "expenseDate": {
+    "$date": "2025-07-01T00:00:00.000Z"
+  },
+  "description": "Shooting cost .Vara",
+  "amount": 1500,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T16:28:58.445Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T16:28:58.445Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689625f5dc144c05c08c5369"
+  },
+  "purpose": "Software Bil",
+  "expenseDate": {
+    "$date": "2025-06-20T00:00:00.000Z"
+  },
+  "description": "Backend work",
+  "amount": 7000,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T16:29:41.770Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T16:29:41.770Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6896266bdc144c05c08c536f"
+  },
+  "purpose": "Marketing",
+  "expenseDate": {
+    "$date": "2025-06-22T00:00:00.000Z"
+  },
+  "description": "video shooting",
+  "amount": 18000,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T16:31:39.611Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T16:31:39.611Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689626abdc144c05c08c5374"
+  },
+  "purpose": "Miscellaneous",
+  "expenseDate": {
+    "$date": "2025-07-24T00:00:00.000Z"
+  },
+  "description": "meeting cost 02 meeting  on July month",
+  "amount": 900,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T16:32:43.895Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T16:32:43.895Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "689626dedc144c05c08c537a"
+  },
+  "purpose": "Marketing",
+  "expenseDate": {
+    "$date": "2025-01-08T00:00:00.000Z"
+  },
+  "description": "visiting card and sticker desing",
+  "amount": 3000,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-08T16:33:34.713Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-08T16:33:34.713Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68a957525240efa9064836be"
+  },
+  "purpose": "Facebook marketing",
+  "expenseDate": {
+    "$date": "2025-08-14T00:00:00.000Z"
+  },
+  "description": "boost",
+  "amount": 2900,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-23T05:53:22.278Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-23T05:53:22.278Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b290e6c4a23733db9b8229"
+  },
+  "purpose": "Rreferral Commission",
+  "expenseDate": {
+    "$date": "2025-08-30T00:00:00.000Z"
+  },
+  "description": "mitu",
+  "amount": 300,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-30T05:49:26.474Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-30T05:49:26.474Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b2914bc4a23733db9b823d"
+  },
+  "purpose": "Rreferral Commission",
+  "expenseDate": {
+    "$date": "2025-08-18T00:00:00.000Z"
+  },
+  "description": "samsunnahar",
+  "amount": 200,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-30T05:51:07.618Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-30T05:51:07.618Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b291a36285cb4e8b6316f1"
+  },
+  "purpose": "Business meeting",
+  "expenseDate": {
+    "$date": "2025-08-25T00:00:00.000Z"
+  },
+  "description": "Food purches",
+  "amount": 350,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-30T05:52:35.295Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-30T05:52:35.295Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68b291c26285cb4e8b6316f9"
+  },
+  "purpose": "Utility bill",
+  "expenseDate": {
+    "$date": "2025-08-30T00:00:00.000Z"
+  },
+  "description": "phn taka",
+  "amount": 100,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-08-30T05:53:06.647Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-30T05:53:06.647Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68bd17fffe1faa44fb75a28d"
+  },
+  "purpose": "Marketing",
+  "expenseDate": {
+    "$date": "2025-09-07T00:00:00.000Z"
+  },
+  "description": "Rasel",
+  "amount": 300,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-09-07T05:28:31.308Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-07T05:28:31.308Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68c78ebbb6be605d736d14bc"
+  },
+  "purpose": "Transport cost",
+  "expenseDate": {
+    "$date": "2025-09-14T00:00:00.000Z"
+  },
+  "description": "blood collection rasel",
+  "amount": 230,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-09-15T03:57:47.975Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-15T03:57:47.975Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68c78edf32ffebd39cd6c112"
+  },
+  "purpose": "Marketing",
+  "expenseDate": {
+    "$date": "2025-09-12T00:00:00.000Z"
+  },
+  "description": "reveiw purches",
+  "amount": 200,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-09-15T03:58:23.687Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-15T03:58:23.687Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68c78f8032ffebd39cd6c11c"
+  },
+  "purpose": "Rreferral Commission",
+  "expenseDate": {
+    "$date": "2025-09-14T00:00:00.000Z"
+  },
+  "description": "blood collection done",
+  "amount": 350,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-09-15T04:01:04.925Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-15T04:01:04.925Z"
+  },
+  "__v": 0
+}]

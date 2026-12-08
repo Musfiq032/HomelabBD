@@ -1,0 +1,477 @@
+[{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd3a"
+  },
+  "district_id": "1",
+  "id": "2",
+  "name": "Badda",
+  "bn_name": "বাড্ডা"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd3d"
+  },
+  "district_id": "1",
+  "id": "5",
+  "name": "Bimanbandar",
+  "bn_name": "বিমানবন্দর"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd40"
+  },
+  "district_id": "1",
+  "id": "8",
+  "name": "Darus Salam",
+  "bn_name": "দারু সলাম"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd47"
+  },
+  "district_id": "1",
+  "id": "15",
+  "name": "Hazaribagh",
+  "bn_name": "হাজারিবাগ"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd4b"
+  },
+  "district_id": "1",
+  "id": "19",
+  "name": "Kalabagan",
+  "bn_name": "কালাবাগান"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd52"
+  },
+  "district_id": "1",
+  "id": "26",
+  "name": "Mohammadpur",
+  "bn_name": "মোহাম্মদপুর"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd53"
+  },
+  "district_id": "1",
+  "id": "27",
+  "name": "Motijheel",
+  "bn_name": "মতিঝিল"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd54"
+  },
+  "district_id": "1",
+  "id": "28",
+  "name": "Mugda",
+  "bn_name": "মুগদা"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd56"
+  },
+  "district_id": "1",
+  "id": "30",
+  "name": "Pallabi",
+  "bn_name": "পল্লবী"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd5f"
+  },
+  "district_id": "1",
+  "id": "39",
+  "name": "Shahjahanpur",
+  "bn_name": "শাহজাহানপুর"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd61"
+  },
+  "district_id": "1",
+  "id": "41",
+  "name": "Shyampur",
+  "bn_name": "শ্যামপুর"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd62"
+  },
+  "district_id": "1",
+  "id": "42",
+  "name": "Sutrapur",
+  "bn_name": "সূত্রাপুর"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd63"
+  },
+  "district_id": "1",
+  "id": "43",
+  "name": "Tejgaon Industrial Area",
+  "bn_name": "তেজগাঁও শিল্প এলাকা"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd6b"
+  },
+  "district_id": "1",
+  "id": "51",
+  "name": "Vatara",
+  "bn_name": "ভাটারা"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd3f"
+  },
+  "district_id": "1",
+  "id": "7",
+  "name": "Chowkbazar",
+  "bn_name": "চকবাজার"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd41"
+  },
+  "district_id": "1",
+  "id": "9",
+  "name": "Demra",
+  "bn_name": "ডেমরা"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd46"
+  },
+  "district_id": "1",
+  "id": "14",
+  "name": "Hatirjheel",
+  "bn_name": "হাতিরঝিল"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd48"
+  },
+  "district_id": "1",
+  "id": "16",
+  "name": "Jatrabari",
+  "bn_name": "যাত্রাবাড়ী"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd4a"
+  },
+  "district_id": "1",
+  "id": "18",
+  "name": "Kafrul",
+  "bn_name": "কাফরুল"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd4c"
+  },
+  "district_id": "1",
+  "id": "20",
+  "name": "Kamrangirchar",
+  "bn_name": "কমরাঙ্গীরচর"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd4d"
+  },
+  "district_id": "1",
+  "id": "21",
+  "name": "Khilgaon",
+  "bn_name": "খিলগাঁও"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd50"
+  },
+  "district_id": "1",
+  "id": "24",
+  "name": "Lalbagh",
+  "bn_name": "লালবাগ"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd51"
+  },
+  "district_id": "1",
+  "id": "25",
+  "name": "Mirpur",
+  "bn_name": "মিরপুর"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd55"
+  },
+  "district_id": "1",
+  "id": "29",
+  "name": "New Market",
+  "bn_name": "নিউ মার্কেট"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd59"
+  },
+  "district_id": "1",
+  "id": "33",
+  "name": "Ramna",
+  "bn_name": "রমনা"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd5e"
+  },
+  "district_id": "1",
+  "id": "38",
+  "name": "Shahbagh",
+  "bn_name": "শাহবাগ"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd66"
+  },
+  "district_id": "1",
+  "id": "46",
+  "name": "Tongi West",
+  "bn_name": "টঙ্গী পশ্চিম"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd67"
+  },
+  "district_id": "1",
+  "id": "47",
+  "name": "Turag",
+  "bn_name": "তুরাগ"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd68"
+  },
+  "district_id": "1",
+  "id": "48",
+  "name": "Uttara East",
+  "bn_name": "উত্তরা পূর্ব"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd6c"
+  },
+  "district_id": "1",
+  "id": "52",
+  "name": "Wari",
+  "bn_name": "ওয়ারী"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd6d"
+  },
+  "district_id": "1",
+  "id": "53",
+  "name": "Azampur",
+  "bn_name": "আজমপুর"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd39"
+  },
+  "district_id": "1",
+  "id": "1",
+  "name": "Adabar",
+  "bn_name": "আদাবর"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd3c"
+  },
+  "district_id": "1",
+  "id": "4",
+  "name": "Bangshal",
+  "bn_name": "বংশাল"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd42"
+  },
+  "district_id": "1",
+  "id": "10",
+  "name": "Dhanmondi",
+  "bn_name": "ধানমণ্ডি"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd43"
+  },
+  "district_id": "1",
+  "id": "11",
+  "name": "Gacha",
+  "bn_name": "গাছা"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd44"
+  },
+  "district_id": "1",
+  "id": "12",
+  "name": "Gendaria",
+  "bn_name": "গেন্দারিয়া"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd45"
+  },
+  "district_id": "1",
+  "id": "13",
+  "name": "Gulshan",
+  "bn_name": "গুলশান"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd4e"
+  },
+  "district_id": "1",
+  "id": "22",
+  "name": "Khilkhet",
+  "bn_name": "খিলখেত"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd4f"
+  },
+  "district_id": "1",
+  "id": "23",
+  "name": "Kotwali",
+  "bn_name": "কোতোয়ালি"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd57"
+  },
+  "district_id": "1",
+  "id": "31",
+  "name": "Paltan",
+  "bn_name": "পল্টন মডেল"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd58"
+  },
+  "district_id": "1",
+  "id": "32",
+  "name": "Pubail",
+  "bn_name": "পু্বাইল"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd5c"
+  },
+  "district_id": "1",
+  "id": "36",
+  "name": "Sabujbagh",
+  "bn_name": "সবুজবাগ"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd5d"
+  },
+  "district_id": "1",
+  "id": "37",
+  "name": "Shah Ali",
+  "bn_name": "শাহ আলী"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd69"
+  },
+  "district_id": "1",
+  "id": "49",
+  "name": "Uttara West",
+  "bn_name": "উত্তরা পশ্চিম"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd6a"
+  },
+  "district_id": "1",
+  "id": "50",
+  "name": "Uttarkhan",
+  "bn_name": "উত্তরখান"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd3b"
+  },
+  "district_id": "1",
+  "id": "3",
+  "name": "Banani",
+  "bn_name": "বনানী"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd3e"
+  },
+  "district_id": "1",
+  "id": "6",
+  "name": "Cantonment",
+  "bn_name": "ক্যান্টনমেন্ট"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd49"
+  },
+  "district_id": "1",
+  "id": "17",
+  "name": "Kadamtali",
+  "bn_name": "কদমতলী"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd5a"
+  },
+  "district_id": "1",
+  "id": "34",
+  "name": "Rampura",
+  "bn_name": "রামপুরা"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd5b"
+  },
+  "district_id": "1",
+  "id": "35",
+  "name": "Rupnagar",
+  "bn_name": "রূপনগর"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd60"
+  },
+  "district_id": "1",
+  "id": "40",
+  "name": "Sher-e-Bangla Nagar",
+  "bn_name": "শেরেবাংলা নগর"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd64"
+  },
+  "district_id": "1",
+  "id": "44",
+  "name": "Tejgaon",
+  "bn_name": "তেজগাঁও"
+},
+{
+  "_id": {
+    "$oid": "686b226610eb3df7efaefd65"
+  },
+  "district_id": "1",
+  "id": "45",
+  "name": "Tongi East",
+  "bn_name": "টঙ্গী পূর্ব"
+}]

@@ -1,0 +1,101 @@
+[{
+  "_id": {
+    "$oid": "68bc2cc4aa679022a88e61f1"
+  },
+  "hospital": {
+    "$oid": "685590f48c4c8ad934f40896"
+  },
+  "ORDERID": "25000001",
+  "amount": 400,
+  "createdBy": {
+    "$oid": "6866410203583bd9834965cb"
+  },
+  "createdAt": {
+    "$date": "2025-09-06T12:44:52.686Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-06T12:44:52.686Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68be82a4fe1faa44fb75a9bd"
+  },
+  "hospital": {
+    "$oid": "67ffb72d0e2fd63426740528"
+  },
+  "ORDERID": "25000002",
+  "amount": 2000,
+  "note": "full payment to hospital",
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-09-08T07:15:48.698Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-08T07:15:48.698Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68be82edaa679022a88e6d39"
+  },
+  "hospital": {
+    "$oid": "67ffb72d0e2fd63426740528"
+  },
+  "ORDERID": "25000003",
+  "amount": 500,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-09-08T07:17:02.000Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-08T07:17:02.000Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68be82f6aa679022a88e6d46"
+  },
+  "hospital": {
+    "$oid": "685590f48c4c8ad934f40896"
+  },
+  "ORDERID": "25000004",
+  "amount": 1400,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-09-08T07:17:10.291Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-08T07:17:10.291Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68be82fcaa679022a88e6d53"
+  },
+  "hospital": {
+    "$oid": "685590f48c4c8ad934f40896"
+  },
+  "ORDERID": "25000005",
+  "amount": 1400,
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "createdAt": {
+    "$date": "2025-09-08T07:17:16.181Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-08T07:17:16.181Z"
+  },
+  "__v": 0
+}]

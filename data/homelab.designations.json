@@ -1,0 +1,39 @@
+[{
+  "_id": {
+    "$oid": "6847b5321b04ca7907700622"
+  },
+  "name": "Account officer",
+  "description": "",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-06-10T04:31:46.496Z"
+  },
+  "updatedAt": {
+    "$date": "2025-06-10T04:31:58.629Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  }
+},
+{
+  "_id": {
+    "$oid": "6847b5541b04ca7907700631"
+  },
+  "name": "Technical Officer",
+  "description": "",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-06-10T04:32:20.765Z"
+  },
+  "updatedAt": {
+    "$date": "2025-06-10T04:32:20.765Z"
+  },
+  "__v": 0
+}]

@@ -1,0 +1,64 @@
+[{
+  "_id": {
+    "$oid": "68bc2bb5fe1faa44fb759e44"
+  },
+  "provider": {
+    "$oid": "688b10fb9e2992564ea685c6"
+  },
+  "ORDERID": "25000001",
+  "scheduledDate": {
+    "$date": "2025-09-06T00:00:00.000Z"
+  },
+  "timeSlot": "2pm-4pm",
+  "status": "completed",
+  "createdBy": {
+    "$oid": "6866410203583bd9834965cb"
+  },
+  "paymentStatus": "paid",
+  "amount": 200,
+  "createdAt": {
+    "$date": "2025-09-06T12:40:21.629Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-08T07:26:10.431Z"
+  },
+  "__v": 0,
+  "completedAt": {
+    "$date": "2025-09-08T07:21:59.271Z"
+  },
+  "updatedBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "paidAt": {
+    "$date": "2025-09-08T07:26:10.431Z"
+  },
+  "paidBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  }
+},
+{
+  "_id": {
+    "$oid": "68be8659fe1faa44fb75aa50"
+  },
+  "provider": {
+    "$oid": "688b10fb9e2992564ea685c6"
+  },
+  "ORDERID": "25000005",
+  "scheduledDate": {
+    "$date": "2025-09-08T00:00:00.000Z"
+  },
+  "timeSlot": "2pm-4pm",
+  "status": "pending",
+  "createdBy": {
+    "$oid": "685ce4352e646ba725eebbe2"
+  },
+  "paymentStatus": "unpaid",
+  "amount": 0,
+  "createdAt": {
+    "$date": "2025-09-08T07:31:37.654Z"
+  },
+  "updatedAt": {
+    "$date": "2025-09-08T07:31:37.654Z"
+  },
+  "__v": 0
+}]

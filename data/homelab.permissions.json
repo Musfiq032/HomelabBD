@@ -1,0 +1,179 @@
+[{
+  "_id": {
+    "$oid": "681b71027ce80990a282016c"
+  },
+  "name": "create-user",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-05-07T14:41:06.323Z"
+  },
+  "updatedAt": {
+    "$date": "2025-05-07T14:41:06.323Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "681b71307ce80990a2820170"
+  },
+  "name": "create-service",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-05-07T14:41:52.770Z"
+  },
+  "updatedAt": {
+    "$date": "2025-05-07T14:41:52.770Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "681b71447ce80990a2820174"
+  },
+  "name": "hr-management",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-05-07T14:42:12.211Z"
+  },
+  "updatedAt": {
+    "$date": "2025-05-07T14:45:16.265Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  }
+},
+{
+  "_id": {
+    "$oid": "681b72137ce80990a2820194"
+  },
+  "name": "marketing-management",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-05-07T14:45:39.356Z"
+  },
+  "updatedAt": {
+    "$date": "2025-05-07T14:45:39.356Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6836b3785121fd0d9531f09b"
+  },
+  "name": "create-service-bill",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-05-28T06:55:52.344Z"
+  },
+  "updatedAt": {
+    "$date": "2025-05-28T06:55:52.344Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "684289f4e11675c8ddcc0f97"
+  },
+  "name": "assigned-provider",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-06-06T06:25:56.679Z"
+  },
+  "updatedAt": {
+    "$date": "2025-06-06T06:25:56.679Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "68638bf26db3a03a6728df45"
+  },
+  "name": "report-management",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-01T07:19:14.362Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-01T07:19:14.362Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6873ccb3e8b4611d55217cdb"
+  },
+  "name": "prescription-management",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-13T15:11:47.876Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-13T15:11:47.876Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6884c78dfe0477067b160890"
+  },
+  "name": "feedback-management",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-07-26T12:18:21.542Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-26T12:18:21.542Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6894d0b3b4f83d78640227f6"
+  },
+  "name": "sample-collection",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-08-07T16:13:39.559Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-07T16:13:39.559Z"
+  },
+  "__v": 0
+},
+{
+  "_id": {
+    "$oid": "6897616269c8a5a237d59992"
+  },
+  "name": "hospital-bill-management",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-08-09T14:55:30.414Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-09T14:55:30.414Z"
+  },
+  "__v": 0
+}]

@@ -1,0 +1,56 @@
+import { getAllEmployees } from "@/api-services/employee/getAllEmployees";
+import EmployeeTable from "./employeeTable";
+import { getUserServer } from "@/lib/user";
+import { redirect } from "next/navigation";
+import { getAllPermissions } from "@/api-services/permission/getAllPermissions";
+
+export default async function Employee(
+  props: {
+    searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+  }
+) {
+  const searchParams = await props.searchParams;
+  const page = searchParams["page"] ?? "1";
+  const limit = searchParams["limit"] ?? "100";
+  const query = searchParams["query"] ?? "";
+  const user = await getUserServer();
+
+  if (
+    !["admin", "super_admin", "hr_admin", "account_admin"].includes(user!?.role)
+  ) {
+    redirect("/");
+  }
+
+  const permissions = await getAllPermissions(`name=hr-management&fields=name`);
+
+  if (permissions?.data && permissions?.data.length > 0) {
+    const expectedPemssion = permissions?.data[0]?._id;
+    const usePermissions = user?.permission;
+
+    if (
+      !(
+        user!.role === "super_admin" ||
+        user!.role === "admin" ||
+        user!.role === "hr_admin" ||
+        (usePermissions && usePermissions.includes(expectedPemssion))
+      )
+    ) {
+      redirect("/");
+    }
+  }
+
+  const { data: employees, meta } = await getAllEmployees(
+    `sort=status -createdAt employeeId&page=${page}&limit=${limit}${query && `&search=${query}`
+    }&fields=-createdBy -updatedBy`
+  );
+  return (
+    <div className="card pb-4">
+      <EmployeeTable
+        employees={employees}
+        user={user}
+        totalPages={meta.total ?? 0}
+        limit={Number(limit)}
+      />
+    </div>
+  );
+}

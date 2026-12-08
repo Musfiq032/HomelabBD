@@ -1,0 +1,13 @@
+@font-face {
+    font-family: Nirmala;
+    src: url(../fonts/Nirmala.ttf);
+}
+
+.receipt {
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.text-bangla {
+    /* font-family: Nirmala; */
+    color: black;
+}

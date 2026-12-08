@@ -1,0 +1,191 @@
+[{
+  "_id": {
+    "$oid": "67ffb72d0e2fd63426740528"
+  },
+  "code": "25040001",
+  "name": "Popular diagnostic center",
+  "address": "Shamoly, Dhaka",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-04-16T13:57:01.873Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-18T14:50:40.442Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "imgURL": "hospital/1750437865066-852517055-popular.png",
+  "discount": 0
+},
+{
+  "_id": {
+    "$oid": "67ffb73b0e2fd6342674052c"
+  },
+  "code": "25040002",
+  "name": "United hospital",
+  "address": "Gulshan, Dhaka",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-04-16T13:57:15.078Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-18T14:50:40.442Z"
+  },
+  "__v": 0,
+  "imgURL": "hospital/1750437856755-120358672-united-hospital.png",
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "discount": 0
+},
+{
+  "_id": {
+    "$oid": "67ffb7460e2fd63426740530"
+  },
+  "code": "25040003",
+  "name": "Thyrocare Bangladesh",
+  "address": "Pragoti Sarani, Shazadpur, Gulshan, Dhaka -1212, Bangladesh",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-04-16T13:57:26.170Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-27T01:35:05.501Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "imgURL": "hospital/1753580105394-529716407-thyrocare-logo.png",
+  "discount": 20
+},
+{
+  "_id": {
+    "$oid": "685590aa8c4c8ad934f40888"
+  },
+  "code": "25060004",
+  "name": "IBN Sina Hospital",
+  "imgURL": "hospital/1750438058452-284655286-ibn-sina.png",
+  "address": "Kollanpur Dhaka",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-06-20T16:47:38.630Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-18T14:50:40.442Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "discount": 0
+},
+{
+  "_id": {
+    "$oid": "685590d18c4c8ad934f4088f"
+  },
+  "code": "25060005",
+  "name": "Medinova Hospital",
+  "imgURL": "hospital/1750438097323-398436688-medinova.jpeg",
+  "address": "Dhaka",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-06-20T16:48:17.492Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-18T14:50:40.442Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "discount": 0
+},
+{
+  "_id": {
+    "$oid": "685590f48c4c8ad934f40896"
+  },
+  "code": "25060006",
+  "name": "Praava Health",
+  "imgURL": "hospital/1750438132027-533137737-prava-health.png",
+  "address": "Dhaka",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-06-20T16:48:52.199Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-18T14:50:40.442Z"
+  },
+  "__v": 0,
+  "discount": 20,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  }
+},
+{
+  "_id": {
+    "$oid": "685591148c4c8ad934f4089d"
+  },
+  "code": "25060007",
+  "name": "Islami Bank Hospital",
+  "imgURL": "hospital/1750438164083-468717289-islamic-bank-hospital.png",
+  "address": "Dhaka",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-06-20T16:49:24.254Z"
+  },
+  "updatedAt": {
+    "$date": "2025-07-18T14:50:40.514Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "discount": 0
+},
+{
+  "_id": {
+    "$oid": "68a098d63cbabe9a4eb0fbbd"
+  },
+  "code": "25080008",
+  "name": "Matador Diagnostic and Wellness Center",
+  "imgURL": "hospital/1755355683418-664445925-matador-diagnostic-and-wellness-center.png",
+  "address": "Dhaka",
+  "status": "active",
+  "createdBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  },
+  "createdAt": {
+    "$date": "2025-08-16T14:42:30.540Z"
+  },
+  "updatedAt": {
+    "$date": "2025-08-17T19:36:07.521Z"
+  },
+  "__v": 0,
+  "updatedBy": {
+    "$oid": "67e55e803ca4c459609e49e7"
+  }
+}]
