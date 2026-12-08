@@ -37,6 +37,26 @@
       </tbody>
     </table>
 
+    <h3 style="margin-top:20px">রিপোর্ট {% if order.report_dispatch_status == "dispatched" %}<span class="tag">পাঠানো হয়েছে</span>{% else %}<span class="tag tag-red">পাঠানো বাকি</span>{% endif %}</h3>
+    {% if reports %}
+    <table class="table compact">
+      <thead><tr><th>ফাইল</th><th>টেস্ট</th><th>আপলোড</th><th></th></tr></thead>
+      <tbody>
+      {% for r in reports %}
+        <tr><td>{% if r.available %}<a href="{% url 'reports:file' r.pk %}" target="_blank">{{ r.filename|truncatechars:28 }}</a>{% else %}<span class="muted">মেয়াদ শেষে মুছে গেছে</span>{% endif %}</td>
+          <td>{% for s in r.services.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% empty %}-{% endfor %}</td>
+          <td>{{ r.created_at|date:"d M, h:i A" }}<br><small class="muted">{{ r.created_by.name|default:"" }}</small></td>
+          <td><form method="post" onsubmit="return confirm('এই রিপোর্ট ফাইলটি মুছে ফেলবেন?')">{% csrf_token %}<input type="hidden" name="action" value="report_delete"><input type="hidden" name="report" value="{{ r.pk }}"><button class="btn btn-sm btn-outline">মুছুন</button></form></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    {% else %}<p class="muted">এখনো কোনো রিপোর্ট আপলোড হয়নি।</p>{% endif %}
+    {% if dispatches %}
+    <ul class="plain small">
+      {% for d in dispatches %}<li>✓ {{ d.created_at|date:"d M, h:i A" }}: {{ d.get_delivery_method_display }}{% if d.note %} ({{ d.note }}){% endif %}{% if d.created_by %}, {{ d.created_by.name }}{% endif %}</li>{% endfor %}
+    </ul>
+    {% endif %}
+
     <h3 style="margin-top:20px">সংগ্রহকারী</h3>
     {% if assignments %}
     <table class="table compact">
@@ -89,6 +109,8 @@
       <h3>কাজ</h3>
       {% include "staff/_action.html" with name="payment" title="পেমেন্ট নিন" form=forms.payment button="জমা করুন" %}
       {% include "staff/_action.html" with name="assign" title="সংগ্রহকারী দিন" form=forms.assign button="দিন" %}
+      {% include "staff/_action.html" with name="report" title="রিপোর্ট আপলোড" form=forms.report button="আপলোড করুন" multipart=True %}
+      {% include "staff/_action.html" with name="dispatch" title="রিপোর্ট পাঠান" form=forms.dispatch button="পাঠানো হয়েছে" %}
       {% include "staff/_action.html" with name="status" title="অবস্থা বদলান" form=forms.status button="বদলান" %}
       {% include "staff/_action.html" with name="refund" title="রিফান্ড" form=forms.refund button="রিফান্ড দিন" %}
       {% include "staff/_action.html" with name="cancel" title="অর্ডার বাতিল" form=forms.cancel button="বাতিল করুন" danger=True %}

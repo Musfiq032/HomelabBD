@@ -1,6 +1,6 @@
 <details class="action" {% if open_action == name %}open{% endif %}>
   <summary>{{ title }}</summary>
-  <form method="post" novalidate>
+  <form method="post" novalidate{% if multipart %} enctype="multipart/form-data"{% endif %}>
     {% csrf_token %}
     <input type="hidden" name="action" value="{{ name }}">
     {% include "partials/form_fields.html" %}

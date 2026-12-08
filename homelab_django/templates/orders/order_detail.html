@@ -22,6 +22,20 @@
         {% endfor %}
         </tbody>
       </table>
+      <div class="card report-card" style="margin-top:20px">
+        <h3>রিপোর্ট</h3>
+        {% if reports %}
+          <ul class="plain">
+          {% for r in reports %}
+            <li>{% if r.available %}<a class="btn btn-primary btn-sm" href="{% url 'reports:file' r.pk %}" target="_blank" rel="noopener">রিপোর্ট দেখুন / ডাউনলোড</a>{% else %}<span class="muted">এই ফাইলটি {{ r.file_removed_at|date:"d M Y" }} তারিখে সার্ভার থেকে মুছে ফেলা হয়েছে। দরকার হলে কল করুন।</span>{% endif %}
+              <small class="muted">{% for s in r.services.all %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %} · {{ r.created_at|date:"d M Y" }}</small></li>
+          {% endfor %}
+          </ul>
+          <p class="muted small">রিপোর্টের ব্যাখ্যার জন্য অনুগ্রহ করে আপনার চিকিৎসকের পরামর্শ নিন। নিরাপত্তার জন্য অনলাইন কপি {{ retention_days }} দিন পর মুছে যায়, তাই এখনই ডাউনলোড করে রাখুন।</p>
+        {% elif order.status != "canceled" %}
+          <p class="muted">রিপোর্ট তৈরি হলে এখানে ডাউনলোডের লিংক আসবে, আর আপনার মোবাইলে SMS যাবে।</p>
+        {% endif %}
+      </div>
       <div class="card" style="margin-top:20px">
         <h3>স্যাম্পল সংগ্রহ</h3>
         <p>{{ order.patient_name }}{% if order.age_years %}, {{ order.age_years }} বছর{% endif %} · {{ order.contact_no }}<br>

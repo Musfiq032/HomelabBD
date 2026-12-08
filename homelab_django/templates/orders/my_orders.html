@@ -12,7 +12,7 @@
         <td><a href="{% url 'orders:order_detail' o.order_id %}">#{{ o.order_id }}</a></td>
         <td>{{ o.patient_name }}</td>
         <td>{{ o.sample_collection_date|date:"d M Y" }}</td>
-        <td><span class="tag status-{{ o.status }}">{{ o.get_status_display }}</span></td>
+        <td><span class="tag status-{{ o.status }}">{{ o.get_status_display }}</span>{% if o.report_dispatch_status == "dispatched" %} <a class="small" href="{% url 'orders:order_detail' o.order_id %}">রিপোর্ট দেখুন</a>{% endif %}</td>
         <td class="num">৳{{ o.total|floatformat:0 }}</td>
       </tr>
     {% endfor %}

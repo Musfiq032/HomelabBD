@@ -60,7 +60,20 @@ Setup Python App পেজে **Restart** চাপুন। এরপর `https
 ```bash
 ln -s ~/homelabbd/homelab_django/media ~/public_html/media
 ```
-(রিপোর্ট ও প্রেসক্রিপশন পরের ধাপে সুরক্ষিত লিংকের মাধ্যমে দেখানো হবে, পাবলিক থাকবে না।)
+
+## রিপোর্ট ও প্রেসক্রিপশন (private_media)
+রোগীর রিপোর্ট আর প্রেসক্রিপশন `media/`-তে থাকে না। এগুলো থাকে `homelab_django/private_media/` ফোল্ডারে, যেটা public_html-এর বাইরে, তাই কেউ সরাসরি লিংক দিয়ে খুলতে পারে না। সাইট আগে দেখে নেয় কে চাইছেন (স্টাফ, অর্ডারের গ্রাহক, অথবা যিনি অর্ডার আইডি ও মোবাইল নম্বর দিয়েছেন), তারপর ফাইল দেয়।
+- এই ফোল্ডারের **কোনো symlink দেবেন না**।
+- অন্য জায়গায় রাখতে চাইলে `.env`-এ `PRIVATE_MEDIA_ROOT=/home/cpaneluser/homelab_private` লিখুন।
+
+## প্রতিদিনের পরিষ্কার (Cron Job)
+পুরনো সাইটের মতো রিপোর্ট ফাইল ৩০ দিন আর প্রেসক্রিপশন ৯০ দিন পর মুছে যায়। এটা চালাতে cPanel > **Cron Jobs** > **Add New Cron Job**:
+- Common Settings: **Once Per Day** (অথবা Minute `0`, Hour `3`)
+- Command (virtualenv-এর পাথ Setup Python App পেজে দেখাবে):
+```bash
+cd ~/homelabbd/homelab_django && ~/virtualenv/homelabbd/homelab_django/3.8/bin/python manage.py cleanup_files >> ~/cleanup.log 2>&1
+```
+আগে দেখতে চাইলে কী মুছবে: `python manage.py cleanup_files --dry-run`। দিনের সংখ্যা বদলাতে `.env`-এ `REPORT_RETENTION_DAYS` ও `PRESCRIPTION_RETENTION_DAYS`।
 
 ## কোড আপডেট করার নিয়ম
 ```bash
@@ -77,7 +90,7 @@ python manage.py collectstatic --noinput
 cPanel > **SSL/TLS Status** > **Run AutoSSL**। SSL চালু হওয়ার আগে পরীক্ষা করতে চাইলে `.env`-এ সাময়িকভাবে `SECURE_SSL_REDIRECT=False` দিন।
 
 ## ব্যাকআপ
-cPanel > **Backup** থেকে নিয়মিত MySQL ডাটাবেস ও `media/` ফোল্ডারের ব্যাকআপ নিন।
+cPanel > **Backup** থেকে নিয়মিত MySQL ডাটাবেস, `media/` ও `private_media/` ফোল্ডারের ব্যাকআপ নিন।
 
 ## সমস্যা হলে
 - সাইট খুললে "Incomplete response" বা 500: `homelab_django/stderr.log` দেখুন, অথবা সাময়িকভাবে `.env`-এ `DEBUG=True` দিয়ে Restart করুন (কাজ শেষে আবার False)।

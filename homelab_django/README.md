@@ -40,6 +40,7 @@ python manage.py runserver
 | স্টাফদের কাজের পেজ (`(admin)/user/*`) | `staff/` অ্যাপ + `orders/workflow.py` | অর্ডার, পেমেন্ট, সংগ্রহকারী |
 | `helpers/sendSMS.ts` | `core/sms.py` | BulkSMSBD দিয়ে SMS |
 | `node-cron` | management command + cPanel Cron Jobs | নির্দিষ্ট সময়ে কাজ |
+| `public/uploads/report` (সবার জন্য খোলা) | `private_media/` + অনুমতি যাচাই করা ভিউ | রিপোর্ট ও প্রেসক্রিপশন |
 | Socket.IO | কয়েক সেকেন্ড পরপর চেক (polling) | নতুন অর্ডারের নোটিফিকেশন |
 
 ## অ্যাপগুলো
@@ -52,7 +53,7 @@ python manage.py runserver
 | `locations/` | বিভাগ, জেলা, থানা |
 | `catalog/` | ল্যাব, টেস্ট, ল্যাবভিত্তিক দাম (B2C/B2B), প্যাকেজ, ব্যানার, `seed_catalog` কমান্ড |
 | `orders/` | অর্ডার, আইটেম, পেমেন্ট, রিফান্ড, কুপন, সংগ্রহকারী নির্ধারণ, প্রেসক্রিপশন, রেটিং |
-| `reports/` | রিপোর্ট ফাইল, রিপোর্ট ডিসপ্যাচ |
+| `reports/` | রিপোর্ট ফাইল ও ডিসপ্যাচ, আপলোড/পাঠানোর নিয়ম (`services.py`), সুরক্ষিত ডাউনলোড, `cleanup_files` কমান্ড |
 | `finance/` | খরচ, ল্যাব বিল, প্রাপ্ত কমিশন |
 | `hr/` | কর্মচারী, বেতন, বেতন পরিবর্তন, বোনাস |
 | `marketing/` | SMS খসড়া ও ইতিহাস |
