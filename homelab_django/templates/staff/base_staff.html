@@ -9,6 +9,7 @@
       <a href="{% url 'staff:dashboard' %}" class="{% if n == 'dashboard' %}active{% endif %}">ড্যাশবোর্ড</a>
       <a href="{% url 'staff:order_list' %}" class="{% if n == 'order_list' or n == 'order_detail' %}active{% endif %}">অর্ডার</a>
       <a href="{% url 'staff:order_create' %}" class="{% if n == 'order_create' %}active{% endif %}">+ ফোনের অর্ডার</a>
+      <a href="{% url 'staff:reports' %}" class="{% if n == 'reports' %}active{% endif %}">রিপোর্ট</a>
       <a href="{% url 'staff:assignments' %}" class="{% if n == 'assignments' %}active{% endif %}">সংগ্রহকারী ও বিল</a>
       <a href="{% url 'staff:prescriptions' %}" class="{% if n == 'prescriptions' %}active{% endif %}">প্রেসক্রিপশন</a>
     {% endif %}

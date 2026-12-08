@@ -1,4 +1,6 @@
 import secrets
+import shutil
+import tempfile
 from datetime import datetime, timedelta
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -120,6 +122,13 @@ class CheckoutTests(TestCase):
         self.assertEqual(self.client.get(url).status_code, 200)
 
     def test_prescription_upload(self):
+        tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        with self.settings(PRIVATE_MEDIA_ROOT=tmp):
+            self._upload_prescription()
+            self.assertTrue(Prescription.objects.get().image.path.startswith(tmp))
+
+    def _upload_prescription(self):
         f = SimpleUploadedFile("rx.jpg", b"\xff\xd8\xff" + b"0" * 100, content_type="image/jpeg")
         r = self.client.post(reverse("orders:upload_prescription"),
                              {"name": "করিম", "contact_no": "01733333333", "image": f})

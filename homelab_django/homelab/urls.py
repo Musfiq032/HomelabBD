@@ -8,6 +8,7 @@ urlpatterns = [
     path("office/", admin.site.urls),  # স্টাফ প্যানেল (Django Admin)
     path("accounts/", include("accounts.urls")),
     path("staff/", include("staff.urls")),  # প্রতিদিনের কাজের স্টাফ প্যানেল
+    path("", include("reports.urls")),  # রিপোর্ট/প্রেসক্রিপশন ফাইল (অনুমতি যাচাই করে)
     path("", include("orders.urls")),
     path("", include("catalog.urls")),
     path("", include("core.urls")),

@@ -4,6 +4,7 @@ Django Admin (/office/) সব ডাটা যোগ/বদলের জন্�
 অর্ডার দেখা, ফোনের অর্ডার নেওয়া, পেমেন্ট, সংগ্রহকারী পাঠানো, ইনভয়েস প্রিন্ট।
 """
 from datetime import timedelta
+from urllib.parse import urlencode
 
 from django.contrib import messages
 from django.core.paginator import Paginator
@@ -20,6 +21,10 @@ from orders.models import Order, OrderStatus, Payment, Prescription, ProviderAss
 from orders.services import build_summary, create_order_from_cart
 from orders.workflow import (WorkflowError, add_payment, add_refund, assign_provider, cancel_order,
                              complete_assignment, pay_provider, set_status)
+from reports.forms import DispatchForm, ReportUploadForm
+from reports.models import Report
+from reports.services import (awaiting_reports, delete_report, dispatch_report, dispatched, ready_undispatched,
+                              upload_report)
 
 from .decorators import provider_or_staff_required, staff_required
 from .forms import AssignForm, CancelForm, OrderFilterForm, PaymentForm, RefundForm, StaffOrderForm, StatusForm
@@ -51,6 +56,7 @@ def dashboard(request):
             t=Sum("amount"))["t"] or 0,
         "month_orders": live.filter(created_at__date__gte=month_start).count(),
         "prescriptions": Prescription.objects.filter(status=Prescription.Status.PENDING).count(),
+        "reports_ready": ready_undispatched().count(),
     }
     return render(request, "staff/dashboard.html", {
         "stats": stats,
@@ -89,6 +95,7 @@ def order_list(request):
 # ---------------------------------------------------------------- অর্ডারের বিস্তারিত ও কাজ
 ACTIONS = {
     "status": StatusForm, "cancel": CancelForm, "payment": PaymentForm, "refund": RefundForm, "assign": AssignForm,
+    "report": ReportUploadForm, "dispatch": DispatchForm,
 }
 
 
@@ -97,15 +104,25 @@ def order_detail(request, order_id):
     order = get_object_or_404(Order.objects.select_related("lab", "thana", "district", "package", "customer",
                                                            "coupon", "created_by"), order_id=order_id)
     action = request.POST.get("action")
-    forms = {name: cls(prefix=name) for name, cls in ACTIONS.items()}
+    forms = {name: cls(prefix=name) for name, cls in ACTIONS.items() if name != "report"}
+    forms["report"] = ReportUploadForm(prefix="report", order=order)
     forms["assign"] = AssignForm(prefix="assign", initial={
         "date": order.sample_collection_date or timezone.localdate(), "time_slot": order.time_slot,
         "amount": setting_amount("Provider fee", "0")})
     forms["status"] = StatusForm(prefix="status", initial={"status": order.status})
     forms["payment"] = PaymentForm(prefix="payment", initial={"amount": order.due})
 
+    if request.method == "POST" and action == "report_delete":
+        report = get_object_or_404(Report, pk=request.POST.get("report"), order=order)
+        delete_report(report, request.user)
+        messages.success(request, "রিপোর্ট ফাইল মুছে ফেলা হয়েছে।")
+        return redirect("staff:order_detail", order_id=order.order_id)
+
     if request.method == "POST" and action in ACTIONS:
-        form = ACTIONS[action](request.POST, prefix=action)
+        if action == "report":
+            form = ReportUploadForm(request.POST, request.FILES, prefix=action, order=order)
+        else:
+            form = ACTIONS[action](request.POST, prefix=action)
         forms[action] = form
         if form.is_valid():
             d = form.cleaned_data
@@ -123,9 +140,15 @@ def order_detail(request, order_id):
                 elif action == "refund":
                     add_refund(order, request.user, d["amount"], d["method"], d["note"])
                     msg = "রিফান্ড যোগ হয়েছে।"
-                else:
+                elif action == "assign":
                     assign_provider(order, request.user, d["provider"], d["date"], d["time_slot"], d["amount"])
                     msg = f"{d['provider'].name}-কে দেওয়া হয়েছে।"
+                elif action == "report":
+                    upload_report(order, request.user, d["file"], d["services"])
+                    msg = "রিপোর্ট আপলোড হয়েছে। গ্রাহকের কাছে পাঠানো হলে 'রিপোর্ট পাঠান' দিয়ে চিহ্নিত করুন।"
+                else:
+                    dispatch_report(order, request.user, d["method"], d["note"], d["sms"])
+                    msg = "রিপোর্ট পাঠানো হয়েছে বলে চিহ্নিত হলো।" + (" গ্রাহককে SMS যাচ্ছে।" if d["sms"] else "")
             except WorkflowError as e:
                 form.add_error(None, str(e))
             else:
@@ -139,6 +162,8 @@ def order_detail(request, order_id):
         "payments": order.payments.select_related("created_by"),
         "refunds": order.refunds.select_related("created_by"),
         "assignments": order.assignments.select_related("provider"),
+        "reports": order.reports.prefetch_related("services").select_related("created_by"),
+        "dispatches": order.dispatches.select_related("created_by"),
         "margin": sum((i.price - i.b2b_price for i in order.items.all()), 0) - order.discount_amount,
     })
 
@@ -176,6 +201,32 @@ def order_create(request):
             messages.success(request, f"অর্ডার #{order.order_id} তৈরি হয়েছে।")
             return redirect("staff:order_detail", order_id=order.order_id)
     return render(request, "staff/order_form.html", {"form": form})
+
+
+# ---------------------------------------------------------------- রিপোর্ট
+REPORT_TABS = [
+    ("awaiting", "রিপোর্টের অপেক্ষায়", awaiting_reports),
+    ("ready", "প্রস্তুত, পাঠানো বাকি", ready_undispatched),
+    ("dispatched", "পাঠানো হয়েছে", dispatched),
+]
+
+
+@staff_required
+def reports(request):
+    """পুরনো sample-collected, undispatched ও dispatched রিপোর্ট পেজ একসাথে।"""
+    tab = request.GET.get("tab", "awaiting")
+    getters = {key: fn for key, _, fn in REPORT_TABS}
+    tab = tab if tab in getters else "awaiting"
+    q = request.GET.get("q", "").strip()
+    orders = getters[tab]().select_related("lab").prefetch_related("items__service", "reports", "dispatches")
+    if q:
+        orders = orders.filter(Q(order_id__icontains=q) | Q(patient_name__icontains=q) | Q(contact_no__icontains=q))
+    orders = orders.order_by("-updated_at" if tab == "dispatched" else "sample_collection_date")
+    return render(request, "staff/reports.html", {
+        "tab": tab, "q": q, "tabs": [(k, label, fn().count()) for k, label, fn in REPORT_TABS],
+        "page_obj": Paginator(orders, 30).get_page(request.GET.get("page")),
+        "querystring": urlencode({"tab": tab, "q": q}) + "&",
+    })
 
 
 # ---------------------------------------------------------------- সংগ্রহকারী

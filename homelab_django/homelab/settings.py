@@ -129,6 +129,12 @@ STORAGES = {
 MEDIA_URL = "media/"
 MEDIA_ROOT = Path(os.getenv("MEDIA_ROOT", BASE_DIR / "media"))
 
+# রিপোর্ট ও প্রেসক্রিপশন রোগীর ব্যক্তিগত তথ্য। এগুলো public_html-এর বাইরে এই ফোল্ডারে থাকে,
+# সরাসরি লিংকে খোলা যায় না; শুধু অনুমতি যাচাই করে Django ফাইল দেয় (reports/views.py)।
+PRIVATE_MEDIA_ROOT = Path(os.getenv("PRIVATE_MEDIA_ROOT", BASE_DIR / "private_media"))
+REPORT_RETENTION_DAYS = int(os.getenv("REPORT_RETENTION_DAYS", "30"))  # পুরনো সাইটে ১ মাস
+PRESCRIPTION_RETENTION_DAYS = int(os.getenv("PRESCRIPTION_RETENTION_DAYS", "90"))
+
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 # ---------------------------------------------------------------------------
@@ -136,6 +142,7 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 # ---------------------------------------------------------------------------
 SITE_NAME = "হোমল্যাব বিডি"
 SITE_NAME_EN = "Homelab BD"
+SITE_URL = os.getenv("SITE_URL", "https://homelabbd.com")  # SMS-এর লিংকে বসে
 SITE_PHONE = os.getenv("SITE_PHONE", "01337-460997")
 
 # BulkSMSBD (https://bulksmsbd.net) - OTP ও মার্কেটিং SMS

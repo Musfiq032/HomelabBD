@@ -5,6 +5,7 @@ from django.db import models, transaction
 from django.utils import timezone
 
 from core.models import PaymentMethod, TimeStampedModel
+from core.storage import private_storage
 
 
 class TimeSlot(models.TextChoices):
@@ -310,7 +311,7 @@ class Prescription(TimeStampedModel):
 
     name = models.CharField("নাম", max_length=150)
     contact_no = models.CharField("মোবাইল", max_length=20)
-    image = models.FileField("প্রেসক্রিপশন", upload_to="prescriptions/%Y/%m/")
+    image = models.FileField("প্রেসক্রিপশন", upload_to="prescriptions/%Y/%m/", storage=private_storage)
     customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True,
                                  related_name="prescriptions")
     status = models.CharField("অবস্থা", max_length=10, choices=Status.choices, default=Status.PENDING)

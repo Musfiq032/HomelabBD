@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
@@ -151,6 +152,7 @@ def order_detail(request, order_id):
         raise Http404
     return render(request, "orders/order_detail.html", {
         "order": order, "items": order.items.select_related("service"),
+        "reports": order.reports.prefetch_related("services"), "retention_days": settings.REPORT_RETENTION_DAYS,
         "steps": ORDER_STEPS, "step_index": _step_index(order.status),
     })
 
@@ -170,7 +172,9 @@ def _step_index(status):
 
 def track_order(request):
     """অর্ডার আইডি + মোবাইল নম্বর দিয়ে লগইন ছাড়াই অর্ডারের অবস্থা দেখা (পুরনো /report-login)।"""
-    form = TrackOrderForm(request.POST or request.GET or None)
+    data = request.POST or (request.GET if "contact_no" in request.GET else None)
+    # SMS-এর লিংকে শুধু ?order_id= থাকে; তখন ফর্মে আইডি বসিয়ে মোবাইল নম্বর চাওয়া হয়
+    form = TrackOrderForm(data, initial={"order_id": request.GET.get("order_id", "")})
     if form.is_bound and form.is_valid():
         order = Order.objects.filter(order_id=form.cleaned_data["order_id"].strip(),
                                      contact_no=form.cleaned_data["contact_no"]).first()
