@@ -18,7 +18,7 @@ def home(request):
         "banners": Banner.objects.active(),
         "popular_services": popular,
         "packages": Package.objects.active().select_related("lab", "category")[:6],
-        "labs": Lab.objects.filter(status=Status.ACTIVE),
+        "labs": Lab.objects.filter(status=Status.ACTIVE, prices__isnull=False).distinct(),  # দাম আছে এমন ল্যাব
         "service_count": Service.objects.active().count(),
     }
     return render(request, "core/home.html", context)

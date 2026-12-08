@@ -80,3 +80,12 @@ class BanglaSearchTests(TestCase):
     def test_english_and_group_search_still_work(self):
         self.assertEqual(self.names("cbc"), ["CBC"])
         self.assertEqual(self.names("disorders"), ["TSH (Thyroid Stimulating Hormone)"])
+
+
+class HomeLabCountTests(TestCase):
+    def test_home_counts_only_labs_with_prices(self):
+        lab = Lab.objects.create(code="A", name="Lab A")
+        Lab.objects.create(code="B", name="Lab B")  # কোনো দাম নেই
+        LabPrice.objects.create(service=Service.objects.create(code=1, name="CBC"), lab=lab, price=400, b2b_price=200)
+        r = self.client.get(reverse("core:home"))
+        self.assertEqual(list(r.context["labs"]), [lab])
