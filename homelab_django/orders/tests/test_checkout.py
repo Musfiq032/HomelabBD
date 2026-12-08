@@ -57,6 +57,38 @@ class CheckoutTests(TestCase):
         self.assertEqual(r.context["s"]["subtotal"], 600)
         self.assertEqual(r.context["grand_total"], 850)  # 600 + 200 + 50
 
+    def test_package_removes_its_tests_from_cart_and_reports_lab_change(self):
+        pkg = Package.objects.create(name="Basic", lab=self.lab_a, discount_percentage=0)
+        pkg.services.set([self.cbc])
+        self.client.post(reverse("orders:cart_add_service", args=[self.cbc.pk]), {"lab": self.lab_b.pk})
+        r = self.client.post(reverse("orders:cart_add_package", args=[pkg.pk]), follow=True)
+        msgs = [str(m) for m in r.context["messages"]]
+        self.assertTrue(any("প্যাকেজেই আছে" in m for m in msgs))
+        self.assertEqual(r.context["s"]["lines"], [])  # CBC আর আলাদাভাবে নেই
+        self.assertEqual(r.context["s"]["subtotal"], 400)  # শুধু প্যাকেজের CBC, দুবার না
+        # প্যাকেজের টেস্ট আবার আলাদা করে যোগ করা যায় না
+        r = self.client.post(reverse("orders:cart_add_service", args=[self.cbc.pk]), {"lab": self.lab_a.pk},
+                             follow=True)
+        self.assertTrue(any("প্যাকেজেই আছে" in str(m) for m in r.context["messages"]))
+        self.assertEqual(self.client.session["cart"]["services"], [])
+
+    def test_package_from_other_lab_tells_customer(self):
+        pkg = Package.objects.create(name="Basic", lab=self.lab_a, discount_percentage=0)
+        pkg.services.set([self.rbs])
+        self.client.post(reverse("orders:cart_add_service", args=[self.cbc.pk]), {"lab": self.lab_b.pk})
+        r = self.client.post(reverse("orders:cart_add_package", args=[pkg.pk]), follow=True)
+        self.assertTrue(any("ল্যাবও" in str(m) for m in r.context["messages"]))
+        self.assertEqual(r.context["s"]["lab"], self.lab_a)
+
+    def test_old_session_with_duplicate_is_not_charged_twice(self):
+        pkg = Package.objects.create(name="Basic", lab=self.lab_a, discount_percentage=0)
+        pkg.services.set([self.cbc])
+        session = self.client.session
+        session["cart"] = {"services": [self.cbc.pk], "package": pkg.pk, "lab": self.lab_a.pk, "coupon": None}
+        session.save()
+        r = self.client.get(reverse("orders:cart"))
+        self.assertEqual(r.context["s"]["subtotal"], 400)
+
     def test_checkout_requires_login(self):
         self.client.post(reverse("orders:cart_add_service", args=[self.cbc.pk]), {"lab": self.lab_a.pk})
         r = self.client.get(reverse("orders:checkout"))
@@ -138,3 +170,14 @@ class CheckoutTests(TestCase):
         r = self.client.post(reverse("orders:upload_prescription"),
                              {"name": "করিম", "contact_no": "01733333333", "image": bad})
         self.assertEqual(Prescription.objects.count(), 1)
+
+
+class AdminNoTimezoneTruncTests(TestCase):
+    def test_order_admin_does_not_use_datetime_hierarchy(self):
+        """cPanel MySQL-এ টাইমজোন টেবিল নেই: DateTimeField-এ date_hierarchy দিলে /office/orders/order/ 500 দেয়।"""
+        from django.contrib import admin
+        from django.db import models as m
+        for model, model_admin in admin.site._registry.items():
+            if model_admin.date_hierarchy:
+                field = model._meta.get_field(model_admin.date_hierarchy)
+                self.assertNotIsInstance(field, m.DateTimeField, f"{model.__name__}: {model_admin.date_hierarchy}")

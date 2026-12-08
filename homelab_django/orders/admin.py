@@ -31,9 +31,12 @@ class AssignmentInline(admin.TabularInline):
 class OrderAdmin(AuditAdmin):
     list_display = ("order_id", "patient_name", "contact_no", "lab", "total", "due", "status", "payment_status",
                     "sample_collection_date", "created_at")
-    list_filter = ("status", "payment_status", "source", "lab", "report_dispatch_status", "sample_collection_date")
+    list_filter = ("status", "payment_status", "source", "lab", "report_dispatch_status", "sample_collection_date",
+                   "created_at")
     search_fields = ("order_id", "patient_name", "contact_no")
-    date_hierarchy = "created_at"
+    # created_at (DateTimeField) দিয়ে date_hierarchy দিলে cPanel-এর MySQL-এ (টাইমজোন টেবিল নেই) পেজটি
+    # 500 এরর দেয়। সংগ্রহের তারিখ DateField, তাই ওটাতে সমস্যা নেই। তৈরির তারিখ ফিল্টারে আছে।
+    date_hierarchy = "sample_collection_date"
     readonly_fields = AuditAdmin.readonly_fields + ("order_id", "subtotal", "total", "received_amount", "due",
                                                     "refund_amount", "payment_status")
     autocomplete_fields = ("customer",)

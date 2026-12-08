@@ -3,7 +3,7 @@
   <div class="wrap">
     <a class="brand" href="{% url 'core:home' %}">
       <img src="{% static 'img/logo-mark.svg' %}" alt="" width="40" height="40">
-      <span>{{ site_name }}<small>{{ site_name_en }}</small></span>
+      <span>{{ brand_name }}<small>{{ site_name_en }}</small></span>
     </a>
     <button class="nav-toggle" type="button" data-nav-toggle aria-label="মেনু">☰</button>
     {% with url_name=request.resolver_match.url_name ns=request.resolver_match.namespace %}

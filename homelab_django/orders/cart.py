@@ -28,21 +28,41 @@ class Cart:
         self.session.modified = True
 
     # ---- পরিবর্তন ----
+    def _package_service_ids(self):
+        if not self.data["package"]:
+            return set()
+        return set(Package.objects.filter(pk=self.data["package"]).values_list("services__pk", flat=True))
+
     def add_service(self, service_id, lab_id=None):
-        if service_id not in self.data["services"]:
+        """টেস্ট যোগ করে। ফল: "added", "in_package" (প্যাকেজে আগেই আছে, তাই যোগ হয়নি)
+        বা "already" (কার্টে আগেই আছে)।"""
+        if service_id in self._package_service_ids():
+            return "in_package"
+        if service_id in self.data["services"]:
+            result = "already"
+        else:
             self.data["services"].append(service_id)
+            result = "added"
         if lab_id and not self.data["package"]:
             self.data["lab"] = lab_id
         self.save()
+        return result
 
     def remove_service(self, service_id):
         self.data["services"] = [s for s in self.data["services"] if s != service_id]
         self.save()
 
     def set_package(self, package):
+        """প্যাকেজ যোগ করে। প্যাকেজে যে টেস্টগুলো আছে সেগুলো আলাদা লিস্ট থেকে সরিয়ে দেয়
+        (নইলে একই টেস্টের দাম দুবার ধরা হত)। ফল: (সরানো টেস্টের id, ল্যাব বদলেছে কি না)।"""
+        in_package = set(package.services.values_list("pk", flat=True))
+        removed = [s for s in self.data["services"] if s in in_package]
+        self.data["services"] = [s for s in self.data["services"] if s not in in_package]
+        lab_changed = bool(self.data["services"]) and self.data["lab"] not in (None, package.lab_id)
         self.data["package"] = package.pk
         self.data["lab"] = package.lab_id
         self.save()
+        return removed, lab_changed
 
     def remove_package(self):
         self.data["package"] = None
@@ -66,9 +86,12 @@ class Cart:
 
     # ---- হিসাব ----
     def summary(self, report_mode="soft-copy"):
-        services = list(Service.objects.active().filter(pk__in=self.data["services"]).order_by("name"))
         package = Package.objects.active().filter(pk=self.data["package"]).select_related("lab").first()
         package_services = list(package.services.all()) if package else []
+        # পুরনো সেশনে প্যাকেজের টেস্ট আলাদাভাবেও থাকতে পারে; সেগুলো দুবার গোনা হবে না
+        in_package = {s.pk for s in package_services}
+        services = list(Service.objects.active().filter(pk__in=self.data["services"])
+                        .exclude(pk__in=in_package).order_by("name"))
 
         # কার্টের টেস্টগুলো কোন কোন ল্যাবে আছে, আর প্রতিটি ল্যাবে মোট কত
         all_ids = [s.pk for s in services]

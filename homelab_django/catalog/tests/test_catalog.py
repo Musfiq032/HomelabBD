@@ -55,3 +55,37 @@ class CatalogueViewTests(TestCase):
         self.sugar.status = "deactive"
         self.sugar.save()
         self.assertEqual(self.client.get(self.sugar.get_absolute_url()).status_code, 404)
+
+
+class BanglaSearchTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.group = ServiceGroup.objects.create(name="Thyroid Disorders")
+        Service.objects.create(code=1, name="TSH (Thyroid Stimulating Hormone)", group=cls.group)
+        Service.objects.create(code=2, name="Dengue NS1 Antigen")
+        Service.objects.create(code=3, name="CBC")
+
+    def names(self, q):
+        r = self.client.get(reverse("catalog:service_list"), {"q": q})
+        return [s.name for s in r.context["page_obj"]]
+
+    def test_bangla_words_find_english_tests(self):
+        self.assertEqual(self.names("থাইরয়েড"), ["TSH (Thyroid Stimulating Hormone)"])
+        self.assertEqual(self.names("ডেঙ্গু টেস্ট"), ["Dengue NS1 Antigen"])
+
+    def test_both_ways_of_typing_ya_with_nukta(self):
+        self.assertEqual(self.names("থাইরয়েড"), ["TSH (Thyroid Stimulating Hormone)"])
+        self.assertEqual(self.names("থাইরয়েড"), ["TSH (Thyroid Stimulating Hormone)"])
+
+    def test_english_and_group_search_still_work(self):
+        self.assertEqual(self.names("cbc"), ["CBC"])
+        self.assertEqual(self.names("disorders"), ["TSH (Thyroid Stimulating Hormone)"])
+
+
+class HomeLabCountTests(TestCase):
+    def test_home_counts_only_labs_with_prices(self):
+        lab = Lab.objects.create(code="A", name="Lab A")
+        Lab.objects.create(code="B", name="Lab B")  # কোনো দাম নেই
+        LabPrice.objects.create(service=Service.objects.create(code=1, name="CBC"), lab=lab, price=400, b2b_price=200)
+        r = self.client.get(reverse("core:home"))
+        self.assertEqual(list(r.context["labs"]), [lab])

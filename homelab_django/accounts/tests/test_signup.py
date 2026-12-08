@@ -53,3 +53,21 @@ class SignupFlowTests(TestCase):
             self.client.post(reverse("accounts:signup"), {"name": "X", "phone": "01799999999"})
         r = self.client.post(reverse("accounts:signup"), {"name": "X", "phone": "01799999999"})
         self.assertContains(r, "অনেকবার কোড চাওয়া")
+
+
+class LoginPageTests(TestCase):
+    password = secrets.token_urlsafe(12)
+
+    def test_login_page_shows_brand_not_domain(self):
+        r = self.client.get(reverse("accounts:login"))
+        self.assertContains(r, "হোমল্যাব বিডি")
+        self.assertNotContains(r, "| testserver")
+
+    def test_logout_needs_post(self):
+        User.objects.create_user("01722222222", self.password, name="Y")
+        self.client.login(username="01722222222", password=self.password)
+        r = self.client.get(reverse("accounts:logout"))
+        self.assertEqual(r.status_code, 405)
+        self.assertIn("_auth_user_id", self.client.session)  # GET-এ লগআউট হয়নি
+        self.client.post(reverse("accounts:logout"))
+        self.assertNotIn("_auth_user_id", self.client.session)

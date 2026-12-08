@@ -5,6 +5,7 @@ from django.shortcuts import get_object_or_404, render
 from core.models import Status
 
 from .models import Package, Service, ServiceGroup
+from .search import search_q
 
 
 def service_list(request):
@@ -15,7 +16,7 @@ def service_list(request):
     services = (Service.objects.active().select_related("group")
                 .annotate(min_price=Min("prices__price")).order_by("name"))
     if q:
-        services = services.filter(Q(name__icontains=q) | Q(description__icontains=q))
+        services = services.filter(search_q(q))
     selected_group = None
     if group_id.isdigit():
         selected_group = ServiceGroup.objects.filter(pk=group_id).first()
