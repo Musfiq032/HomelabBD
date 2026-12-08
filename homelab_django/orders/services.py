@@ -1,0 +1,55 @@
+"""অর্ডার তৈরির মূল কাজ। ভিউ থেকে আলাদা রাখা হয়েছে, যাতে পরে স্টাফ প্যানেলের ফোন-কলের অর্ডারও
+এই একই ফাংশন ব্যবহার করতে পারে (পুরনো order.service.ts-এর মতো)।"""
+import logging
+
+from django.db import transaction
+from django.db.models import F
+
+from catalog.models import Package, Service
+from core.models import Notification
+from core.sms import send_sms
+
+from .models import CouponUsage, Order, OrderItem
+
+logger = logging.getLogger(__name__)
+
+
+@transaction.atomic
+def create_order_from_cart(*, form, summary, user, coupon=None, coupon_discount=0, source=Order.Source.ONLINE):
+    order = form.save(commit=False)
+    order.source = source
+    order.lab = summary["lab"]
+    order.package = summary["package"]
+    order.type = Order.Type.PACKAGE if summary["package"] else Order.Type.REGULAR
+    order.customer = user if user and user.is_authenticated else None
+    order.district = order.thana.district if order.thana else None
+    order.collection_charge = summary["collection_charge"]
+    order.material_cost = summary["material_cost"]
+    order.discount_amount = summary["package_discount"] + coupon_discount
+    order.coupon = coupon
+    order.created_by = order.customer
+    order.save()
+
+    for line in summary["package_lines"] + summary["lines"]:
+        OrderItem.objects.create(order=order, service=line["service"], price=line["price"], b2b_price=line["b2b"],
+                                 created_by=order.customer)
+    order.recalculate()
+    if order.subtotal:
+        order.discount_percent = round(order.discount_amount * 100 / order.subtotal, 2)
+    order.save()
+
+    if coupon:
+        CouponUsage.objects.create(coupon=coupon, user=order.customer, order=order)
+    Service.objects.filter(pk__in=[l["service"].pk for l in summary["lines"]]).update(book_count=F("book_count") + 1)
+    if summary["package"]:
+        Package.objects.filter(pk=summary["package"].pk).update(book_count=F("book_count") + 1)
+
+    Notification.objects.create(
+        message=f"নতুন অর্ডার #{order.order_id}: {order.patient_name}, ৳{order.total:.0f}",
+        link=f"/office/orders/order/{order.pk}/change/", audience=Notification.Audience.ADMIN)
+
+    transaction.on_commit(lambda: send_sms(
+        order.contact_no,
+        f"Homelab BD: Your order #{order.order_id} is received. Total Tk {order.total:.0f}. "
+        f"We will call you to confirm. Hotline 01337460997"))
+    return order

@@ -20,7 +20,10 @@
         <li>আমাদের কর্মী বাসায় এসে স্যাম্পল নেবেন</li>
         <li>রিপোর্ট পাবেন অনলাইনে বা হাতে</li>
       </ol>
-      <a class="btn btn-white" href="tel:{{ site_phone|cut:'-' }}" style="margin-top:12px">কল করুন: {{ site_phone }}</a>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <a class="btn btn-white" href="{% url 'orders:upload_prescription' %}">প্রেসক্রিপশন দিন</a>
+        <a class="btn btn-white" href="tel:{{ site_phone|cut:'-' }}">কল করুন: {{ site_phone }}</a>
+      </div>
     </div>
   </div>
 </section>
@@ -70,7 +73,7 @@
       <div class="step"><div class="num">১</div><h3>বাসায় স্যাম্পল সংগ্রহ</h3><p class="muted small">লাইনে দাঁড়ানো বা যানজটের ঝামেলা নেই।</p></div>
       <div class="step"><div class="num">২</div><h3>বিশ্বস্ত ল্যাব</h3><p class="muted small">{% for l in labs|slice:":3" %}{{ l.name }}{% if not forloop.last %}, {% endif %}{% endfor %} সহ পার্টনার ল্যাব।</p></div>
       <div class="step"><div class="num">৩</div><h3>স্বচ্ছ দাম</h3><p class="muted small">প্রতিটি ল্যাবের দাম পাশাপাশি দেখে বেছে নিন।</p></div>
-      <div class="step"><div class="num">৪</div><h3>অনলাইনে রিপোর্ট</h3><p class="muted small">অর্ডার আইডি দিয়ে যেকোনো সময় রিপোর্ট দেখুন।</p></div>
+      <div class="step"><div class="num">৪</div><h3>অনলাইনে রিপোর্ট</h3><p class="muted small"><a href="{% url 'orders:track' %}">অর্ডার আইডি দিয়ে</a> যেকোনো সময় অর্ডার ও রিপোর্ট দেখুন।</p></div>
     </div>
   </div>
 </section>

@@ -12,7 +12,8 @@ def service_list(request):
     q = request.GET.get("q", "").strip()
     group_id = request.GET.get("group", "")
 
-    services = Service.objects.active().select_related("group").annotate(min_price=Min("prices__price"))
+    services = (Service.objects.active().select_related("group")
+                .annotate(min_price=Min("prices__price")).order_by("name"))
     if q:
         services = services.filter(Q(name__icontains=q) | Q(description__icontains=q))
     selected_group = None

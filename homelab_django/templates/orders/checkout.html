@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}চেকআউট{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap">
+  <h1>স্যাম্পল সংগ্রহের তথ্য</h1>
+  <form method="post" novalidate>
+    {% csrf_token %}
+    <div class="detail">
+      <div class="card">
+        {% if form.non_field_errors %}<ul class="errorlist">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+        <h3>রোগীর তথ্য</h3>
+        <div class="form-grid">
+          <div class="field span-2">{{ form.patient_name.label_tag }}{{ form.patient_name }}{{ form.patient_name.errors }}</div>
+          <div class="field">{{ form.age_years.label_tag }}{{ form.age_years }}{{ form.age_years.errors }}</div>
+          <div class="field">{{ form.gender.label_tag }}{{ form.gender }}{{ form.gender.errors }}</div>
+          <div class="field">{{ form.contact_no.label_tag }}{{ form.contact_no }}{{ form.contact_no.errors }}</div>
+          <div class="field">{{ form.email.label_tag }}{{ form.email }}{{ form.email.errors }}</div>
+        </div>
+        <h3 style="margin-top:12px">ঠিকানা ও সময়</h3>
+        <div class="form-grid">
+          <div class="field span-2">{{ form.thana.label_tag }}{{ form.thana }}{{ form.thana.errors }}</div>
+          <div class="field span-2">{{ form.address.label_tag }}{{ form.address }}{{ form.address.errors }}</div>
+          <div class="field">{{ form.sample_collection_date.label_tag }}{{ form.sample_collection_date }}{{ form.sample_collection_date.errors }}</div>
+          <div class="field">{{ form.time_slot.label_tag }}{{ form.time_slot }}{{ form.time_slot.errors }}</div>
+          <div class="field span-2">{{ form.report_mode.label_tag }}<div class="radio-list">{{ form.report_mode }}</div>{{ form.report_mode.errors }}</div>
+          <div class="field">{{ form.coupon_code.label_tag }}{{ form.coupon_code }}{{ form.coupon_code.errors }}</div>
+          <div class="field">{{ form.referred_by.label_tag }}{{ form.referred_by }}{{ form.referred_by.errors }}</div>
+          <div class="field span-2">{{ form.note.label_tag }}{{ form.note }}{{ form.note.errors }}</div>
+        </div>
+      </div>
+      <aside class="card">
+        <h3>অর্ডার সারাংশ</h3>
+        <p class="small muted">{{ s.lab.name }} · {{ s.count }}টি আইটেম</p>
+        <ul class="small plain">
+          {% if s.package %}<li>{{ s.package.name }}</li>{% endif %}
+          {% for l in s.lines %}<li>{{ l.service.name }}</li>{% endfor %}
+        </ul>
+        {% include "orders/_summary.html" %}
+        <p class="muted small">টাকা স্যাম্পল নেওয়ার সময় নগদ, বিকাশ বা রকেটে দিতে পারবেন।</p>
+        <button class="btn btn-primary btn-block" type="submit">অর্ডার নিশ্চিত করুন</button>
+        <a class="small" href="{% url 'orders:cart' %}">← কার্টে ফিরে যান</a>
+      </aside>
+    </div>
+  </form>
+</div></section>
+{% endblock %}

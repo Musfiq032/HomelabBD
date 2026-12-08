@@ -11,7 +11,11 @@
       <a href="{% url 'catalog:service_list' %}" class="{% if url_name == 'service_list' or url_name == 'service_detail' %}active{% endif %}">টেস্ট</a>
       <a href="{% url 'catalog:package_list' %}" class="{% if url_name == 'package_list' or url_name == 'package_detail' %}active{% endif %}">প্যাকেজ</a>
       <a href="{% url 'core:faq' %}" class="{% if url_name == 'faq' %}active{% endif %}">প্রশ্নোত্তর</a>
+      <a href="{% url 'orders:upload_prescription' %}" class="{% if url_name == 'upload_prescription' %}active{% endif %}">প্রেসক্রিপশন দিন</a>
+      <a href="{% url 'orders:cart' %}" class="cart-link {% if url_name == 'cart' %}active{% endif %}">কার্ট{% if cart_count %} <span class="count">{{ cart_count }}</span>{% endif %}</a>
       {% if user.is_authenticated %}
+        <a href="{% url 'orders:my_orders' %}" class="{% if url_name == 'my_orders' or url_name == 'order_detail' %}active{% endif %}">আমার অর্ডার</a>
+        <a href="{% url 'accounts:profile' %}" class="{% if url_name == 'profile' %}active{% endif %}">প্রোফাইল</a>
         {% if user.is_staff %}<a href="{% url 'admin:index' %}">অফিস প্যানেল</a>{% endif %}
         <form method="post" action="{% url 'accounts:logout' %}" style="display:inline">{% csrf_token %}<button class="btn btn-outline btn-sm" type="submit">লগআউট</button></form>
       {% else %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}আমার প্রোফাইল{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap" style="max-width:640px">
+  <h1>আমার প্রোফাইল</h1>
+  <p class="muted">মোবাইল: {{ user.phone }}</p>
+  <form method="post" novalidate class="card">
+    {% csrf_token %}
+    {% include "partials/form_fields.html" %}
+    <button class="btn btn-primary" type="submit">সেভ করুন</button>
+  </form>
+  <p style="margin-top:16px"><a href="{% url 'orders:my_orders' %}">আমার অর্ডারগুলো দেখুন →</a></p>
+</div></section>
+{% endblock %}

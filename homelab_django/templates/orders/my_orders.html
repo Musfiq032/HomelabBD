@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}আমার অর্ডার{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap">
+  <h1>আমার অর্ডার</h1>
+  {% if orders %}
+  <table class="table">
+    <thead><tr><th>অর্ডার</th><th>রোগী</th><th>তারিখ</th><th>অবস্থা</th><th class="num">মোট</th></tr></thead>
+    <tbody>
+    {% for o in orders %}
+      <tr>
+        <td><a href="{% url 'orders:order_detail' o.order_id %}">#{{ o.order_id }}</a></td>
+        <td>{{ o.patient_name }}</td>
+        <td>{{ o.sample_collection_date|date:"d M Y" }}</td>
+        <td><span class="tag status-{{ o.status }}">{{ o.get_status_display }}</span></td>
+        <td class="num">৳{{ o.total|floatformat:0 }}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <div class="empty"><p>এখনো কোনো অর্ডার নেই।</p><a class="btn btn-primary" href="{% url 'catalog:service_list' %}">টেস্ট বেছে নিন</a></div>
+  {% endif %}
+</div></section>
+{% endblock %}

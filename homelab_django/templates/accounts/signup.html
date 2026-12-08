@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}নতুন অ্যাকাউন্ট{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="auth-box">
+    <h1 style="font-size:1.6rem">নতুন অ্যাকাউন্ট খুলুন</h1>
+    <p class="muted small">আপনার মোবাইলে একটি যাচাই কোড পাঠানো হবে।</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <button class="btn btn-primary btn-block" type="submit">কোড পাঠান</button>
+    </form>
+    <p class="small" style="margin-top:16px">আগে থেকে অ্যাকাউন্ট আছে? <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">লগইন করুন</a></p>
+  </div>
+</div>
+{% endblock %}

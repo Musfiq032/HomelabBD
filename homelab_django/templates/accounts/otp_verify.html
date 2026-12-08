@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ title }}{% endblock %}
+{% block content %}
+<div class="wrap">
+  <div class="auth-box">
+    <h1 style="font-size:1.6rem">{{ title }}</h1>
+    <p class="muted small">{{ phone }} নম্বরে একটি ৬ অঙ্কের কোড পাঠানো হয়েছে। কোডটি ৫ মিনিট কাজ করবে।</p>
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% include "partials/form_fields.html" %}
+      <button class="btn btn-primary btn-block" type="submit">{{ button }}</button>
+    </form>
+    <p class="small" style="margin-top:16px">কোড পাননি? <a href="{% url resend_url %}">আবার পাঠান</a></p>
+  </div>
+</div>
+{% endblock %}

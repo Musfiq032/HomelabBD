@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}কার্ট{% endblock %}
+{% block content %}
+<section class="section"><div class="wrap">
+  <h1>আপনার কার্ট</h1>
+  {% if cart.is_empty %}
+    <div class="empty">
+      <p>কার্ট খালি।</p>
+      <a class="btn btn-primary" href="{% url 'catalog:service_list' %}">টেস্ট বেছে নিন</a>
+      <a class="btn btn-outline" href="{% url 'orders:upload_prescription' %}">প্রেসক্রিপশন দিন</a>
+    </div>
+  {% else %}
+  <div class="detail">
+    <div>
+      {% if s.package %}
+      <div class="card" style="margin-bottom:16px">
+        <div class="actions"><h3>{{ s.package.name }}</h3>
+          <form method="post" action="{% url 'orders:cart_remove_package' %}">{% csrf_token %}<button class="btn btn-sm btn-outline" type="submit">সরান</button></form>
+        </div>
+        <p class="muted small">{{ s.package_lines|length }}টি টেস্ট · {{ s.package.lab.name }}</p>
+        <p class="small">{% for l in s.package_lines %}{{ l.service.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+        <span class="price">৳{{ s.package.price|floatformat:0 }}{% if s.package_discount %}<del>৳{{ s.package.regular_price|floatformat:0 }}</del>{% endif %}</span>
+      </div>
+      {% endif %}
+
+      {% if s.lines or s.missing %}
+      <table class="table">
+        <thead><tr><th>টেস্ট</th><th class="num">দাম{% if s.lab %} ({{ s.lab.name }}){% endif %}</th><th></th></tr></thead>
+        <tbody>
+        {% for l in s.lines %}
+          <tr><td><a href="{{ l.service.get_absolute_url }}">{{ l.service.name }}</a></td><td class="num">৳{{ l.price|floatformat:0 }}</td>
+            <td class="num"><form method="post" action="{% url 'orders:cart_remove_service' l.service.pk %}">{% csrf_token %}<button class="link-btn" type="submit" aria-label="সরান">✕</button></form></td></tr>
+        {% endfor %}
+        {% for m in s.missing %}
+          <tr class="row-warn"><td>{{ m.name }} <span class="tag tag-red">এই ল্যাবে নেই</span></td><td class="num">-</td>
+            <td class="num"><form method="post" action="{% url 'orders:cart_remove_service' m.pk %}">{% csrf_token %}<button class="link-btn" type="submit" aria-label="সরান">✕</button></form></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% endif %}
+
+      {% if not s.package and s.lab_options|length > 1 %}
+      <h2 style="margin-top:28px">ল্যাব বেছে নিন</h2>
+      <p class="muted small">আপনার বেছে নেওয়া টেস্টগুলোর মোট দাম ল্যাব অনুযায়ী:</p>
+      <form method="post" action="{% url 'orders:cart_set_lab' %}" class="lab-choices">
+        {% csrf_token %}
+        {% for o in s.lab_options %}
+          <button type="submit" name="lab" value="{{ o.lab.pk }}" class="lab-choice {% if o.lab == s.lab %}selected{% endif %}">
+            <strong>{{ o.lab.name }}</strong>
+            <span>৳{{ o.total|floatformat:0 }}</span>
+            {% if not o.complete %}<small class="muted">সব টেস্ট নেই</small>{% endif %}
+          </button>
+        {% endfor %}
+      </form>
+      {% endif %}
+      <p style="margin-top:20px"><a href="{% url 'catalog:service_list' %}">+ আরও টেস্ট যোগ করুন</a></p>
+    </div>
+
+    <aside class="card">
+      <h3>হিসাব</h3>
+      {% include "orders/_summary.html" %}
+      <form method="post" action="{% url 'orders:cart_coupon' %}" class="coupon-form">
+        {% csrf_token %}
+        {% if s.coupon_code %}
+          <span class="small">কুপন: <strong>{{ s.coupon_code }}</strong></span>
+          <button class="link-btn" name="remove" value="1" type="submit">সরান</button>
+        {% else %}
+          <input type="text" name="code" placeholder="কুপন কোড" aria-label="কুপন কোড">
+          <button class="btn btn-outline btn-sm" type="submit">প্রয়োগ</button>
+        {% endif %}
+      </form>
+      {% if coupon_error %}<p class="errorlist">{{ coupon_error }}</p>{% endif %}
+      <p class="muted small">হার্ড কপি চাইলে চেকআউটে অতিরিক্ত চার্জ যোগ হবে।</p>
+      {% if s.missing %}
+        <p class="errorlist">কিছু টেস্ট বেছে নেওয়া ল্যাবে নেই। ল্যাব বদলান বা টেস্টগুলো সরান।</p>
+      {% else %}
+        <a class="btn btn-primary btn-block" href="{% url 'orders:checkout' %}">অর্ডার করুন</a>
+      {% endif %}
+    </aside>
+  </div>
+  {% endif %}
+</div></section>
+{% endblock %}
