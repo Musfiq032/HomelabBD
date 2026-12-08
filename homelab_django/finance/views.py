@@ -16,7 +16,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
 from orders.workflow import WorkflowError
-from staff.decorators import FINANCE_ROLES, ORDER_REPORT_ROLES, has_role, roles_required
+from staff.decorators import FINANCE_ROLES, HR_ROLES, ORDER_REPORT_ROLES, has_role, roles_required
 
 from .forms import AmountForm, DateRangeForm, ExpenseForm, LabFilterForm
 from .models import CommissionReceived, Expense, LabBill
@@ -24,7 +24,7 @@ from .reports import REPORT_MAP, REPORTS, income_statement
 from .services import (lab_cost, pay_lab_bill, record_commission, undo_commission, undo_lab_bill,
                        unpaid_commission_orders, unpaid_lab_bill_orders)
 
-ACCESS = {"finance": FINANCE_ROLES, "orders": ORDER_REPORT_ROLES}
+ACCESS = {"finance": FINANCE_ROLES, "orders": ORDER_REPORT_ROLES, "hr": HR_ROLES}
 
 
 def _filter_orders(orders, form):

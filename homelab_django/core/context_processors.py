@@ -10,6 +10,8 @@ def site(request):
         "site_phone": settings.SITE_PHONE,
         "can_finance": _has(request, "FINANCE_ROLES"),
         "can_reports": _has(request, "ORDER_REPORT_ROLES"),
+        "can_hr": _has(request, "HR_ROLES"),
+        "can_marketing": _has(request, "MARKETING_ROLES"),
         "cart_count": len(cart.get("services", [])) + (1 if cart.get("package") else 0),
     }
 

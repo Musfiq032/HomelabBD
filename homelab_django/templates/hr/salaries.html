@@ -1,0 +1,52 @@
+{% extends "staff/base_staff.html" %}
+{% load humanize finance_tags %}
+{% block title %}বেতন{% endblock %}
+{% block staff_content %}
+<h1>বেতন</h1>
+<form class="toolbar filters" method="get">
+  <input type="hidden" name="tab" value="{{ tab }}">
+  {{ month_form.month }} {{ month_form.year }}
+  <button class="btn btn-primary btn-sm">দেখুন</button>
+</form>
+<div class="tabs">
+  <a href="?tab=unpaid&month={{ month }}&year={{ year }}" class="{% if tab == 'unpaid' %}active{% endif %}">{{ month_name }}: বেতন দেওয়া বাকি</a>
+  <a href="?tab=paid&month={{ month }}&year={{ year }}" class="{% if tab == 'paid' %}active{% endif %}">{{ month_name }}: দেওয়া হয়েছে</a>
+  <a href="?tab=due&month={{ month }}&year={{ year }}" class="{% if tab == 'due' %}active{% endif %}">সব বকেয়া <small>৳{{ due_total|floatformat:0|intcomma }}</small></a>
+</div>
+<table class="table compact">
+{% if tab == "unpaid" %}
+  <thead><tr><th>কর্মচারী</th><th class="num">বেতন</th><th>কর্তন / এখন দিচ্ছেন / মাধ্যম / নোট</th></tr></thead>
+  <tbody>
+  {% for e in items %}
+    <tr><td><a href="{% url 'hr:employee_detail' e.pk %}">{{ e.name }}</a><br><small class="muted">{{ e.employee_id }} · {{ e.designation.name }}</small></td>
+      <td class="num">৳{{ e.salary|floatformat:0|intcomma }}</td>
+      <td><form method="post" class="inline-pay">{% csrf_token %}<input type="hidden" name="employee" value="{{ e.pk }}">
+        <input type="number" name="deduction" min="0" step="1" value="0" aria-label="কর্তন" title="কর্তন">
+        <input type="number" name="amount" min="0" step="1" value="{{ e.salary|floatformat:0 }}" aria-label="এখন দিচ্ছেন" title="এখন দিচ্ছেন">
+        <select name="method" aria-label="মাধ্যম">{% for v, l in row.fields.method.choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+        <input type="text" name="note" placeholder="নোট" aria-label="নোট">
+        <button class="btn btn-sm btn-primary">বেতন দিন</button></form></td></tr>
+  {% empty %}<tr><td colspan="3" class="muted">{{ month_name }} {{ year }}-এর সবার বেতন দেওয়া হয়েছে।</td></tr>{% endfor %}
+  </tbody>
+{% elif tab == "due" %}
+  <thead><tr><th>কর্মচারী</th><th>মাস</th><th class="num">নিট</th><th class="num">বকেয়া</th><th>বকেয়া দিন</th></tr></thead>
+  <tbody>
+  {% for s in items %}
+    <tr><td>{{ s.employee.name }}</td><td>{{ s.month }}/{{ s.year }}</td><td class="num">৳{{ s.net_salary|floatformat:0|intcomma }}</td><td class="num"><strong>৳{{ s.due|floatformat:0|intcomma }}</strong></td>
+      <td><form method="post" class="inline-pay">{% csrf_token %}<input type="hidden" name="action" value="due"><input type="hidden" name="salary" value="{{ s.pk }}">
+        <input type="number" name="amount" min="1" step="1" value="{{ s.due|floatformat:0 }}" aria-label="টাকা">
+        <select name="method" aria-label="মাধ্যম">{% for v, l in row.fields.method.choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+        <button class="btn btn-sm btn-primary">দিন</button></form></td></tr>
+  {% empty %}<tr><td colspan="5" class="muted">কোনো বকেয়া নেই।</td></tr>{% endfor %}
+  </tbody>
+{% else %}
+  <thead><tr><th>কর্মচারী</th><th class="num">বেতন</th><th class="num">কর্তন</th><th class="num">নিট</th><th class="num">পরিশোধিত</th><th class="num">বকেয়া</th></tr></thead>
+  <tbody>
+  {% for s in items %}
+    <tr><td>{{ s.employee.name }}</td><td class="num">৳{{ s.salary|floatformat:0|intcomma }}</td><td class="num">৳{{ s.deduction|floatformat:0|intcomma }}</td><td class="num">৳{{ s.net_salary|floatformat:0|intcomma }}</td><td class="num">৳{{ s.paid|floatformat:0|intcomma }}</td><td class="num">{% if s.due %}৳{{ s.due|floatformat:0|intcomma }}{% else %}-{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="6" class="muted">এ মাসে এখনো কাউকে বেতন দেওয়া হয়নি।</td></tr>{% endfor %}
+  </tbody>
+{% endif %}
+</table>
+<p class="muted small">"বেতন দিন" চাপলে মাসের বেতন শিট তৈরি হয়। পুরো টাকা না দিলে বাকিটা "সব বকেয়া" ট্যাবে চলে যায়। প্রিন্টের জন্য <a href="{% url 'finance:report' 'salary-sheet' %}">বেতন শিট রিপোর্ট</a> দেখুন।</p>
+{% endblock %}

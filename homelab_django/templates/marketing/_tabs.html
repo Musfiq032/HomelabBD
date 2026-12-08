@@ -1,0 +1,5 @@
+<div class="tabs">
+  <a href="{% url 'marketing:sms' %}" class="{% if request.resolver_match.url_name == 'sms' %}active{% endif %}">SMS পাঠান</a>
+  <a href="{% url 'marketing:drafts' %}" class="{% if request.resolver_match.url_name == 'drafts' %}active{% endif %}">খসড়া</a>
+  <a href="{% url 'marketing:history' %}" class="{% if request.resolver_match.url_name == 'history' %}active{% endif %}">ইতিহাস</a>
+</div>

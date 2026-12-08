@@ -1,0 +1,17 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}SMS খসড়া{% endblock %}
+{% block staff_content %}
+<h1>SMS মার্কেটিং</h1>
+{% include "marketing/_tabs.html" %}
+<div class="grid-2 wide-left">
+  <table class="table compact">
+    <thead><tr><th>শিরোনাম</th><th>বার্তা</th><th></th></tr></thead>
+    <tbody>{% for d in items %}<tr><td>{{ d.title }}</td><td class="small">{{ d.message|linebreaksbr }}</td>
+      <td><form method="post" onsubmit="return confirm('খসড়াটি মুছে ফেলবেন?')">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ d.pk }}"><button class="btn btn-sm btn-outline">মুছুন</button></form></td></tr>
+    {% empty %}<tr><td colspan="3" class="muted">কোনো খসড়া নেই।</td></tr>{% endfor %}</tbody>
+  </table>
+  <aside class="card"><h3>নতুন খসড়া</h3>
+    <form method="post" novalidate>{% csrf_token %}{% include "partials/form_fields.html" %}<p class="small muted" data-sms-count></p><button class="btn btn-primary btn-sm">যোগ করুন</button></form>
+  </aside>
+</div>
+{% endblock %}

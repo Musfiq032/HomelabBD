@@ -30,6 +30,8 @@ def provider_or_staff_required(view):
 # পুরনো সাইটের রিপোর্ট মেনুতে যে রোল যে রিপোর্ট দেখত, সেই নিয়ম
 FINANCE_ROLES = {User.Role.SUPER_ADMIN, User.Role.ADMIN, User.Role.ACCOUNT_ADMIN}
 ORDER_REPORT_ROLES = FINANCE_ROLES | {User.Role.HR_ADMIN, User.Role.RENT_COLLECTOR}
+HR_ROLES = FINANCE_ROLES | {User.Role.HR_ADMIN}
+MARKETING_ROLES = {User.Role.SUPER_ADMIN, User.Role.ADMIN}
 
 
 def has_role(user, roles):

@@ -69,3 +69,25 @@ document.addEventListener("click", function (e) {
   form.querySelector("[name=end]").value = iso(end);
   form.submit();
 });
+
+// SMS: খসড়া বাছলে বার্তায় বসে, আর কয়টি SMS লাগবে দেখায়
+(function () {
+  var box = document.querySelector("[data-sms-counter]");
+  if (!box) return;
+  var out = box.form.querySelector("[data-sms-count]");
+  var draftsEl = document.getElementById("sms-drafts");
+  var drafts = draftsEl ? JSON.parse(draftsEl.textContent) : {};
+  var draft = box.form.querySelector("[name=draft]");
+  function count() {
+    if (!out) return;
+    var unicode = /[^\x00-\x7F]/.test(box.value);
+    var per = unicode ? 70 : 160;
+    var parts = Math.max(1, Math.ceil(box.value.length / per));
+    out.textContent = box.value.length + " অক্ষর, " + parts + "টি SMS (" + (unicode ? "বাংলা" : "ইংরেজি") + ")";
+  }
+  if (draft) draft.addEventListener("change", function () {
+    if (drafts[draft.value]) { box.value = drafts[draft.value]; count(); }
+  });
+  box.addEventListener("input", count);
+  count();
+})();
