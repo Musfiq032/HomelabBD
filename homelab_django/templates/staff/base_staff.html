@@ -13,6 +13,15 @@
       <a href="{% url 'staff:assignments' %}" class="{% if n == 'assignments' %}active{% endif %}">সংগ্রহকারী ও বিল</a>
       <a href="{% url 'staff:prescriptions' %}" class="{% if n == 'prescriptions' %}active{% endif %}">প্রেসক্রিপশন</a>
     {% endif %}
+    {% if can_reports %}
+      <span class="nav-label">হিসাব</span>
+      <a href="{% url 'finance:report_index' %}" class="{% if n == 'report_index' or n == 'report' %}active{% endif %}">হিসাব ও রিপোর্ট</a>
+    {% endif %}
+    {% if can_finance %}
+      <a href="{% url 'finance:lab_bills' %}" class="{% if n == 'lab_bills' %}active{% endif %}">ল্যাব বিল</a>
+      <a href="{% url 'finance:commissions' %}" class="{% if n == 'commissions' %}active{% endif %}">ল্যাবের কমিশন</a>
+      <a href="{% url 'finance:expenses' %}" class="{% if n == 'expenses' %}active{% endif %}">খরচ</a>
+    {% endif %}
     {% if user.role == "provider" %}
       <a href="{% url 'staff:my_collections' %}" class="{% if n == 'my_collections' %}active{% endif %}">আমার সংগ্রহ</a>
     {% endif %}

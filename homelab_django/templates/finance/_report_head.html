@@ -1,0 +1,13 @@
+<div class="section-head no-print">
+  <div><a class="small" href="{% url 'finance:report_index' %}?start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}">← সব রিপোর্ট</a><h1 style="margin:4px 0 0">{{ title }}</h1></div>
+  <div class="btn-row">
+    <button class="btn btn-outline btn-sm" type="button" onclick="window.print()">প্রিন্ট</button>
+    {% if table %}<a class="btn btn-outline btn-sm" href="?{{ query }}&format=csv">CSV (Excel)</a>{% endif %}
+  </div>
+</div>
+{% include "finance/_range.html" %}
+<div class="print-only print-head">
+  <strong>{{ site_name_en }}</strong> · {{ site_phone }}<br>
+  <span style="font-size:1.2em">{{ title }}</span><br>
+  {{ start|date:"d M Y" }} থেকে {{ end|date:"d M Y" }} · প্রিন্ট: {{ printed_at|date:"d M Y, h:i A" }}
+</div>

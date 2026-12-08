@@ -41,6 +41,7 @@ python manage.py runserver
 | `helpers/sendSMS.ts` | `core/sms.py` | BulkSMSBD দিয়ে SMS |
 | `node-cron` | management command + cPanel Cron Jobs | নির্দিষ্ট সময়ে কাজ |
 | `public/uploads/report` (সবার জন্য খোলা) | `private_media/` + অনুমতি যাচাই করা ভিউ | রিপোর্ট ও প্রেসক্রিপশন |
+| `(admin)/user/reports-&-printing/*` (১৪টি পেজ) | `finance/reports.py` + একটি টেমপ্লেট | প্রিন্ট ও CSV সহ |
 | Socket.IO | কয়েক সেকেন্ড পরপর চেক (polling) | নতুন অর্ডারের নোটিফিকেশন |
 
 ## অ্যাপগুলো
@@ -54,7 +55,7 @@ python manage.py runserver
 | `catalog/` | ল্যাব, টেস্ট, ল্যাবভিত্তিক দাম (B2C/B2B), প্যাকেজ, ব্যানার, `seed_catalog` কমান্ড |
 | `orders/` | অর্ডার, আইটেম, পেমেন্ট, রিফান্ড, কুপন, সংগ্রহকারী নির্ধারণ, প্রেসক্রিপশন, রেটিং |
 | `reports/` | রিপোর্ট ফাইল ও ডিসপ্যাচ, আপলোড/পাঠানোর নিয়ম (`services.py`), সুরক্ষিত ডাউনলোড, `cleanup_files` কমান্ড |
-| `finance/` | খরচ, ল্যাব বিল, প্রাপ্ত কমিশন |
+| `finance/` | খরচ, ল্যাব বিল, প্রাপ্ত কমিশন; `/staff/finance/` পেজ; সব হিসাবের রিপোর্ট `reports.py`-তে (নতুন রিপোর্ট যোগ করতে একটি ফাংশন লিখে `REPORTS`-এ যোগ করুন) |
 | `hr/` | কর্মচারী, বেতন, বেতন পরিবর্তন, বোনাস |
 | `marketing/` | SMS খসড়া ও ইতিহাস |
 | `staff/` | স্টাফ প্যানেল: ড্যাশবোর্ড, অর্ডারের কাজ, ফোনের অর্ডার, সংগ্রহকারী, ইনভয়েস, নোটিফিকেশন (কোনো নিজস্ব মডেল নেই) |

@@ -1,0 +1,12 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}হিসাব ও রিপোর্ট{% endblock %}
+{% block staff_content %}
+<h1>হিসাব ও রিপোর্ট</h1>
+<p class="muted">তারিখ বেছে নিয়ে যেকোনো রিপোর্ট খুলুন। প্রতিটি রিপোর্ট প্রিন্ট করা যায়, আর Excel-এর জন্য CSV নামানো যায়।</p>
+{% include "finance/_range.html" %}
+<div class="report-grid">
+  {% for slug, title in reports %}
+    <a class="report-tile" href="{% url 'finance:report' slug %}?start={{ range_form.start.value }}&end={{ range_form.end.value }}">{{ title }}</a>
+  {% endfor %}
+</div>
+{% endblock %}

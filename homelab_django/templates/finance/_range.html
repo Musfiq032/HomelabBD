@@ -1,0 +1,10 @@
+<form class="toolbar filters no-print" method="get">
+  <label class="inline">{{ range_form.start.label }} {{ range_form.start }}</label>
+  <label class="inline">{{ range_form.end.label }} {{ range_form.end }}</label>
+  {% if table.form %}{{ table.form.service }}{% endif %}
+  <button class="btn btn-primary btn-sm" type="submit">দেখুন</button>
+  <span class="quick-ranges small">
+    <a href="#" data-range="today">আজ</a> · <a href="#" data-range="month">এ মাস</a> · <a href="#" data-range="last-month">গত মাস</a> · <a href="#" data-range="year">এ বছর</a>
+  </span>
+</form>
+{% if range_form.non_field_errors %}<p class="notice-error">{{ range_form.non_field_errors.0 }}</p>{% endif %}

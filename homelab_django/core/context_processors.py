@@ -8,5 +8,14 @@ def site(request):
         "site_name": settings.SITE_NAME,
         "site_name_en": settings.SITE_NAME_EN,
         "site_phone": settings.SITE_PHONE,
+        "can_finance": _has(request, "FINANCE_ROLES"),
+        "can_reports": _has(request, "ORDER_REPORT_ROLES"),
         "cart_count": len(cart.get("services", [])) + (1 if cart.get("package") else 0),
     }
+
+
+def _has(request, roles_name):
+    """স্টাফ মেনুতে কোন লিংক দেখাবে (staff/decorators.py-র রোলের তালিকা অনুযায়ী)।"""
+    from staff import decorators
+    user = getattr(request, "user", None)
+    return bool(user) and decorators.has_role(user, getattr(decorators, roles_name))

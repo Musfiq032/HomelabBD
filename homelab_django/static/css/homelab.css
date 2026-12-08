@@ -259,3 +259,37 @@ details.action form { margin-top: 12px; }
 .report-card .btn { align-self: flex-start; }
 .action [id$="-services"] { list-style: none; padding: 0; margin: 4px 0; max-height: 220px; overflow: auto; }
 .action [id$="-services"] label { display: flex; gap: 6px; align-items: center; font-weight: 400; }
+
+/* হিসাব ও রিপোর্ট */
+.staff-nav .nav-label { display: block; margin: 14px 12px 4px; font-size: .75rem; color: var(--slate); text-transform: uppercase; letter-spacing: .04em; }
+.report-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; margin-top: 16px; }
+.report-tile { display: block; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); font-weight: 500; }
+.report-tile:hover { border-color: var(--sky); color: var(--blue); text-decoration: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px; }
+.chip { background: var(--cloud); color: var(--ink); border-radius: 999px; padding: 4px 12px; font-size: .85rem; }
+.table-scroll { overflow-x: auto; }
+.report-table tfoot td { border-top: 2px solid var(--ink); background: var(--cloud); }
+.quick-ranges a { margin: 0 2px; }
+.inline-pay { display: flex; gap: 6px; align-items: center; }
+.inline-pay input[type=number] { width: 110px; }
+.inline-pay input[type=text] { width: 160px; }
+.statement { max-width: 640px; }
+.statement .head td { padding-top: 18px; font-weight: 600; color: var(--deep); border-bottom: 1px solid var(--line); }
+.statement .subtotal td { font-weight: 600; background: var(--cloud); }
+.statement .net td { font-size: 1.2rem; font-weight: 700; color: var(--deep); border-top: 2px solid var(--ink); }
+.statement .net.loss td { color: var(--red-text); }
+.grid-2.wide-left { grid-template-columns: 2fr 1fr; }
+.print-only { display: none; }
+@media print {
+  .print-only { display: block; }
+  .print-head { text-align: center; margin-bottom: 12px; }
+  .staff-nav, .site-header, .site-footer, .topbar, .no-print, .messages { display: none !important; }
+  .staff-layout { display: block; }
+  .staff-main { padding: 0; }
+  .table-scroll { overflow: visible; }
+  .report-table { font-size: 11px; }
+  .report-table a { color: inherit; text-decoration: none; }
+}
+@media (max-width: 800px) { .grid-2.wide-left { grid-template-columns: 1fr; } }
+.filters select { flex: 1 1 180px; width: auto; }
+.filters .btn { align-self: center; }

@@ -1,0 +1,19 @@
+{% extends "staff/base_staff.html" %}
+{% load humanize %}
+{% block title %}{{ title }}{% endblock %}
+{% block staff_content %}
+{% include "finance/_report_head.html" %}
+{% if table.summary %}<div class="chips">{% for label, value, kind in table.summary %}<span class="chip">{{ label }}: <strong>{% if kind == "money" %}৳{{ value|floatformat:0|intcomma }}{% else %}{{ value }}{% endif %}</strong></span>{% endfor %}</div>{% endif %}
+<div class="table-scroll">
+<table class="table compact report-table">
+  <thead><tr>{% for label, kind in table.columns %}<th class="{% if kind != 'text' %}num{% endif %}">{{ label }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in table.rows %}
+    <tr>{% for cell in row %}{% include "finance/_cell.html" %}{% endfor %}</tr>
+  {% empty %}<tr><td colspan="{{ table.columns|length }}" class="muted">এই সময়ে কিছু নেই।</td></tr>{% endfor %}
+  </tbody>
+  {% if table.totals and table.rows %}<tfoot><tr>{% for cell in table.totals %}{% include "finance/_cell.html" with total=True %}{% endfor %}</tr></tfoot>{% endif %}
+</table>
+</div>
+{% if table.note %}<p class="muted small">{{ table.note }}</p>{% endif %}
+{% endblock %}
