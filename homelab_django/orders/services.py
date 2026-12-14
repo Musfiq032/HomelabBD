@@ -20,6 +20,10 @@ def build_summary(lab, services, package=None, collection_charge=0, material_cos
 
     from catalog.models import LabPrice
 
+    if package:
+        # প্যাকেজের টেস্ট আলাদা করেও টিক দেওয়া থাকলে দাম দুবার ধরা হবে না
+        in_package = set(package.services.values_list("pk", flat=True))
+        services = [s for s in services if s.pk not in in_package]
     prices = {p.service_id: p for p in LabPrice.objects.filter(lab=lab, service__in=services)}
     lines, missing = [], []
     for s in services:

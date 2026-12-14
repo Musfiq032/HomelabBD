@@ -3,6 +3,7 @@
 টেস্টের নাম ইংরেজিতে, কিন্তু অনেক কাস্টমার "সুগার" বা "থাইরয়েড" লিখে খোঁজেন।
 তাই বাংলা শব্দকে ইংরেজি খোঁজার শব্দে বদলে নিই। নতুন শব্দ লাগলে নিচের তালিকায় যোগ করুন।
 """
+import re
 import unicodedata
 
 from django.db.models import Q
@@ -40,6 +41,7 @@ BANGLA_TERMS = {
     "ক্যালসিয়াম": ["calcium"],
     "ইউরিক": ["uric"],
     "বাত": ["uric", "rheumat", "ra factor", "arthritis"],
+    "বাতজ্বর": ["rheumat", "aso"],
     "গর্ভ": ["pregnan", "hcg"],
     "প্রেগন্যান্সি": ["pregnan", "hcg"],
     "হরমোন": ["hormone"],
@@ -55,16 +57,44 @@ BANGLA_TERMS = {
 }
 
 
+# এই ছোট শব্দগুলো অন্য শব্দের ভেতরেও থাকে ("কমলা"-তে "মল"), তাই শুধু পুরো শব্দ মিললে ধরি
+# (বিভক্তিসহ: "মলের", "বাতে")
+WHOLE_WORD_ONLY = {"মল", "বাত"}
+SUFFIXES = ("", "ের", "এর", "র", "ে", "য়ের")
+# সার্চের লেখা এগুলো দিয়ে শব্দে ভাঙি
+WORD_SPLIT = re.compile(r"[\s,.;:!?/\\()\[\]\-।\"'‘’“”]+")
+# এর চেয়ে ছোট ইংরেজি কোড ("ige", "iron") অন্য শব্দের ভেতরেও থাকে ("digestive", "environment"),
+# তাই সেগুলো শুধু নামের কোনো শব্দের শুরুতে মিললে ধরি
+SHORT_CODE_LEN = 4
+
+
+def _bangla_matches(query):
+    words = [w for w in WORD_SPLIT.split(unicodedata.normalize("NFC", query)) if w]
+    for bangla, english in BANGLA_TERMS.items():
+        key = unicodedata.normalize("NFC", bangla)
+        if bangla in WHOLE_WORD_ONLY:
+            hit = any(w == key + unicodedata.normalize("NFC", suf) for w in words for suf in SUFFIXES)
+        else:
+            hit = any(w.startswith(key) for w in words)  # "রক্তশূন্যতা", "সুগারের" ইত্যাদিও ধরি
+        if hit:
+            yield from english
+
+
+def _word_start_q(term):
+    q = Q(name__istartswith=term) | Q(group__name__istartswith=term) | Q(description__istartswith=term)
+    for sep in (" ", "(", "-", "/", ".", ","):
+        q |= (Q(name__icontains=sep + term) | Q(group__name__icontains=sep + term)
+              | Q(description__icontains=sep + term))
+    return q
+
+
 def search_q(query):
     """সার্চের লেখা থেকে একটি Q বানায়: নাম, বিবরণ বা গ্রুপের নামে মিলবে।
     বাংলা শব্দ থাকলে তার ইংরেজি শব্দগুলো দিয়েও খোঁজে।"""
-    terms = [query]
-    # "য়" দুইভাবে টাইপ হতে পারে (একটি অক্ষর, বা য + নুকতা); NFC দিয়ে দুটো এক করে নিই
-    normal = unicodedata.normalize("NFC", query)
-    for bangla, english in BANGLA_TERMS.items():
-        if unicodedata.normalize("NFC", bangla) in normal:
-            terms.extend(english)
-    q = Q()
-    for t in terms:
-        q |= Q(name__icontains=t) | Q(description__icontains=t) | Q(group__name__icontains=t)
+    q = Q(name__icontains=query) | Q(description__icontains=query) | Q(group__name__icontains=query)
+    for t in set(_bangla_matches(query)):
+        if len(t) <= SHORT_CODE_LEN:
+            q |= _word_start_q(t)
+        else:
+            q |= Q(name__icontains=t) | Q(description__icontains=t) | Q(group__name__icontains=t)
     return q

@@ -57,7 +57,7 @@ class CheckoutTests(TestCase):
         self.assertEqual(r.context["s"]["subtotal"], 600)
         self.assertEqual(r.context["grand_total"], 850)  # 600 + 200 + 50
 
-    def test_package_removes_its_tests_from_cart_and_reports_lab_change(self):
+    def test_package_covers_its_tests_and_reports_lab_change(self):
         pkg = Package.objects.create(name="Basic", lab=self.lab_a, discount_percentage=0)
         pkg.services.set([self.cbc])
         self.client.post(reverse("orders:cart_add_service", args=[self.cbc.pk]), {"lab": self.lab_b.pk})
@@ -70,7 +70,78 @@ class CheckoutTests(TestCase):
         r = self.client.post(reverse("orders:cart_add_service", args=[self.cbc.pk]), {"lab": self.lab_a.pk},
                              follow=True)
         self.assertTrue(any("প্যাকেজেই আছে" in str(m) for m in r.context["messages"]))
-        self.assertEqual(self.client.session["cart"]["services"], [])
+        # প্যাকেজ সরালে আগে আলাদা করে যোগ করা CBC আবার কার্টে ফিরে আসে
+        self.assertEqual(r.context["cart_count"], 1)  # হেডারের ব্যাজ: শুধু প্যাকেজ
+        r = self.client.post(reverse("orders:cart_remove_package"), follow=True)
+        self.assertEqual([l["service"] for l in r.context["s"]["lines"]], [self.cbc])
+        self.assertTrue(any("ফিরে এসেছে" in str(m) for m in r.context["messages"]))
+        self.assertEqual(r.context["cart_count"], 1)
+
+    def test_package_warns_about_earlier_tests_its_lab_lacks(self):
+        dengue = Service.objects.create(code=3, name="Dengue NS1")
+        LabPrice.objects.create(service=dengue, lab=self.lab_b, price=600, b2b_price=300)
+        pkg = Package.objects.create(name="Basic", lab=self.lab_a, discount_percentage=0)
+        pkg.services.set([self.cbc])
+        self.client.post(reverse("orders:cart_add_service", args=[dengue.pk]), {"lab": self.lab_b.pk})
+        r = self.client.post(reverse("orders:cart_add_package", args=[pkg.pk]), follow=True)
+        self.assertTrue(any("Dengue NS1 Lab A-এ হয় না" in str(m) for m in r.context["messages"]))
+
+    def test_checkout_with_only_deactivated_package_makes_no_order(self):
+        pkg = Package.objects.create(name="Basic", lab=self.lab_a, discount_percentage=0)
+        pkg.services.set([self.cbc])
+        self.client.login(username="01711111111", password=self.password)
+        self.client.post(reverse("orders:cart_add_package", args=[pkg.pk]))
+        Package.objects.filter(pk=pkg.pk).update(status="deactive")
+        r = self.client.post(reverse("orders:checkout"), self.checkout_data())
+        self.assertRedirects(r, reverse("catalog:service_list"), fetch_redirect_response=False)
+        self.assertFalse(Order.objects.exists())
+
+    def test_back_url_to_other_site_is_ignored(self):
+        r = self.client.post(reverse("orders:cart_add_service", args=[self.cbc.pk]),
+                             {"lab": self.lab_a.pk, "back": "https://evil.example/"})
+        self.assertEqual(r["Location"], self.cbc.get_absolute_url())
+
+    def test_deactivated_package_does_not_block_its_tests(self):
+        pkg = Package.objects.create(name="Basic", lab=self.lab_a, discount_percentage=0)
+        pkg.services.set([self.cbc])
+        self.client.post(reverse("orders:cart_add_package", args=[pkg.pk]))
+        Package.objects.filter(pk=pkg.pk).update(status="deactive")
+        r = self.client.post(reverse("orders:cart_add_service", args=[self.cbc.pk]), {"lab": self.lab_a.pk},
+                             follow=True)
+        self.assertTrue(any("কার্টে যোগ হয়েছে" in str(m) for m in r.context["messages"]))
+        self.assertIsNone(self.client.session["cart"]["package"])
+        r = self.client.get(reverse("orders:cart"))
+        self.assertEqual(r.context["s"]["subtotal"], 400)
+
+    def test_test_missing_at_package_lab_is_refused(self):
+        dengue = Service.objects.create(code=3, name="Dengue NS1")
+        LabPrice.objects.create(service=dengue, lab=self.lab_b, price=600, b2b_price=300)
+        pkg = Package.objects.create(name="Basic", lab=self.lab_a, discount_percentage=0)
+        pkg.services.set([self.cbc])
+        self.client.post(reverse("orders:cart_add_package", args=[pkg.pk]))
+        r = self.client.post(reverse("orders:cart_add_service", args=[dengue.pk]), {"lab": self.lab_b.pk},
+                             follow=True)
+        self.assertTrue(any("Lab A-এ হয় না" in str(m) for m in r.context["messages"]))
+        self.assertNotIn(dengue.pk, self.client.session["cart"]["services"])
+
+    def test_adding_same_test_twice_says_already_in_cart(self):
+        self.client.post(reverse("orders:cart_add_service", args=[self.cbc.pk]), {"lab": self.lab_a.pk})
+        r = self.client.post(reverse("orders:cart_add_service", args=[self.cbc.pk]), {"lab": self.lab_a.pk},
+                             follow=True)
+        self.assertTrue(any("আগে থেকেই কার্টে" in str(m) for m in r.context["messages"]))
+
+    def test_bad_lab_value_is_ignored(self):
+        r = self.client.post(reverse("orders:cart_add_service", args=[self.cbc.pk]), {"lab": "abc"})
+        self.assertEqual(r.status_code, 302)
+        self.assertEqual(self.client.session["cart"]["services"], [self.cbc.pk])
+
+    def test_staff_summary_does_not_charge_package_test_twice(self):
+        from orders.services import build_summary
+        pkg = Package.objects.create(name="Basic", lab=self.lab_a, discount_percentage=0)
+        pkg.services.set([self.cbc])
+        summary = build_summary(self.lab_a, [self.cbc, self.rbs], pkg)
+        self.assertEqual(summary["subtotal"], 600)  # প্যাকেজের CBC 400 + RBS 200
+        self.assertEqual([l["service"] for l in summary["lines"]], [self.rbs])
 
     def test_package_from_other_lab_tells_customer(self):
         pkg = Package.objects.create(name="Basic", lab=self.lab_a, discount_percentage=0)
