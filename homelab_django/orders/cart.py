@@ -28,10 +28,20 @@ class Cart:
         self.session.modified = True
 
     # ---- পরিবর্তন ----
-    def _package_service_ids(self):
+    def active_package(self):
+        """কার্টের প্যাকেজ, যদি এখনো চালু থাকে। স্টাফ প্যাকেজটি বন্ধ করে দিলে কার্ট থেকে সরিয়ে দেয়,
+        নইলে প্যাকেজ দেখা না গেলেও তার টেস্টগুলো যোগ করা আটকে থাকত।"""
         if not self.data["package"]:
-            return set()
-        return set(Package.objects.filter(pk=self.data["package"]).values_list("services__pk", flat=True))
+            return None
+        package = Package.objects.active().filter(pk=self.data["package"]).select_related("lab").first()
+        if not package:
+            self.data["package"] = None
+            self.save()
+        return package
+
+    def _package_service_ids(self):
+        package = self.active_package()
+        return set(package.services.values_list("pk", flat=True)) if package else set()
 
     def add_service(self, service_id, lab_id=None):
         """টেস্ট যোগ করে। ফল: "added", "in_package" (প্যাকেজে আগেই আছে, তাই যোগ হয়নি)
@@ -53,16 +63,17 @@ class Cart:
         self.save()
 
     def set_package(self, package):
-        """প্যাকেজ যোগ করে। প্যাকেজে যে টেস্টগুলো আছে সেগুলো আলাদা লিস্ট থেকে সরিয়ে দেয়
-        (নইলে একই টেস্টের দাম দুবার ধরা হত)। ফল: (সরানো টেস্টের id, ল্যাব বদলেছে কি না)।"""
+        """প্যাকেজ যোগ করে। আলাদা করে যোগ করা যে টেস্টগুলো প্যাকেজেও আছে, সেগুলো লিস্টে রেখে দিই
+        কিন্তু summary() সেগুলোর দাম ধরে না। তাই প্যাকেজ সরালে টেস্টগুলো আবার কার্টে ফিরে আসে।
+        ফল: (প্যাকেজে ঢাকা পড়া টেস্টের id, ল্যাব বদলেছে কি না)।"""
         in_package = set(package.services.values_list("pk", flat=True))
-        removed = [s for s in self.data["services"] if s in in_package]
-        self.data["services"] = [s for s in self.data["services"] if s not in in_package]
-        lab_changed = bool(self.data["services"]) and self.data["lab"] not in (None, package.lab_id)
+        covered = [s for s in self.data["services"] if s in in_package]
+        others = [s for s in self.data["services"] if s not in in_package]
+        lab_changed = bool(others) and self.data["lab"] not in (None, package.lab_id)
         self.data["package"] = package.pk
         self.data["lab"] = package.lab_id
         self.save()
-        return removed, lab_changed
+        return covered, lab_changed
 
     def remove_package(self):
         self.data["package"] = None
@@ -86,7 +97,7 @@ class Cart:
 
     # ---- হিসাব ----
     def summary(self, report_mode="soft-copy"):
-        package = Package.objects.active().filter(pk=self.data["package"]).select_related("lab").first()
+        package = self.active_package()
         package_services = list(package.services.all()) if package else []
         # পুরনো সেশনে প্যাকেজের টেস্ট আলাদাভাবেও থাকতে পারে; সেগুলো দুবার গোনা হবে না
         in_package = {s.pk for s in package_services}

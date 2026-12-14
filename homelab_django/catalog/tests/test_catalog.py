@@ -77,6 +77,16 @@ class BanglaSearchTests(TestCase):
         self.assertEqual(self.names("থাইরয়েড"), ["TSH (Thyroid Stimulating Hormone)"])
         self.assertEqual(self.names("থাইরয়েড"), ["TSH (Thyroid Stimulating Hormone)"])
 
+    def test_short_bangla_word_inside_other_word_is_ignored(self):
+        Service.objects.create(code=4, name="Stool R/E")
+        self.assertEqual(self.names("মল"), ["Stool R/E"])
+        self.assertEqual(self.names("কমলা"), [])  # "কমলা"-র ভেতরে "মল" আছে, কিন্তু স্টুল টেস্ট না
+
+    def test_short_english_code_matches_only_at_word_start(self):
+        Service.objects.create(code=5, name="Total IgE")
+        Service.objects.create(code=6, name="Digestive Panel", description="digestive enzymes")
+        self.assertEqual(self.names("এলার্জি"), ["Total IgE"])
+
     def test_english_and_group_search_still_work(self):
         self.assertEqual(self.names("cbc"), ["CBC"])
         self.assertEqual(self.names("disorders"), ["TSH (Thyroid Stimulating Hormone)"])
@@ -89,3 +99,10 @@ class HomeLabCountTests(TestCase):
         LabPrice.objects.create(service=Service.objects.create(code=1, name="CBC"), lab=lab, price=400, b2b_price=200)
         r = self.client.get(reverse("core:home"))
         self.assertEqual(list(r.context["labs"]), [lab])
+
+    def test_home_skips_labs_whose_tests_are_all_inactive(self):
+        lab = Lab.objects.create(code="A", name="Lab A")
+        old = Service.objects.create(code=1, name="Old test", status="deactive")
+        LabPrice.objects.create(service=old, lab=lab, price=400, b2b_price=200)
+        r = self.client.get(reverse("core:home"))
+        self.assertEqual(list(r.context["labs"]), [])

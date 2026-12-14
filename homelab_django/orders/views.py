@@ -34,22 +34,33 @@ def cart_detail(request):
 @require_POST
 def cart_add_service(request, service_id):
     service = get_object_or_404(Service.objects.active(), pk=service_id)
-    lab_id = request.POST.get("lab")
+    back = redirect(request.POST.get("back") or service.get_absolute_url())
+    lab_id = request.POST.get("lab", "")
+    lab_id = int(lab_id) if lab_id.isdigit() else None
     if lab_id and not LabPrice.objects.filter(service=service, lab_id=lab_id).exists():
         lab_id = None
     cart = Cart(request)
-    result = cart.add_service(service.pk, int(lab_id) if lab_id else None)
+    package = cart.active_package()
+    in_package = package and package.services.filter(pk=service.pk).exists()
+    if package and not in_package and not LabPrice.objects.filter(service=service, lab=package.lab).exists():
+        # একটি অর্ডার একটিই ল্যাবে যায়; প্যাকেজের ল্যাবে এই টেস্ট না থাকলে চেকআউট আটকে যেত
+        messages.error(request, f"{service.name} {package.lab.name}-এ হয় না। কার্টে {package.lab.name}-এর প্যাকেজ "
+                                f"আছে, আর একটি অর্ডারের সব টেস্ট একই ল্যাবে হয়। এই টেস্টের জন্য প্যাকেজটি "
+                                f"সরিয়ে দিন, বা আলাদা অর্ডার করুন।")
+        return back
+    result = cart.add_service(service.pk, lab_id)
     if result == "in_package":
         messages.info(request, f"{service.name} আপনার কার্টের প্যাকেজেই আছে, তাই আলাদা করে যোগ করা হয়নি।")
+    elif result == "already":
+        messages.info(request, f"{service.name} আগে থেকেই কার্টে আছে।")
     else:
         messages.success(request, f"{service.name} কার্টে যোগ হয়েছে।")
-        package = cart.summary()["package"]
-        if lab_id and package and int(lab_id) != package.lab_id:
+        if lab_id and package and lab_id != package.lab_id:
             messages.info(request, f"কার্টে {package.lab.name}-এর প্যাকেজ আছে, তাই এই টেস্টও "
                                    f"{package.lab.name}-এ হবে।")
     if request.POST.get("then") == "checkout":
         return redirect("orders:cart")
-    return redirect(request.POST.get("back") or service.get_absolute_url())
+    return back
 
 
 @require_POST
@@ -61,11 +72,11 @@ def cart_remove_service(request, service_id):
 @require_POST
 def cart_add_package(request, package_id):
     package = get_object_or_404(Package.objects.active(), pk=package_id)
-    removed, lab_changed = Cart(request).set_package(package)
+    covered, lab_changed = Cart(request).set_package(package)
     messages.success(request, f"{package.name} কার্টে যোগ হয়েছে।")
-    if removed:
-        names = ", ".join(Service.objects.filter(pk__in=removed).order_by("name").values_list("name", flat=True))
-        messages.info(request, f"{names} প্যাকেজেই আছে, তাই আলাদা লিস্ট থেকে সরিয়ে দেওয়া হয়েছে।")
+    if covered:
+        names = ", ".join(Service.objects.filter(pk__in=covered).order_by("name").values_list("name", flat=True))
+        messages.info(request, f"{names} প্যাকেজেই আছে, তাই এগুলোর দাম আলাদা করে ধরা হবে না।")
     if lab_changed:
         messages.info(request, f"প্যাকেজটি {package.lab.name}-এর, তাই কার্টের বাকি টেস্টের ল্যাবও "
                                f"{package.lab.name} করা হয়েছে। দাম কার্টে দেখে নিন।")
