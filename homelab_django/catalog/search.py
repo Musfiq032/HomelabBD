@@ -3,6 +3,7 @@
 টেস্টের নাম ইংরেজিতে, কিন্তু অনেক কাস্টমার "সুগার" বা "থাইরয়েড" লিখে খোঁজেন।
 তাই বাংলা শব্দকে ইংরেজি খোঁজার শব্দে বদলে নিই। নতুন শব্দ লাগলে নিচের তালিকায় যোগ করুন।
 """
+import re
 import unicodedata
 
 from django.db.models import Q
@@ -57,18 +58,22 @@ BANGLA_TERMS = {
 
 
 # এই ছোট শব্দগুলো অন্য শব্দের ভেতরেও থাকে ("কমলা"-তে "মল"), তাই শুধু পুরো শব্দ মিললে ধরি
+# (বিভক্তিসহ: "মলের", "বাতে")
 WHOLE_WORD_ONLY = {"মল", "বাত"}
+SUFFIXES = ("", "ের", "এর", "র", "ে", "য়ের")
+# সার্চের লেখা এগুলো দিয়ে শব্দে ভাঙি
+WORD_SPLIT = re.compile(r"[\s,.;:!?/\\()\[\]\-।\"'‘’“”]+")
 # এর চেয়ে ছোট ইংরেজি কোড ("ige", "iron") অন্য শব্দের ভেতরেও থাকে ("digestive", "environment"),
 # তাই সেগুলো শুধু নামের কোনো শব্দের শুরুতে মিললে ধরি
 SHORT_CODE_LEN = 4
 
 
 def _bangla_matches(query):
-    words = unicodedata.normalize("NFC", query).split()
+    words = [w for w in WORD_SPLIT.split(unicodedata.normalize("NFC", query)) if w]
     for bangla, english in BANGLA_TERMS.items():
         key = unicodedata.normalize("NFC", bangla)
         if bangla in WHOLE_WORD_ONLY:
-            hit = key in words
+            hit = any(w == key + unicodedata.normalize("NFC", suf) for w in words for suf in SUFFIXES)
         else:
             hit = any(w.startswith(key) for w in words)  # "রক্তশূন্যতা", "সুগারের" ইত্যাদিও ধরি
         if hit:
@@ -76,9 +81,10 @@ def _bangla_matches(query):
 
 
 def _word_start_q(term):
-    q = Q(name__istartswith=term) | Q(group__name__istartswith=term)
-    for sep in (" ", "(", "-", "/"):
-        q |= Q(name__icontains=sep + term) | Q(group__name__icontains=sep + term)
+    q = Q(name__istartswith=term) | Q(group__name__istartswith=term) | Q(description__istartswith=term)
+    for sep in (" ", "(", "-", "/", ".", ","):
+        q |= (Q(name__icontains=sep + term) | Q(group__name__icontains=sep + term)
+              | Q(description__icontains=sep + term))
     return q
 
 

@@ -6,7 +6,7 @@ def site(request):
 
     নাম "brand_name", "site_name" না: Django-র লগইন/পাসওয়ার্ড পেজ নিজের site_name (ডোমেইন)
     দিয়ে ওটা ঢেকে দেয়, তখন লোগোর পাশে "homelabbd.amcghbd.org" দেখাত।"""
-    cart = request.session.get("cart", {})
+    cart = request.session.get("cart") or {}
     return {
         "brand_name": settings.SITE_NAME,
         "site_name_en": settings.SITE_NAME_EN,
@@ -15,7 +15,8 @@ def site(request):
         "can_reports": _has(request, "ORDER_REPORT_ROLES"),
         "can_hr": _has(request, "HR_ROLES"),
         "can_marketing": _has(request, "MARKETING_ROLES"),
-        "cart_count": len(cart.get("services", [])) + (1 if cart.get("package") else 0),
+        "cart_count": len(set(cart.get("services", [])) - set(cart.get("covered", [])))
+                      + (1 if cart.get("package") else 0),
     }
 
 

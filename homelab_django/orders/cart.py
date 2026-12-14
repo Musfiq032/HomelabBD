@@ -1,6 +1,7 @@
 """সেশনভিত্তিক কার্ট। পুরনো React-এর CartProvider-এর কাজ, কিন্তু ব্রাউজারের বদলে সার্ভারে।
 
-সেশনে যা থাকে: {"services": [টেস্টের id], "package": প্যাকেজ id বা None, "lab": ল্যাব id, "coupon": কোড}
+সেশনে যা থাকে: {"services": [টেস্টের id], "package": প্যাকেজ id বা None, "lab": ল্যাব id, "coupon": কোড,
+"covered": [আলাদা করে যোগ করা যে টেস্ট পরে যোগ করা প্যাকেজেও আছে; প্যাকেজ সরালে এগুলো ফিরে আসে]}
 একটি অর্ডার একটি ল্যাবেই যায়, তাই কার্টেও একটিই ল্যাব থাকে। প্যাকেজ থাকলে তার ল্যাবই কার্টের ল্যাব।
 """
 from decimal import Decimal
@@ -22,6 +23,7 @@ class Cart:
     def __init__(self, request):
         self.session = request.session
         self.data = self.session.get(SESSION_KEY) or {"services": [], "package": None, "lab": None, "coupon": None}
+        self.data.setdefault("covered", [])
 
     def save(self):
         self.session[SESSION_KEY] = self.data
@@ -35,8 +37,7 @@ class Cart:
             return None
         package = Package.objects.active().filter(pk=self.data["package"]).select_related("lab").first()
         if not package:
-            self.data["package"] = None
-            self.save()
+            self.remove_package()
         return package
 
     def _package_service_ids(self):
@@ -60,24 +61,36 @@ class Cart:
 
     def remove_service(self, service_id):
         self.data["services"] = [s for s in self.data["services"] if s != service_id]
+        self.data["covered"] = [s for s in self.data["covered"] if s != service_id]
         self.save()
 
     def set_package(self, package):
-        """প্যাকেজ যোগ করে। আলাদা করে যোগ করা যে টেস্টগুলো প্যাকেজেও আছে, সেগুলো লিস্টে রেখে দিই
-        কিন্তু summary() সেগুলোর দাম ধরে না। তাই প্যাকেজ সরালে টেস্টগুলো আবার কার্টে ফিরে আসে।
-        ফল: (প্যাকেজে ঢাকা পড়া টেস্টের id, ল্যাব বদলেছে কি না)।"""
+        """প্যাকেজ যোগ করে। আলাদা করে যোগ করা যে টেস্টগুলো প্যাকেজেও আছে, সেগুলো "covered"-এ সরিয়ে রাখি
+        (দাম দুবার ধরা হয় না, কার্টের সংখ্যাও ঠিক থাকে)। প্যাকেজ সরালে সেগুলো আবার কার্টে ফিরে আসে।
+        ফল: (প্যাকেজে ঢাকা পড়া টেস্টের id, প্যাকেজের ল্যাবে নেই এমন টেস্টের id, ল্যাব বদলেছে কি না)।"""
+        if self.data["package"] and self.data["package"] != package.pk:
+            self.remove_package()  # আগের প্যাকেজের ঢাকা টেস্ট ফিরিয়ে আনি, নতুন প্যাকেজ আবার হিসাব করবে
         in_package = set(package.services.values_list("pk", flat=True))
         covered = [s for s in self.data["services"] if s in in_package]
         others = [s for s in self.data["services"] if s not in in_package]
+        at_lab = set(LabPrice.objects.filter(lab=package.lab, service__in=others).values_list("service_id", flat=True))
+        not_at_lab = [s for s in others if s not in at_lab]
         lab_changed = bool(others) and self.data["lab"] not in (None, package.lab_id)
+        self.data["services"] = others
+        self.data["covered"] = list(dict.fromkeys(self.data["covered"] + covered))
         self.data["package"] = package.pk
         self.data["lab"] = package.lab_id
         self.save()
-        return covered, lab_changed
+        return covered, not_at_lab, lab_changed
 
     def remove_package(self):
+        """প্যাকেজ সরায়। ফল: কার্টে ফিরে আসা টেস্টের id।"""
+        restored = [s for s in self.data["covered"] if s not in self.data["services"]]
+        self.data["services"] += restored
+        self.data["covered"] = []
         self.data["package"] = None
         self.save()
+        return restored
 
     def set_lab(self, lab_id):
         if not self.data["package"]:
@@ -92,6 +105,11 @@ class Cart:
         self.session.pop(SESSION_KEY, None)
 
     @property
+    def count(self):
+        """হেডারের কার্ট ব্যাজের সংখ্যা (কার্ট পেজের মতোই: আলাদা টেস্ট + প্যাকেজ)।"""
+        return len(self.data["services"]) + (1 if self.data["package"] else 0)
+
+    @property
     def is_empty(self):
         return not self.data["services"] and not self.data["package"]
 
@@ -99,7 +117,7 @@ class Cart:
     def summary(self, report_mode="soft-copy"):
         package = self.active_package()
         package_services = list(package.services.all()) if package else []
-        # পুরনো সেশনে প্যাকেজের টেস্ট আলাদাভাবেও থাকতে পারে; সেগুলো দুবার গোনা হবে না
+        # পুরনো সেশনে প্যাকেজের টেস্ট "services"-এও থাকতে পারে; সেগুলো দুবার গোনা হবে না
         in_package = {s.pk for s in package_services}
         services = list(Service.objects.active().filter(pk__in=self.data["services"])
                         .exclude(pk__in=in_package).order_by("name"))

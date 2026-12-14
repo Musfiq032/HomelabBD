@@ -3,6 +3,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from catalog.models import LabPrice, Package, Service
@@ -34,7 +35,11 @@ def cart_detail(request):
 @require_POST
 def cart_add_service(request, service_id):
     service = get_object_or_404(Service.objects.active(), pk=service_id)
-    back = redirect(request.POST.get("back") or service.get_absolute_url())
+    back_url = request.POST.get("back")
+    if not (back_url and url_has_allowed_host_and_scheme(back_url, allowed_hosts={request.get_host()},
+                                                         require_https=request.is_secure())):
+        back_url = service.get_absolute_url()
+    back = redirect(back_url)
     lab_id = request.POST.get("lab", "")
     lab_id = int(lab_id) if lab_id.isdigit() else None
     if lab_id and not LabPrice.objects.filter(service=service, lab_id=lab_id).exists():
@@ -72,11 +77,14 @@ def cart_remove_service(request, service_id):
 @require_POST
 def cart_add_package(request, package_id):
     package = get_object_or_404(Package.objects.active(), pk=package_id)
-    covered, lab_changed = Cart(request).set_package(package)
+    covered, not_at_lab, lab_changed = Cart(request).set_package(package)
     messages.success(request, f"{package.name} কার্টে যোগ হয়েছে।")
     if covered:
-        names = ", ".join(Service.objects.filter(pk__in=covered).order_by("name").values_list("name", flat=True))
-        messages.info(request, f"{names} প্যাকেজেই আছে, তাই এগুলোর দাম আলাদা করে ধরা হবে না।")
+        messages.info(request, f"{_names(covered)} প্যাকেজেই আছে, তাই আলাদা লিস্ট থেকে সরানো হয়েছে "
+                               f"(দাম দুবার ধরা হবে না)। প্যাকেজ সরালে এগুলো আবার কার্টে ফিরে আসবে।")
+    if not_at_lab:
+        messages.error(request, f"{_names(not_at_lab)} {package.lab.name}-এ হয় না। একটি অর্ডারের সব টেস্ট একই "
+                                f"ল্যাবে হয়, তাই অর্ডারের আগে এগুলো কার্ট থেকে সরান, বা প্যাকেজটি সরান।")
     if lab_changed:
         messages.info(request, f"প্যাকেজটি {package.lab.name}-এর, তাই কার্টের বাকি টেস্টের ল্যাবও "
                                f"{package.lab.name} করা হয়েছে। দাম কার্টে দেখে নিন।")
@@ -85,8 +93,15 @@ def cart_add_package(request, package_id):
 
 @require_POST
 def cart_remove_package(request):
-    Cart(request).remove_package()
+    restored = Cart(request).remove_package()
+    if restored:
+        messages.info(request, f"প্যাকেজ সরানো হয়েছে। {_names(restored)} আবার কার্টে ফিরে এসেছে; "
+                               f"না লাগলে সরিয়ে দিন।")
     return redirect("orders:cart")
+
+
+def _names(service_ids):
+    return ", ".join(Service.objects.filter(pk__in=service_ids).order_by("name").values_list("name", flat=True))
 
 
 @require_POST
@@ -118,6 +133,7 @@ def cart_coupon(request):
 @login_required
 def checkout(request):
     cart = Cart(request)
+    cart.active_package()  # বন্ধ হয়ে যাওয়া প্যাকেজ আগে সরাই, নইলে খালি অর্ডার তৈরি হতে পারত
     if cart.is_empty:
         messages.info(request, "কার্ট খালি। আগে টেস্ট বা প্যাকেজ বেছে নিন।")
         return redirect("catalog:service_list")

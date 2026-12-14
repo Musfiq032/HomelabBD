@@ -81,6 +81,8 @@ class BanglaSearchTests(TestCase):
         Service.objects.create(code=4, name="Stool R/E")
         self.assertEqual(self.names("মল"), ["Stool R/E"])
         self.assertEqual(self.names("কমলা"), [])  # "কমলা"-র ভেতরে "মল" আছে, কিন্তু স্টুল টেস্ট না
+        self.assertEqual(self.names("মলের পরীক্ষা"), ["Stool R/E"])
+        self.assertEqual(self.names("ডেঙ্গু/মল?"), ["Dengue NS1 Antigen", "Stool R/E"])
 
     def test_short_english_code_matches_only_at_word_start(self):
         Service.objects.create(code=5, name="Total IgE")

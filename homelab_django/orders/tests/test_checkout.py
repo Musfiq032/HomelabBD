@@ -71,8 +71,35 @@ class CheckoutTests(TestCase):
                              follow=True)
         self.assertTrue(any("প্যাকেজেই আছে" in str(m) for m in r.context["messages"]))
         # প্যাকেজ সরালে আগে আলাদা করে যোগ করা CBC আবার কার্টে ফিরে আসে
+        self.assertEqual(r.context["cart_count"], 1)  # হেডারের ব্যাজ: শুধু প্যাকেজ
         r = self.client.post(reverse("orders:cart_remove_package"), follow=True)
         self.assertEqual([l["service"] for l in r.context["s"]["lines"]], [self.cbc])
+        self.assertTrue(any("ফিরে এসেছে" in str(m) for m in r.context["messages"]))
+        self.assertEqual(r.context["cart_count"], 1)
+
+    def test_package_warns_about_earlier_tests_its_lab_lacks(self):
+        dengue = Service.objects.create(code=3, name="Dengue NS1")
+        LabPrice.objects.create(service=dengue, lab=self.lab_b, price=600, b2b_price=300)
+        pkg = Package.objects.create(name="Basic", lab=self.lab_a, discount_percentage=0)
+        pkg.services.set([self.cbc])
+        self.client.post(reverse("orders:cart_add_service", args=[dengue.pk]), {"lab": self.lab_b.pk})
+        r = self.client.post(reverse("orders:cart_add_package", args=[pkg.pk]), follow=True)
+        self.assertTrue(any("Dengue NS1 Lab A-এ হয় না" in str(m) for m in r.context["messages"]))
+
+    def test_checkout_with_only_deactivated_package_makes_no_order(self):
+        pkg = Package.objects.create(name="Basic", lab=self.lab_a, discount_percentage=0)
+        pkg.services.set([self.cbc])
+        self.client.login(username="01711111111", password=self.password)
+        self.client.post(reverse("orders:cart_add_package", args=[pkg.pk]))
+        Package.objects.filter(pk=pkg.pk).update(status="deactive")
+        r = self.client.post(reverse("orders:checkout"), self.checkout_data())
+        self.assertRedirects(r, reverse("catalog:service_list"), fetch_redirect_response=False)
+        self.assertFalse(Order.objects.exists())
+
+    def test_back_url_to_other_site_is_ignored(self):
+        r = self.client.post(reverse("orders:cart_add_service", args=[self.cbc.pk]),
+                             {"lab": self.lab_a.pk, "back": "https://evil.example/"})
+        self.assertEqual(r["Location"], self.cbc.get_absolute_url())
 
     def test_deactivated_package_does_not_block_its_tests(self):
         pkg = Package.objects.create(name="Basic", lab=self.lab_a, discount_percentage=0)
