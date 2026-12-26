@@ -1,6 +1,0 @@
-{
-  "name": "homelab-scene3d",
-  "private": true,
-  "scripts": {"build": "esbuild main.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --banner:js=\"/* three.js (MIT, threejs.org/license) + frontend/scene3d */\" --outfile=../../static/js/scene3d.js"},
-  "devDependencies": {"esbuild": "0.28.2", "three": "0.188.0"}
-}
