@@ -1,5 +1,6 @@
 from django.core.paginator import Paginator
 from django.db.models import Count, Min, Q
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 
 from core.models import Status
@@ -39,13 +40,28 @@ def service_list(request):
     })
 
 
+def service_suggest(request):
+    """সার্চ বক্সে লিখতে লিখতে ৬টি পর্যন্ত মিল দেখায় (static/js/site.js থেকে ডাকা হয়)।"""
+    q = request.GET.get("q", "").strip()
+    if len(q) < 2:
+        return JsonResponse({"results": []})
+    rows = list(Service.objects.active().filter(search_q(q)).annotate(min_price=Min("prices__price"))
+                .order_by("-book_count", "name")[:60])
+    # নামের শুরুতে মিললে আগে, তারপর নামের ভেতরে, তারপর বিবরণ বা গ্রুপে মিল
+    low = q.lower()
+    rows.sort(key=lambda s: 0 if s.name.lower().startswith(low) else 1 if low in s.name.lower() else 2)
+    return JsonResponse({"results": [
+        {"name": s.name, "url": s.get_absolute_url(), "price": int(s.min_price) if s.min_price else None}
+        for s in rows[:6]]})
+
+
 def service_detail(request, slug):
     service = get_object_or_404(Service.objects.active().select_related("group", "division"), slug=slug)
     related = (Service.objects.active().filter(group=service.group).exclude(pk=service.pk)
                .annotate(min_price=Min("prices__price"))[:4]) if service.group else []
     return render(request, "catalog/service_detail.html", {
         "service": service,
-        "prices": service.active_prices(),
+        "prices": list(service.active_prices()),
         "packages": service.packages.filter(status=Status.ACTIVE).select_related("lab")[:3],
         "related": related,
     })

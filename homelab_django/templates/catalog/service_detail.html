@@ -1,64 +1,54 @@
 {% extends "base.html" %}
+{% load brand %}
 {% block title %}{{ service.name }} টেস্টের দাম{% endblock %}
 {% block description %}{{ service.name }} টেস্ট ঘরে বসে করান। {{ service.description|truncatechars:140 }}{% endblock %}
 {% block content %}
+<div class="page-head"><div class="wrap">
+  <div class="breadcrumb"><a href="{% url 'catalog:service_list' %}">সব টেস্ট</a>{% if service.group %} / <a href="{% url 'catalog:service_list' %}?group={{ service.group.pk }}">{{ service.group.name }}</a>{% endif %}</div>
+  <h1>{{ service.name }}</h1>
+  <ul class="facts">
+    {% if service.sample_type %}<li>{% include "partials/icon.html" with n="drop" %}নমুনা: {{ service.sample_type }}</li>{% endif %}
+    <li>{% include "partials/icon.html" with n="report" %}রিপোর্ট {{ service.report_days|bn }} দিনে</li>
+    <li>{% include "partials/icon.html" with n="home" %}নমুনা নেওয়া হয় বাসায়</li>
+  </ul>
+</div></div>
 <section class="section">
-  <div class="wrap">
-    <div class="breadcrumb"><a href="{% url 'core:home' %}">হোম</a> / <a href="{% url 'catalog:service_list' %}">টেস্ট</a>{% if service.group %} / <a href="{% url 'catalog:service_list' %}?group={{ service.group.pk }}">{{ service.group.name }}</a>{% endif %}</div>
-    <div class="detail">
-      <div>
-        <h1>{{ service.name }}</h1>
-        <div class="facts">
-          {% if service.sample_type %}<span class="tag">স্যাম্পল: {{ service.sample_type }}</span>{% endif %}
-          <span class="tag">রিপোর্ট {{ service.report_days }} দিনে</span>
-          {% if service.group %}<span class="tag">{{ service.group.name }}</span>{% endif %}
-        </div>
-        {% if service.description %}<p>{{ service.description|linebreaksbr }}</p>{% endif %}
-
-        <h2 style="margin-top:28px">ল্যাব অনুযায়ী দাম</h2>
-        {% if prices %}
-        <table class="table">
-          <thead><tr><th>ল্যাব</th><th class="num">দাম</th></tr></thead>
-          <tbody>
-            {% for p in prices %}
-            <tr><td>{{ p.lab.name }}</td><td class="num"><strong>৳{{ p.price|floatformat:0 }}</strong></td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
-        {% else %}
-          <p class="notice">এই টেস্টের দাম জানতে কল করুন।</p>
-        {% endif %}
-        <p class="muted small" style="margin-top:12px">রিপোর্টের ফলাফল বুঝতে সবসময় আপনার চিকিৎসকের পরামর্শ নিন।</p>
-
-        {% if related %}
-        <h2 style="margin-top:36px">একই ধরনের আরও টেস্ট</h2>
-        <div class="grid grid-4">{% for s in related %}{% include "partials/service_card.html" %}{% endfor %}</div>
-        {% endif %}
-      </div>
-      <aside class="card">
-        {% if prices %}
-        <form method="post" action="{% url 'orders:cart_add_service' service.pk %}">
-          {% csrf_token %}
-          <strong>ল্যাব বেছে নিন</strong>
-          <div class="price-options">
-            {% for p in prices %}
-            <label class="price-option"><span><input type="radio" name="lab" value="{{ p.lab.pk }}" {% if forloop.first %}checked{% endif %}> {{ p.lab.name }}</span><strong>৳{{ p.price|floatformat:0 }}</strong></label>
-            {% endfor %}
-          </div>
-          <button class="btn btn-primary btn-block" type="submit" name="then" value="checkout">বুক করুন</button>
-          <button class="btn btn-outline btn-block" type="submit" style="margin-top:8px">কার্টে যোগ করুন</button>
-        </form>
-        {% else %}
-          <a class="btn btn-primary btn-block" href="tel:{{ site_phone|cut:'-' }}">ফোনে বুক করুন</a>
-        {% endif %}
-        <p class="muted small">সকাল ৮টা থেকে রাত ৮টা, ঘরে এসে স্যাম্পল নেওয়া হয়।</p>
-        {% if packages %}
-          <hr style="border:0;border-top:1px solid var(--line);width:100%">
-          <strong>এই টেস্ট যেসব প্যাকেজে আছে</strong>
-          {% for p in packages %}<a href="{{ p.get_absolute_url }}">{{ p.name }}</a>{% endfor %}
-        {% endif %}
-      </aside>
+  <div class="wrap detail">
+    <div>
+      {% if service.description %}<h2>টেস্টটি সম্পর্কে</h2><p>{{ service.description|linebreaksbr }}</p>{% endif %}
+      <p class="notice">রিপোর্টের ফলাফল বুঝতে সবসময় আপনার চিকিৎসকের পরামর্শ নিন।</p>
+      {% if packages %}
+        <h2 style="margin-top:40px">যেসব প্যাকেজে এই টেস্ট আছে</h2>
+        <div class="test-list">{% for p in packages %}
+          <article class="test-row" data-morph><h3><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></h3><p class="muted small">{{ p.lab.name }}</p><p class="price">৳{{ p.price|floatformat:0 }}</p></article>
+        {% endfor %}</div>
+      {% endif %}
+      {% if related %}
+        <h2 style="margin-top:40px">একই ধরনের আরও টেস্ট</h2>
+        <div class="test-list">{% for s in related %}{% include "partials/service_card.html" %}{% endfor %}</div>
+      {% endif %}
     </div>
+    <aside class="card booking">
+      {% if prices %}
+      <form method="post" action="{% url 'orders:cart_add_service' service.pk %}">
+        {% csrf_token %}
+        <h2>ল্যাব বেছে নিন</h2>
+        {% with dearest=prices|last %}
+        <div class="lab-bars" role="radiogroup" aria-label="ল্যাব">
+          {% for p in prices %}
+          <label class="lab-bar" style="--w:{% widthratio p.price dearest.price 100 %}%;--i:{{ forloop.counter }}"><span><input type="radio" name="lab" value="{{ p.lab.pk }}" {% if forloop.first %}checked{% endif %}>{{ p.lab.name }}</span><strong>৳{{ p.price|floatformat:0 }}</strong></label>
+          {% endfor %}
+        </div>
+        {% endwith %}
+        <button class="btn btn-primary btn-block" type="submit" name="then" value="checkout">বুক করুন</button>
+        <button class="btn btn-outline btn-block" type="submit" style="margin-top:10px">কার্টে যোগ করুন</button>
+      </form>
+      {% else %}
+        <h2>দাম জানতে কল করুন</h2>
+        <a class="btn btn-primary btn-block" href="tel:{{ site_phone|cut:'-' }}">{{ site_phone }}</a>
+      {% endif %}
+      <p class="muted small" style="margin:8px 30px 0 0">প্রতিদিন সকাল ৮টা থেকে রাত ৮টার মধ্যে সংগ্রাহক বাসায় যাবেন।</p>
+    </aside>
   </div>
 </section>
 {% endblock %}

@@ -1,39 +1,41 @@
 {% extends "base.html" %}
+{% load brand %}
 {% block title %}{{ package.name }}{% endblock %}
 {% block description %}{{ package.description|truncatechars:150 }}{% endblock %}
 {% block content %}
+<div class="page-head"><div class="wrap">
+  <div class="breadcrumb"><a href="{% url 'catalog:package_list' %}">সব প্যাকেজ</a></div>
+  <h1>{{ package.name }}</h1>
+  <ul class="facts">
+    <li>{% include "partials/icon.html" with n="tube" %}{{ items|length|bn }}টি টেস্ট</li>
+    <li>{% include "partials/icon.html" with n="report" %}{{ package.lab.name }}</li>
+    <li>{% include "partials/icon.html" with n="home" %}নমুনা নেওয়া হয় বাসায়</li>
+  </ul>
+</div></div>
 <section class="section">
-  <div class="wrap">
-    <div class="breadcrumb"><a href="{% url 'core:home' %}">হোম</a> / <a href="{% url 'catalog:package_list' %}">প্যাকেজ</a></div>
-    <div class="detail">
-      <div>
-        <h1>{{ package.name }}</h1>
-        <div class="facts">
-          <span class="tag">{{ package.lab.name }}</span>
-          <span class="tag">{{ items|length }}টি টেস্ট</span>
-          {% if package.discount_percentage %}<span class="tag tag-red">{{ package.discount_percentage|floatformat:0 }}% ছাড়</span>{% endif %}
-        </div>
-        {% if package.image %}<img class="card-img" src="{{ package.image.url }}" alt="{{ package.name }}" style="margin-bottom:20px">{% endif %}
-        {% if package.description %}<p>{{ package.description|linebreaksbr }}</p>{% endif %}
-        <h2 style="margin-top:28px">যে টেস্টগুলো আছে</h2>
-        <table class="table">
-          <thead><tr><th>টেস্ট</th><th>স্যাম্পল</th><th class="num">আলাদা দাম</th></tr></thead>
-          <tbody>
-          {% for s, price in items %}
-            <tr><td><a href="{{ s.get_absolute_url }}">{{ s.name }}</a></td><td>{{ s.sample_type|default:"-" }}</td><td class="num">{% if price %}৳{{ price.price|floatformat:0 }}{% else %}-{% endif %}</td></tr>
-          {% endfor %}
-          </tbody>
-        </table>
-      </div>
-      <aside class="card">
-        <span class="muted small">প্যাকেজের দাম</span>
-        <span class="price">৳{{ package.price|floatformat:0 }}{% if package.discount_percentage %}<del>৳{{ package.regular_price|floatformat:0 }}</del>{% endif %}</span>
-        <form method="post" action="{% url 'orders:cart_add_package' package.pk %}">{% csrf_token %}
-          <button class="btn btn-primary btn-block" type="submit">বুক করুন</button>
-        </form>
-        <p class="muted small">সকাল ৮টা থেকে রাত ৮টা, ঘরে এসে স্যাম্পল নেওয়া হয়।</p>
-      </aside>
+  <div class="wrap detail">
+    <div>
+      {% if package.image %}<img class="card-img" src="{{ package.image.url }}" alt="{{ package.name }}" style="margin-bottom:24px">{% endif %}
+      {% if package.description %}<p>{{ package.description|linebreaksbr }}</p>{% endif %}
+      <h2>যে টেস্টগুলো আছে</h2>
+      <table class="table">
+        <thead><tr><th>টেস্ট</th><th>নমুনা</th><th class="num">আলাদা দাম</th></tr></thead>
+        <tbody>
+        {% for s, price in items %}
+          <tr><td><a href="{{ s.get_absolute_url }}">{{ s.name }}</a></td><td>{{ s.sample_type|default:"-" }}</td><td class="num">{% if price %}৳{{ price.price|floatformat:0 }}{% else %}-{% endif %}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
     </div>
+    <aside class="card booking">
+      <h2>প্যাকেজের দাম</h2>
+      <p class="price" style="font-size:2.4rem">৳{{ package.price|floatformat:0 }}{% if package.discount_percentage %} <del>৳{{ package.regular_price|floatformat:0 }}</del>{% endif %}</p>
+      {% if package.discount_percentage %}<p class="save">আলাদা কিনলে যা লাগত, তার চেয়ে {{ package.discount_percentage|floatformat:0|bn }}% কম</p>{% endif %}
+      <form method="post" action="{% url 'orders:cart_add_package' package.pk %}">{% csrf_token %}
+        <button class="btn btn-primary btn-block" type="submit">বুক করুন</button>
+      </form>
+      <p class="muted small" style="margin:8px 30px 0 0">প্রতিদিন সকাল ৮টা থেকে রাত ৮টার মধ্যে সংগ্রাহক বাসায় যাবেন।</p>
+    </aside>
   </div>
 </section>
 {% endblock %}

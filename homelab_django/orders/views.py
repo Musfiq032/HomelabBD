@@ -173,7 +173,7 @@ def order_detail(request, order_id):
 
 ORDER_STEPS = [
     ("pending", "অর্ডার গ্রহণ"), ("confirmed", "নিশ্চিত"), ("assigned-provider", "সংগ্রহকারী নির্ধারিত"),
-    ("sample-collected", "স্যাম্পল সংগৃহীত"), ("processing", "ল্যাবে"), ("report-delivered", "রিপোর্ট প্রস্তুত"),
+    ("sample-collected", "নমুনা সংগৃহীত"), ("processing", "ল্যাবে"), ("report-delivered", "রিপোর্ট প্রস্তুত"),
 ]
 
 

@@ -51,6 +51,20 @@ class CatalogueViewTests(TestCase):
         r = self.client.get(reverse("catalog:service_list"), {"group": self.group.pk})
         self.assertEqual(r.context["total"], 1)
 
+    def test_suggest_returns_matches_with_price(self):
+        url = reverse("catalog:service_suggest")
+        self.assertEqual(self.client.get(url, {"q": "cb"}).json()["results"],
+                         [{"name": "CBC", "url": self.cbc.get_absolute_url(), "price": 400}])
+        self.assertEqual(self.client.get(url, {"q": "c"}).json()["results"], [])  # এক অক্ষরে খোঁজে না
+
+    def test_home_compares_lab_prices_without_b2b(self):
+        other = Lab.objects.create(code="L2", name="Other Lab")
+        LabPrice.objects.create(service=self.sugar, lab=other, price=350, b2b_price=98765)
+        r = self.client.get(reverse("core:home"))
+        first = r.context["compare"][0]  # দাম আলাদা এমন টেস্ট আগে আসে
+        self.assertEqual((first["name"], [p["price"] for p in first["prices"]]), ("RBS", [200, 350]))
+        self.assertNotContains(r, "98765")
+
     def test_inactive_service_is_hidden(self):
         self.sugar.status = "deactive"
         self.sugar.save()

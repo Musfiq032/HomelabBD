@@ -1,19 +1,19 @@
 {% extends "base.html" %}
 {% block title %}লগইন{% endblock %}
 {% block content %}
-<div class="wrap">
-  <div class="auth-box">
-    <h1 style="font-size:1.6rem">লগইন করুন</h1>
+<div class="auth">
+  <div class="auth-shadow"><div class="auth-box">
+    <h1>লগইন করুন</h1>
     <form method="post" novalidate>
       {% csrf_token %}
       {% include "partials/form_fields.html" %}
       <input type="hidden" name="next" value="{{ next }}">
       <button class="btn btn-primary btn-block" type="submit">লগইন</button>
     </form>
-    <p class="small" style="margin-top:16px;display:flex;justify-content:space-between">
+    <p class="auth-links">
       <a href="{% url 'accounts:password_reset' %}">পাসওয়ার্ড ভুলে গেছেন?</a>
       <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">নতুন অ্যাকাউন্ট খুলুন</a>
     </p>
-  </div>
+  </div></div>
 </div>
 {% endblock %}
