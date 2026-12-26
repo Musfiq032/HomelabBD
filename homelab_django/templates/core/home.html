@@ -16,10 +16,7 @@
       </form>
       <p class="hero-more">{{ service_count|bn }}টি টেস্ট থেকে খুঁজুন, অথবা <a href="{% url 'orders:upload_prescription' %}">প্রেসক্রিপশনের ছবি পাঠান</a></p>
     </div>
-    <div class="hero-status" aria-hidden="true">
-      <p>আপনার অর্ডার, ধাপে ধাপে</p>
-      <ol><li>বুকিং নিশ্চিত হয়েছে</li><li>সংগ্রাহক বাসায় এসেছেন</li><li>নমুনা ল্যাবে পৌঁছেছে</li><li>রিপোর্ট প্রস্তুত</li></ol>
-    </div>
+    {% include "core/_hero_info.html" %}
   </div>
 </section>
 
