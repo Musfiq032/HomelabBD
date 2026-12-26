@@ -4,97 +4,34 @@
   var BN = "০১২৩৪৫৬৭৮৯";
   function bn(n) { return String(n).replace(/\d/g, function (d) { return BN[d]; }); }
 
-  // ---------------------------------------------------------------- নমুনার যাত্রা
-  var journey = document.querySelector("[data-journey]");
-  if (journey) startJourney(journey);
+  // ---------------------------------------------------------------- 3D দৃশ্য (scene3d.js, সোর্স frontend/scene3d/)
+  // ছবি আগে দেখায়, পেজ লোড শেষে 3D আসে। WebGL না থাকলে, মোশন বা ডেটা কমানো থাকলে ছবিই থাকে।
+  var hero = document.querySelector("[data-hero]"), journey = document.querySelector("[data-journey]");
+  var saver = navigator.connection && navigator.connection.saveData;
+  if (hero && journey && !calm && !saver && hasWebGL()) {
+    journey.classList.add("is-live");
+    journey.querySelector("[data-steps]").children[0].classList.add("on");
+    if (document.readyState === "complete") start3D(); else window.addEventListener("load", start3D);
+  }
 
-  function startJourney(root) {
-    var $ = function (s) { return root.querySelector("[data-" + s + "]"); };
-    var road = $("road"), trail = $("trail"), arc = $("arc"), rider = $("rider"), paper = $("paper");
-    var scene = $("scene"), far = $("far"), phone = $("phone"), slot = $("slot"), confirm = $("confirm");
-    var book = $("screen-book"), report = $("screen-report"), pulse = $("pulse"), box = $("box"), liquid = $("liquid");
-    var wheels = root.querySelectorAll("[data-wheel]");
-    var wheelAt = Array.prototype.map.call(wheels, function (w) { return w.getAttribute("transform"); });
-    var steps = $("steps").children, bars = $("bar").children;
-    var roadLen = road.getTotalLength(), arcLen = arc.getTotalLength();
-    var START = 440, HOME = 930, LAB = 1745;  // রাস্তার শুরু থেকে দূরত্ব: বাইরে, বাসার দরজা, ল্যাবের সামনে
-
-    function clamp(v) { return Math.max(0, Math.min(1, v)); }
-    function part(p, a, b) { return clamp((p - a) / (b - a)); }
-    function ease(t) { return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
-    function lerp(a, b, t) { return a + (b - a) * t; }
-
-    // p: পুরো যাত্রার ০ থেকে ১
-    function draw(p) {
-      // ১. সময় বাছা
-      var s = ease(part(p, .03, .1)), c = ease(part(p, .1, .17));
-      slot.setAttribute("transform", "translate(75 108) scale(" + s + ") translate(-75 -108)");
-      confirm.style.opacity = c;
-      // ২. বাসায় আসা, ৩. ল্যাবে যাওয়া
-      var toHome = ease(part(p, .2, .4)), toLab = ease(part(p, .52, .74));
-      var d = lerp(lerp(START, HOME, toHome), LAB, toLab);
-      var a = road.getPointAtLength(d), b = road.getPointAtLength(d + 105);
-      var ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-      rider.setAttribute("transform", "translate(" + a.x + " " + a.y + ") rotate(" + ang + ")");
-      wheels.forEach(function (w, i) { w.setAttribute("transform", wheelAt[i] + " rotate(" + (d * 2.9 % 360) + ")"); });
-      var drop = Math.sin(part(p, .4, .52) * Math.PI);
-      pulse.setAttribute("transform", "translate(508 " + (440 - drop * 14) + ") scale(" + drop + ")");
-      box.setAttribute("transform", "translate(0 " + (-10 * Math.sin(part(p, .47, .53) * Math.PI)) + ")");
-      trail.style.strokeDasharray = Math.max(0, d - HOME) + " " + roadLen;
-      trail.style.strokeDashoffset = -HOME;
-      trail.style.opacity = toLab > 0 ? 1 : 0;
-      liquid.style.fill = p > .74 ? "#17B47C" : "";
-      // ৪. রিপোর্ট ফেরা
-      var fly = ease(part(p, .78, .93)), at = arc.getPointAtLength(arcLen * fly);
-      paper.setAttribute("transform", "translate(" + at.x + " " + at.y + ") rotate(" + (Math.sin(fly * Math.PI) * -16) + ") scale(" + (part(p, .76, .79) * lerp(1.25, .9, fly)) + ")");
-      paper.style.opacity = fly > .97 ? 0 : 1;
-      var landed = fly > .95;
-      report.style.opacity = landed ? 1 : 0;
-      book.style.opacity = landed ? 0 : 1;
-      var hop = Math.sin(part(p, .925, .97) * Math.PI);
-      phone.setAttribute("transform", "translate(640 " + (300 - hop * 10) + ")");
-      camera(p, a);
-      // লেখা ও অগ্রগতি
-      var cuts = [0, .2, .52, .76, 1], now = p < cuts[1] ? 0 : p < cuts[2] ? 1 : p < cuts[3] ? 2 : 3;
-      for (var i = 0; i < 4; i++) {
-        steps[i].classList.toggle("on", i === now);
-        bars[i].style.setProperty("--p", part(p, cuts[i], cuts[i + 1]));
-      }
-    }
-
-    function camera(p, bike) {
-      var w = scene.clientWidth, h = scene.clientHeight, wide = w > 860;
-      var view = wide ? Math.max(1120, 760 * w / h) : 520;
-      var x0 = wide ? 640 : 590, x1 = wide ? 560 : 470, x3 = wide ? 1180 : 1330, x4 = wide ? 900 : 660;
-      var ride = ease(part(p, .52, .74)), back = ease(part(p, .79, .94));
-      var x = lerp(x0, x1, ease(part(p, .18, .32)));
-      x = lerp(x, x3, ride);
-      x = lerp(x, x4, back);
-      var ground = lerp(lerp(592, 452, ride), wide ? 540 : 592, back);
-      var vh = view * h / w, below = wide ? vh * .17 : vh * .2;
-      scene.setAttribute("viewBox", (x - view / 2) + " " + (ground + below - vh) + " " + view + " " + vh);
-      far.setAttribute("transform", "translate(" + ((x - 700) * .35) + " " + ((ground - 592) * .6) + ")");
-    }
-
-    if (calm) { return; }  // স্থির ছবি + চার ধাপের তালিকা
-    root.classList.add("is-live");
-    var shown = -1, running = false, visible = false;
-    function target() {
-      var r = root.getBoundingClientRect();
-      return clamp(-r.top / (r.height - window.innerHeight));
-    }
-    function frame() {
-      var t = target();
-      shown = shown < 0 ? t : shown + (t - shown) * .11;  // স্ক্রলের ঝাঁকুনি মসৃণ করে
-      if (Math.abs(t - shown) < .0004) shown = t;
-      draw(shown);
-      if (shown !== t && visible) requestAnimationFrame(frame); else running = false;
-    }
-    function wake() { if (!running) { running = true; requestAnimationFrame(frame); } }
-    new IntersectionObserver(function (e) { visible = e[0].isIntersecting; if (visible) wake(); }).observe(root);
-    window.addEventListener("scroll", function () { if (visible) wake(); }, {passive: true});
-    window.addEventListener("resize", wake);
-    draw(target());
+  function hasWebGL() {
+    try { return !!(window.IntersectionObserver && window.ResizeObserver && document.createElement("canvas").getContext("webgl2")); } catch (e) { return false; }
+  }
+  function start3D() {
+    var fail = function () { journey.classList.remove("is-live"); };
+    var fonts = Promise.all([500, 600, 700].map(function (w) { return document.fonts.load(w + ' 20px "Hind Siliguri"', "আ"); })).catch(function () {});
+    var code = window.HomeLab3D ? Promise.resolve() : new Promise(function (ok, no) {
+      var s = document.createElement("script"); s.src = hero.dataset["3dSrc"]; s.onload = ok; s.onerror = no; document.body.appendChild(s);
+    });
+    Promise.all([code, fonts]).then(function () {
+      window.HomeLab3D.hero(hero);
+      // যাত্রার দৃশ্য কাছাকাছি এলে তবেই বানায়
+      var io = new IntersectionObserver(function (e) {
+        if (!e[0].isIntersecting) return;
+        io.disconnect(); try { window.HomeLab3D.journey(journey); } catch (x) { fail(); }
+      }, {rootMargin: "60% 0px"});
+      io.observe(journey);
+    }).catch(fail);
   }
 
   // ---------------------------------------------------------------- ল্যাবভেদে দাম
@@ -153,16 +90,6 @@
     });
     track.addEventListener("scroll", sync, {passive: true});
     sync();
-  }
-
-  // ---------------------------------------------------------------- ব্যানার: মাউসের সাথে গভীরতা
-  var hero = document.querySelector("[data-hero]");
-  if (hero && !calm && window.matchMedia("(hover: hover)").matches) {
-    var layers = hero.querySelectorAll("[data-depth]");
-    hero.addEventListener("pointermove", function (e) {
-      var x = e.clientX / window.innerWidth - .5, y = e.clientY / window.innerHeight - .5;
-      layers.forEach(function (l) { l.style.transform = "translate(" + -x * l.dataset.depth * 2 + "px," + -y * l.dataset.depth * .6 + "px)"; });
-    });
   }
 
   // ---------------------------------------------------------------- প্রশ্ন খুললে পাশের ইনফোগ্রাফিক বদলায়

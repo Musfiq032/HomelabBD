@@ -1,61 +1,30 @@
 /* হোম পেজের নিজস্ব অংশ: হিরো, নমুনার যাত্রা, দামের তুলনা, প্যাকেজ রেল, প্রেসক্রিপশন */
 
-/* ---------- হিরো: রাতের শহর, ঘরের ভেতরে নমুনা নেওয়া ---------- */
-.hero { background: linear-gradient(#0E1731, #17294F 70%); color: #fff; overflow: clip; position: relative; }
-.hero-in { position: relative; z-index: 2; width: min(1320px, 100% - 40px); margin: auto; min-height: min(800px, calc(100svh - var(--header))); display: flex; align-items: center; pointer-events: none; }
-.hero-text { padding: 32px 0 150px; width: min(560px, 46%); pointer-events: auto; }
+/* ---------- হিরো: 3D দৃশ্য (কোড frontend/scene3d/hero.js), লোড হওয়ার আগে একই দৃশ্যের ছবি ---------- */
+.hero { background: radial-gradient(60% 80% at 74% 52%, #0B6F72 0%, rgba(11, 111, 114, 0) 70%), linear-gradient(#0E1731, #17294F 75%); color: #fff; overflow: clip; position: relative; }
+.hero-in { position: relative; z-index: 2; width: min(1320px, 100% - 40px); margin: auto; min-height: min(840px, calc(100svh - var(--header))); display: flex; align-items: center; pointer-events: none; }
+.hero-text { padding: 32px 0; width: min(540px, 42%); pointer-events: auto; }
 .hero h1 { font-size: clamp(2.3rem, 4.1vw, 3.7rem); line-height: 1.3; margin-bottom: .35em; }
 .hero .lead { font-size: clamp(1.05rem, 1.4vw, 1.2rem); color: #D5DEEC; max-width: 30em; margin-bottom: 26px; }
 .hero .search { border-color: transparent; padding: 8px; }
 .hero-more { margin: 16px 0 0; color: #D5DEEC; }
 .hero-more a { color: #fff; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--mint); }
-.hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; }
-.hero-scene [data-depth] { transition: transform .5s ease-out; }
-
-/* শুরুর ক্রম: স্কুটার আসে, ঘরে আলো জ্বলে, অর্ডারের কার্ড ওঠে */
-.ride { animation: ride 1.9s cubic-bezier(.2, .7, .25, 1) both; }
-.ride .wheel > * { transform-box: fill-box; transform-origin: center; animation: spin 1.9s cubic-bezier(.2, .7, .25, 1) both; }
-@keyframes ride { from { transform: translateX(-1000px); } } @keyframes spin { from { transform: rotate(-1900deg); } }
-.lit { animation: lit .7s steps(1) 1.5s both; }
-@keyframes lit { 0% { opacity: 0; } 20% { opacity: .7; } 35% { opacity: .15; } 55% { opacity: 1; } }
+.hero-3d { position: absolute; top: 0; bottom: 0; right: max(0px, 50% - 800px); width: min(58%, 960px); }
+.hero-3d > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-3d img { object-fit: contain; }
+.hero-3d canvas, .journey canvas { opacity: 0; transition: opacity .5s; }
+.hero-3d canvas.on, .is-live canvas.on { opacity: 1; }
+.hero-3d:has(canvas.on) img { opacity: 0; transition: opacity .3s .3s; }
 .hero-text > * { animation: hero-up .9s var(--ease) both; }
 .hero-text > .lead { animation-delay: .1s; } .hero-text > .search { animation-delay: .2s; z-index: 5; } .hero-text > .hero-more { animation-delay: .3s; }
 @keyframes hero-up { from { opacity: 0; translate: 0 26px; } }
-/* থেমে থাকার সময় ছোট নড়াচড়া */
-.hero-scene :is(.tick, .arm, .tail, .cloth, .blink, .steam) { transform-box: fill-box; }
-.tw { animation: twinkle 7s ease-in-out var(--d) infinite; } @keyframes twinkle { 0%, 70%, 100% { opacity: 1; } 80% { opacity: .15; } }
-.cloth { transform-origin: 50% 0; animation: sway 3.6s ease-in-out infinite alternate; } .c2 { animation-delay: -1.2s; } .c3 { animation-delay: -2.3s; }
-@keyframes sway { from { transform: skewX(-5deg); } to { transform: skewX(6deg); } }
-.tick { transform-origin: 50% 100%; animation: tick 12s steps(12) infinite; } @keyframes tick { to { transform: rotate(360deg); } }
-.arm { transform-origin: 100% 0; animation: arm 3.4s ease-in-out 2.6s infinite alternate; } @keyframes arm { 60%, 100% { transform: rotate(3deg); } }
-.tail { transform-origin: 100% 100%; animation: tail 1.8s ease-in-out infinite alternate; } @keyframes tail { to { transform: rotate(16deg); } }
-.blink { transform-origin: center; animation: blink 4.6s 2s infinite; } @keyframes blink { 0%, 95%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
-.steam { animation: steam 2.6s ease-in-out infinite; } @keyframes steam { from { transform: translateY(6px); opacity: 0; } 50% { opacity: .9; } to { transform: translateY(-9px); opacity: 0; } }
-
-/* অর্ডারের অগ্রগতির কার্ড: চারটি ধাপ ঘুরে ঘুরে */
-.hero-status { position: absolute; right: 0; bottom: 18px; width: 270px; background: #fff; color: var(--navy); padding: 16px 20px 18px; border-radius: var(--radius); box-shadow: 0 22px 50px -12px rgba(5, 10, 30, .6); animation: hero-up .7s var(--ease) 2.3s both; }
-.hero-status p { margin: 0 0 8px; font-weight: 600; font-size: .95rem; }
-.hero-status ol { list-style: none; margin: 0; padding: 0; }
-.hero-status li { position: relative; padding: 3px 0 3px 30px; font-size: .95rem; color: var(--slate); }
-.hero-status li::before { content: ""; position: absolute; left: 0; top: 7px; width: 18px; height: 18px; border-radius: 50%; background: var(--line); }
-.hero-status li::after { content: ""; position: absolute; left: 0; top: 7px; width: 18px; height: 18px; border-radius: 50%; background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m5 9 3 3 5-6'/%3E%3C/svg%3E"); animation: done1 10s 2.6s infinite both; }
-.hero-status li:nth-child(1)::after { animation-name: done1; } .hero-status li:nth-child(2)::after { animation-name: done2; } .hero-status li:nth-child(3)::after { animation-name: done3; } .hero-status li:nth-child(4)::after { animation-name: done4; }
-@keyframes done1 { 0% { transform: scale(0); } 5%, 95% { transform: none; } 100% { transform: scale(0); } }
-@keyframes done2 { 0%, 20% { transform: scale(0); } 25%, 95% { transform: none; } 100% { transform: scale(0); } }
-@keyframes done3 { 0%, 42% { transform: scale(0); } 47%, 95% { transform: none; } 100% { transform: scale(0); } }
-@keyframes done4 { 0%, 64% { transform: scale(0); } 69%, 95% { transform: none; } 100% { transform: scale(0); } }
 @media (max-width: 1100px) {
   .hero { display: flex; flex-direction: column-reverse; }
   .hero-in { min-height: 0; width: calc(100% - 40px); }
   .hero-text { padding: 32px 0 0; width: min(620px, 100%); }
-  .hero-status { display: none; }
-  .hero-scene { position: relative; inset: auto; height: auto; aspect-ratio: 1600 / 860; flex: none; }
+  .hero-3d { position: relative; inset: auto; width: min(100%, 640px); aspect-ratio: 1; margin: -6% auto 0; }
 }
-@media (max-width: 800px) {
-  .hero .btn { padding-inline: 16px; }
-  /* দৃশ্যটি অর্ধেক মাপে, ঘরের মাঝখান (x=১১৮০) পর্দার মাঝখানে */
-  .hero-scene { width: 800px; margin-left: calc(50% - 590px); }
-}
+@media (max-width: 800px) { .hero .btn { padding-inline: 16px; } }
 
 /* ---------- নমুনার যাত্রা ---------- */
 .journey { background: var(--mist); position: relative; }
@@ -67,11 +36,12 @@
 .journey:not(.is-live) .journey-text { width: min(1200px, 100% - 40px); margin: auto; padding: 56px 0 24px; }
 .journey:not(.is-live) ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; }
 .journey:not(.is-live) .journey-bar { display: none; }
-.journey:not(.is-live) [data-screen-book], .journey:not(.is-live) [data-paper] { display: none; }
+.journey canvas { display: none; }
 /* চলমান রূপ */
 .is-live { height: 420vh; }
 .is-live .journey-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
-.is-live .scene { position: absolute; inset: 0; height: 100%; }
+.is-live .scene { display: none; }
+.is-live canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
 .is-live .journey-text { position: absolute; left: max(20px, (100% - 1200px) / 2); top: clamp(76px, 12vh, 130px); width: min(620px, 100% - 40px); }
 .is-live .journey-text h2 { font-size: 1.15rem; font-weight: 600; color: var(--deep-teal); margin-bottom: 8px; }
 .is-live ol { display: grid; }
@@ -142,22 +112,21 @@
 .info { display: grid; background: var(--mist); padding: 28px; margin-top: 24px; }
 .info figure { grid-area: 1 / 1; margin: 0; display: flex; flex-direction: column; justify-content: center; gap: 18px; opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
 .info figure.on { opacity: 1; visibility: visible; transition: opacity .4s .15s; }
-.info svg { display: block; width: min(300px, 100%); margin: auto; }
+.pic { display: block; width: min(300px, 100%); height: auto; margin: 0 auto; animation: bob 5s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(5px); } to { transform: translateY(-7px); } }
+.clock { position: relative; width: min(330px, 100%); margin: auto; animation: bob 5s ease-in-out infinite alternate; } .clock .pic { width: 100%; animation: none; }
+.clock p { position: absolute; inset: 0; margin: 0; display: grid; place-content: center; text-align: center; color: var(--slate); font-weight: 500; line-height: 1.4; } .clock b { display: block; font-size: 2.3rem; line-height: 1.3; color: var(--navy); }
 .info figcaption { display: grid; gap: 6px; font-weight: 500; }
 .info figcaption span { display: flex; align-items: center; gap: 10px; } .info figcaption i { width: 14px; height: 14px; border-radius: 50%; }
 .info figcaption small { font-size: .95rem; font-weight: 400; color: var(--slate); }
-.dial { stroke-dasharray: 1 1; } .on .dial { animation: draw 1.4s cubic-bezier(.5, 0, .2, 1) .2s both; }
-@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .slots, .pays { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .slots { grid-template-columns: repeat(3, 1fr); }
 .slots li { background: #fff; padding: 16px 8px; text-align: center; border-bottom: 5px solid var(--teal); color: var(--slate); font-size: .95rem; }
 .slots b { display: block; font-size: 1.45rem; color: var(--navy); line-height: 1.3; }
-.pays li { background: #fff; padding: 16px 22px; font-size: 1.4rem; font-weight: 700; border-left: 6px solid var(--teal); } .pays li:nth-child(2) { border-color: var(--blue); } .pays li:nth-child(3) { border-color: var(--navy); }
+.pays { grid-template-columns: repeat(3, 1fr); }
+.pays li { background: #fff; padding: 12px 8px; text-align: center; font-size: 1.2rem; font-weight: 700; border-bottom: 5px solid var(--teal); } .pays li:nth-child(2) { border-color: var(--blue); } .pays li:nth-child(3) { border-color: var(--navy); }
 .on :is(.slots, .pays) li { animation: hero-up .5s var(--ease) both; animation-delay: calc(var(--i) * 70ms + .1s); }
-.on .pin { animation: pin .7s cubic-bezier(.3, 1.5, .5, 1) both; } @keyframes pin { from { transform: translateY(-90px); opacity: 0; } }
-.ring { transform-box: fill-box; transform-origin: center; } .on .ring { animation: ring 2.6s ease-out infinite; } .on .r2 { animation-delay: .25s; } .on .r3 { animation-delay: .5s; }
-@keyframes ring { from { opacity: 0; transform: scale(.7); } 30% { opacity: 1; } to { opacity: .15; transform: none; } }
-@media (max-width: 860px) { .info { padding: 22px; } .info svg { width: 240px; } }
+@media (max-width: 860px) { .info { padding: 22px; } .pic { width: 240px; } .clock { width: 270px; } }
 .info .nowrap { display: inline; white-space: nowrap; }
-/* কম মোশন চাইলে দৃশ্য স্থির থাকে, অন্তহীন অ্যানিমেশন চলে না */
-@media (prefers-reduced-motion: reduce) { .hero-scene *, .hero-status li::after, .ring { animation: none !important; } }
+/* কম মোশন চাইলে অন্তহীন অ্যানিমেশন চলে না */
+@media (prefers-reduced-motion: reduce) { .pic, .clock { animation: none !important; } }

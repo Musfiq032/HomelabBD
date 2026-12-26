@@ -1,79 +1,10 @@
-{% comment %}"আপনার নমুনার যাত্রা": স্ক্রল করলে সংগ্রাহক বাসায় আসেন, নমুনা ল্যাবে যায়, রিপোর্ট ফেরে।
-   নড়াচড়ার হিসাব static/js/home.js-এ। জাভাস্ক্রিপ্ট বন্ধ বা "reduced motion" থাকলে চারটি ধাপ সাধারণ তালিকা হিসেবে দেখায়।{% endcomment %}
+{% comment %}"আপনার নমুনার যাত্রা": স্ক্রল করলে সংগ্রাহক বাসায় আসেন, নমুনা ল্যাবে যায়, রিপোর্ট ফোনে ফেরে।
+   3D দৃশ্যের কোড frontend/scene3d/journey.js-এ। WebGL না থাকলে বা "reduced motion" থাকলে স্থির ছবি ও চার ধাপ দেখা যায়।{% endcomment %}
+{% load static %}
 <section class="journey" data-journey aria-labelledby="journey-title">
   <div class="journey-stage">
-    <svg class="scene" viewBox="150 130 1400 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true" data-scene>
-      <defs>
-        <linearGradient id="trail" gradientUnits="userSpaceOnUse" x1="450" y1="600" x2="1250" y2="430"><stop offset="0" stop-color="#0586CB"/><stop offset="1" stop-color="#2CC9B5"/></linearGradient>
-        <g id="tree"><path stroke="#131E3C" stroke-width="7" stroke-linecap="round" d="M0 0V-62M0-30 14-46"/><path fill="#17B47C" d="M-34-74a26 26 0 0 1 10-46 30 30 0 0 1 56 6 25 25 0 0 1 2 46 28 28 0 0 1-34 8 28 28 0 0 1-34-14Z"/></g>
-      </defs>
-      <g fill="#D9EAEA" data-far>
-        <path d="M-300 640V380h90v-40h70v80h60V300h110v60h50v-90h34v-22h30v22h36v150h70V330h100v-36h24v36h40v310ZM300 640V350h80v-80h110v60h60v-110h90v-26h26v26h44v180h70V290h110v350ZM960 640V340h70v-70h100v-24h28v24h30v90h70V210h120v70h70v-60h90v420ZM1500 640V300h110v-50h90v110h80V260h120v380Z"/>
-      </g>
-      <use href="#tree" x="235" y="592"/><use href="#tree" transform="translate(1010 486) scale(1.15)"/><use href="#tree" transform="translate(1585 452) scale(1.3)"/>
-
-      <!-- ল্যাব -->
-      <g>
-        <path fill="#fff" stroke="#131E3C" stroke-width="11" stroke-linejoin="round" d="M1206 452V214H1392V452Z"/>
-        <path fill="#0586CB" stroke="#131E3C" stroke-width="11" stroke-linejoin="round" d="M1392 452V290H1500V452Z"/>
-        <path fill="none" stroke="#131E3C" stroke-width="11" stroke-linecap="round" d="M1190 214H1408M1236 214V184H1280V214"/>
-        <g fill="#BFE6E0"><path d="M1232 336h34v34h-34zM1282 336h34v34h-34zM1332 336h34v34h-34z"/></g>
-        <g fill="#fff" opacity=".9"><path d="M1414 318h24v30h-24zM1454 318h24v30h-24zM1414 368h24v30h-24zM1454 368h24v30h-24z"/></g>
-        <path fill="#131E3C" d="M1270 452v-58h58v58z"/>
-        <g data-flask><path fill="#fff" stroke="#131E3C" stroke-width="7" stroke-linejoin="round" d="M1286 236h28M1291 236v26l-22 36a10 10 0 0 0 9 15h44a10 10 0 0 0 9-15l-22-36v-26"/><path data-liquid fill="#06A998" d="M1281 287h38l10 15a7 7 0 0 1-6 8h-46a7 7 0 0 1-6-8Z"/></g>
-      </g>
-
-      <!-- মাটি ও রাস্তা -->
-      <path fill="#04756A" d="M-600 592H620C880 592 960 452 1240 452H2300V2600H-600Z"/>
-      <path data-road fill="none" stroke="#131E3C" stroke-width="12" d="M-600 592H620C880 592 960 452 1240 452H2300"/>
-      <path data-trail fill="none" stroke="url(#trail)" stroke-width="12" d="M-600 592H620C880 592 960 452 1240 452H2300"/>
-
-      <!-- বাসা -->
-      <g>
-        <path fill="#fff" stroke="#131E3C" stroke-width="12" stroke-linejoin="round" d="M364 592V449H330L472 326L532 378V349H569V409L614 449H580V592Z"/>
-        <path fill="#131E3C" d="M392 592v-78a22 22 0 0 1 44 0v78z"/><circle cx="426" cy="552" r="3.500" fill="#2CC9B5"/>
-        <g data-window><rect x="466" y="470" width="84" height="66" rx="5" fill="#FFE9A8"/><path fill="#131E3C" d="M486 536c0-17 9-25 22-25s22 8 22 25z"/><circle cx="508" cy="498" r="12" fill="#A8704E"/><path fill="#E9EEF2" d="M494 498a14 14 0 0 1 28 0c-4-7-9-9-14-9s-10 2-14 9Z"/><path fill="none" stroke="#131E3C" stroke-width="7" d="M466 470h84v66h-84z"/></g>
-        <g data-pulse transform="translate(508 440)"><path fill="#06A998" d="M0-26c10 17 19 26 19 39a19 19 0 0 1-38 0C-19 0-10-9 0-26Z"/></g>
-      </g>
-
-      <!-- ফোন -->
-      <g data-phone transform="translate(640 300)">
-        <rect width="150" height="286" rx="22" fill="#131E3C"/><rect x="10" y="10" width="130" height="266" rx="14" fill="#fff"/>
-        <g data-screen-book>
-          <path fill="#131E3C" d="M24 32h64v9H24z"/><g fill="#E3EEF0"><rect x="24" y="58" width="28" height="28" rx="5"/><rect x="61" y="58" width="28" height="28" rx="5"/><rect x="98" y="58" width="28" height="28" rx="5"/><rect x="24" y="94" width="28" height="28" rx="5"/><rect x="61" y="94" width="28" height="28" rx="5"/><rect x="98" y="94" width="28" height="28" rx="5"/><rect x="24" y="130" width="28" height="28" rx="5"/><rect x="61" y="130" width="28" height="28" rx="5"/><rect x="98" y="130" width="28" height="28" rx="5"/></g>
-          <g data-slot><rect x="58" y="91" width="34" height="34" rx="6" fill="#06A998"/><path d="m67 108 6 7 11-13" fill="none" stroke="#fff" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/></g>
-          <text x="75" y="192" text-anchor="middle" font-size="17" font-weight="600" fill="#131E3C">সকাল ৮টা-১০টা</text>
-          <g data-confirm><rect x="24" y="214" width="102" height="36" rx="7" fill="#04756A"/><text x="75" y="238" text-anchor="middle" font-size="16" font-weight="600" fill="#fff">বুক হয়েছে</text></g>
-        </g>
-        <g data-screen-report>
-          <path fill="#EFF7F7" d="M26 36h98v138l-24 24H26z"/><path fill="#06A998" d="M124 174h-24v24z"/>
-          <path stroke="#131E3C" stroke-width="7" stroke-linecap="round" d="M42 62h42"/><path stroke="#B9C9CE" stroke-width="6" stroke-linecap="round" d="M42 88h64M42 110h52M42 132h64M42 154h38"/>
-          <rect x="24" y="214" width="102" height="36" rx="7" fill="#17B47C"/><text x="75" y="238" text-anchor="middle" font-size="16" font-weight="600" fill="#131E3C">রিপোর্ট এসেছে</text>
-        </g>
-      </g>
-
-      <!-- রিপোর্ট ফেরার পথ -->
-      <path data-arc fill="none" d="M1300 270C1200 60 860 60 716 330"/>
-      <g data-paper><path fill="#fff" stroke="#131E3C" stroke-width="5" stroke-linejoin="round" d="M-26-34H26V16L8 34H-26Z"/><path fill="#06A998" d="M26 16H8V34Z"/><path stroke="#131E3C" stroke-width="4" stroke-linecap="round" d="M-14-18H12M-14-6H12M-14 6H4"/></g>
-
-      <!-- সংগ্রাহক -->
-      <g data-rider transform="translate(905 529) rotate(-20)">
-        <g transform="translate(0 -6) scale(1.12)">
-          <path fill="none" stroke="#131E3C" stroke-width="7" stroke-linecap="round" d="M78-84 96-20"/>
-          <path fill="#06A998" stroke="#131E3C" stroke-width="5" stroke-linejoin="round" d="M-22-28C-22-54-4-62 16-62H48L54-30H66L78-84H90L80-22H10Z"/>
-          <path fill="#131E3C" d="M2-70H48a4 4 0 0 1 0 9H2a4 4 0 0 1 0-9Z"/>
-          <g class="wheel" data-wheel transform="translate(0 -18)"><circle r="17" fill="#fff" stroke="#131E3C" stroke-width="8"/><path stroke="#131E3C" stroke-width="3" d="M-12 0H12M0-12V12"/></g>
-          <g class="wheel" data-wheel transform="translate(96 -18)"><circle r="17" fill="#fff" stroke="#131E3C" stroke-width="8"/><path stroke="#131E3C" stroke-width="3" d="M-12 0H12M0-12V12"/></g>
-          <path fill="none" stroke="#22315C" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" d="M28-74 56-70 58-38H66"/>
-          <path stroke="#0586CB" stroke-width="27" stroke-linecap="round" d="M27-84 33-112"/>
-          <path fill="none" stroke="#2EA0DE" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" d="M35-114 54-94 76-95"/>
-          <circle cx="80" cy="-95" r="6" fill="#fff" stroke="#131E3C" stroke-width="3"/>
-          <circle cx="40" cy="-144" r="15" fill="#A8704E"/><path fill="#fff" stroke="#131E3C" stroke-width="4" stroke-linejoin="round" d="M20-142a20 20 0 0 1 40-4l3 4H40l-6 10H24Z"/>
-          <g data-box><rect x="-36" y="-120" width="46" height="48" rx="6" fill="#fff" stroke="#131E3C" stroke-width="5"/><path fill="#06A998" d="M-13-110c6 10 10 14 10 20a10 10 0 0 1-20 0c0-6 4-10 10-20Z"/></g>
-          <circle cx="90" cy="-76" r="5" fill="#FFE9A8" stroke="#131E3C" stroke-width="3"/>
-        </g>
-      </g>
-    </svg>
+    <img class="scene" src="{% static 'img/3d/journey.webp' %}" width="1600" height="720" alt="" loading="lazy">
+    <canvas aria-hidden="true"></canvas>
 
     <div class="journey-text">
       <h2 id="journey-title">আপনার নমুনার যাত্রা</h2>
