@@ -155,6 +155,29 @@
     sync();
   }
 
+  // ---------------------------------------------------------------- ব্যানার: মাউসের সাথে গভীরতা
+  var hero = document.querySelector("[data-hero]");
+  if (hero && !calm && window.matchMedia("(hover: hover)").matches) {
+    var layers = hero.querySelectorAll("[data-depth]");
+    hero.addEventListener("pointermove", function (e) {
+      var x = e.clientX / window.innerWidth - .5, y = e.clientY / window.innerHeight - .5;
+      layers.forEach(function (l) { l.style.transform = "translate(" + -x * l.dataset.depth * 2 + "px," + -y * l.dataset.depth * .6 + "px)"; });
+    });
+  }
+
+  // ---------------------------------------------------------------- প্রশ্ন খুললে পাশের ইনফোগ্রাফিক বদলায়
+  var faq = document.querySelector("[data-faq]");
+  if (faq) {
+    var items = faq.querySelectorAll("details"), panels = document.querySelectorAll("[data-panel]");
+    items.forEach(function (d) {
+      d.addEventListener("toggle", function () {
+        if (!d.open) return;
+        items.forEach(function (o) { if (o !== d) o.open = false; });
+        panels.forEach(function (p) { p.classList.toggle("on", p.dataset.panel === d.dataset.info); });
+      });
+    });
+  }
+
   // ---------------------------------------------------------------- একবার দেখা গেলে চালু হওয়া অংশ
   var seen = new IntersectionObserver(function (entries) {
     entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("seen"); seen.unobserve(e.target); } });

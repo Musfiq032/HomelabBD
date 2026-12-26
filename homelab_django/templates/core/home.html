@@ -4,6 +4,7 @@
 {% block head %}<link rel="stylesheet" href="{% static 'css/home.css' %}">{% endblock %}
 {% block content %}
 <section class="hero" data-hero>
+  {% include "core/_hero_scene.html" %}
   <div class="hero-in">
     <div class="hero-text">
       <h1>ঘরে বসে নমুনা দিন, রিপোর্ট পান হাতে</h1>
@@ -15,7 +16,10 @@
       </form>
       <p class="hero-more">{{ service_count|bn }}টি টেস্ট থেকে খুঁজুন, অথবা <a href="{% url 'orders:upload_prescription' %}">প্রেসক্রিপশনের ছবি পাঠান</a></p>
     </div>
-    <div class="hero-mark">{% include "partials/brand_mark.html" %}</div>
+    <div class="hero-status" aria-hidden="true">
+      <p>আপনার অর্ডার, ধাপে ধাপে</p>
+      <ol><li>বুকিং নিশ্চিত হয়েছে</li><li>সংগ্রাহক বাসায় এসেছেন</li><li>নমুনা ল্যাবে পৌঁছেছে</li><li>রিপোর্ট প্রস্তুত</li></ol>
+    </div>
   </div>
 </section>
 
@@ -108,12 +112,15 @@
 
 <section class="section" aria-labelledby="faq-title">
   <div class="wrap faq-split">
-    <h2 id="faq-title">বুক করার আগে জেনে নিন</h2>
-    <div class="faq">
-      <details open><summary>খালি পেটে থাকতে হবে কি?</summary><p>কিছু টেস্টে (যেমন Fasting Blood Sugar, Lipid Profile) ৮ থেকে ১২ ঘণ্টা খালি পেটে থাকতে হয়। বুক করার সময় আমাদের টিম জানিয়ে দেবে।</p></details>
-      <details><summary>নমুনা নিতে কখন আসবেন?</summary><p>সকাল ৮টা থেকে রাত ৮টার মধ্যে আপনার বেছে নেওয়া দুই ঘণ্টার সময়ে।</p></details>
-      <details><summary>কোন কোন এলাকায় সেবা দেন?</summary><p>বর্তমানে ঢাকা শহরের বেশিরভাগ এলাকায়। আপনার এলাকা নিশ্চিত হতে কল করুন: {{ site_phone }}।</p></details>
-      <details><summary>কীভাবে পেমেন্ট করব?</summary><p>নগদ, বিকাশ বা রকেটে। নমুনা নেওয়ার সময় পরিশোধ করতে পারবেন।</p></details>
+    <div class="faq-side">
+      <h2 id="faq-title">বুক করার আগে জেনে নিন</h2>
+      {% include "core/_faq_info.html" %}
+    </div>
+    <div class="faq" data-faq>
+      <details open data-info="fast"><summary>খালি পেটে থাকতে হবে কি?</summary><p>কিছু টেস্টে (যেমন Fasting Blood Sugar, Lipid Profile) ৮ থেকে ১২ ঘণ্টা খালি পেটে থাকতে হয়। বুক করার সময় আমাদের টিম জানিয়ে দেবে।</p></details>
+      <details data-info="slots"><summary>নমুনা নিতে কখন আসবেন?</summary><p>সকাল ৮টা থেকে রাত ৮টার মধ্যে আপনার বেছে নেওয়া দুই ঘণ্টার সময়ে।</p></details>
+      <details data-info="area"><summary>কোন কোন এলাকায় সেবা দেন?</summary><p>বর্তমানে ঢাকা শহরের বেশিরভাগ এলাকায়। আপনার এলাকা নিশ্চিত হতে কল করুন: {{ site_phone }}।</p></details>
+      <details data-info="pay"><summary>কীভাবে পেমেন্ট করব?</summary><p>নগদ, বিকাশ বা রকেটে। নমুনা নেওয়ার সময় পরিশোধ করতে পারবেন।</p></details>
       <p class="faq-all"><a href="{% url 'core:faq' %}">সব প্রশ্ন ও উত্তর</a></p>
     </div>
   </div>
