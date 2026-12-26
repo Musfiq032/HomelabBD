@@ -33,6 +33,10 @@ class Cart:
             return set()
         return set(Package.objects.filter(pk=self.data["package"]).values_list("services__pk", flat=True))
 
+    def service_ids(self):
+        """কার্টে থাকা সব টেস্ট, প্যাকেজের ভেতরেরগুলোসহ।"""
+        return set(self.data["services"]) | self._package_service_ids()
+
     def add_service(self, service_id, lab_id=None):
         """টেস্ট যোগ করে। ফল: "added", "in_package" (প্যাকেজে আগেই আছে, তাই যোগ হয়নি)
         বা "already" (কার্টে আগেই আছে)।"""

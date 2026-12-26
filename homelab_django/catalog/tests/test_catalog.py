@@ -103,3 +103,59 @@ class HomeLabCountTests(TestCase):
         LabPrice.objects.create(service=Service.objects.create(code=1, name="CBC"), lab=lab, price=400, b2b_price=200)
         r = self.client.get(reverse("core:home"))
         self.assertEqual(list(r.context["labs"]), [lab])
+
+
+class ServiceFilterTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.blood = ServiceGroup.objects.create(name="Diabetes")
+        cls.urine = ServiceGroup.objects.create(name="Urine")
+        cls.a, cls.b = Lab.objects.create(code="A", name="Lab A"), Lab.objects.create(code="B", name="Lab B")
+        rows = [("RBS", cls.blood, "Sodium Fluoride", 1, 5, {cls.a: 200, cls.b: 700}),
+                ("HbA1c", cls.blood, "EDTA Blood", 3, 9, {cls.a: 900}),
+                ("Urine RME", cls.urine, "URINE", 1, 1, {cls.b: 500}),
+                ("No price", cls.urine, "", 7, 0, {})]
+        for i, (name, group, sample, days, booked, prices) in enumerate(rows, 1):
+            s = Service.objects.create(code=i, name=name, group=group, sample_type=sample, report_days=days, book_count=booked)
+            for lab, price in prices.items():
+                LabPrice.objects.create(service=s, lab=lab, price=price)
+
+    def get(self, **params):
+        return self.client.get(reverse("catalog:service_list"), params)
+
+    def names(self, **params):
+        return [s.name for s in self.get(**params).context["page_obj"]]
+
+    def test_each_filter_and_combination(self):
+        self.assertEqual(self.names(), ["HbA1c", "RBS", "Urine RME", "No price"])  # জনপ্রিয় আগে
+        self.assertEqual(self.names(group=self.blood.pk, days="1"), ["RBS"])
+        self.assertEqual(self.names(group=[self.blood.pk, self.urine.pk], price="500"), ["RBS", "Urine RME"])
+        self.assertEqual(self.names(sample="blood"), ["HbA1c", "RBS"])
+        self.assertEqual(self.names(sample="urine"), ["Urine RME"])
+
+    def test_lab_filter_uses_that_labs_price(self):
+        r = self.get(lab=self.b.pk, sort="price")
+        self.assertEqual([(s.name, s.min_price) for s in r.context["page_obj"]], [("Urine RME", 500), ("RBS", 700)])
+        self.assertEqual(self.names(lab=self.b.pk, price="500"), ["Urine RME"])
+
+    def test_sort_puts_missing_price_last(self):
+        self.assertEqual(self.names(sort="price"), ["RBS", "Urine RME", "HbA1c", "No price"])
+        self.assertEqual(self.names(sort="-price"), ["HbA1c", "Urine RME", "RBS", "No price"])
+
+    def test_counts_match_what_choosing_the_option_gives(self):
+        facets = self.get(group=self.blood.pk).context["facets"]
+        for key, options in facets.items():
+            for o in options:
+                params = {"group": self.blood.pk, key: o["value"]}
+                self.assertEqual(o["n"], self.get(**params).context["total"], (key, o))
+
+    def test_bad_values_are_ignored(self):
+        self.assertEqual(self.get(group="x", price="1", days="9", sample="?", lab="", sort="zz", page="99").context["total"], 4)
+
+    def test_card_shows_when_test_is_in_cart(self):
+        s = Service.objects.get(name="RBS")
+        url = reverse("orders:cart_add_service", args=[s.pk])
+        self.assertContains(self.get(), url)
+        r = self.client.post(url, {"back": reverse("catalog:service_list")}, follow=True)
+        self.assertNotContains(r, url)
+        self.assertContains(r, "কার্টে আছে")

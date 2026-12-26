@@ -1,42 +1,39 @@
 from django.core.paginator import Paginator
-from django.db.models import Count, Min, Q
+from django.db.models import Min
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 
 from core.models import Status
+from orders.cart import Cart
 
+from .filters import SORTS, TOPICS, ServiceFilter
 from .models import Package, Service, ServiceGroup
 from .search import search_q
 
 
 def service_list(request):
-    """সব টেস্ট: সার্চ (?q=) আর গ্রুপ ফিল্টার (?group=) সহ, প্রতি পেজে ২৪টি।"""
-    q = request.GET.get("q", "").strip()
-    group_id = request.GET.get("group", "")
-
-    services = (Service.objects.active().select_related("group")
-                .annotate(min_price=Min("prices__price")).order_by("name"))
-    if q:
-        services = services.filter(search_q(q))
-    selected_group = None
-    if group_id.isdigit():
-        selected_group = ServiceGroup.objects.filter(pk=group_id).first()
-        services = services.filter(group_id=group_id)
-
-    groups = (ServiceGroup.objects.filter(type=ServiceGroup.Type.SERVICE, status=Status.ACTIVE)
-              .annotate(n=Count("services", filter=Q(services__status=Status.ACTIVE)))
-              .filter(n__gt=0))
-
-    page_obj = Paginator(services, 24).get_page(request.GET.get("page"))
-    params = request.GET.copy()
-    params.pop("page", None)
+    """সব টেস্ট: সার্চ (?q=), ফিল্টার (?group= ?lab= ?price= ?days= ?sample=) ও সাজানো (?sort=), প্রতি পেজে ২৪টি।"""
+    f = ServiceFilter(request.GET)
+    facets = f.facets()
+    page_obj = Paginator(f.results(), 24).get_page(request.GET.get("page"))
+    chosen = [g for g in facets["group"] if g["on"]]
+    by_name = {g["label"]: g["value"] for g in facets["group"]}
+    query = f.url()
     return render(request, "catalog/service_list.html", {
         "page_obj": page_obj,
-        "groups": groups,
-        "selected_group": selected_group,
-        "q": q,
         "total": page_obj.paginator.count,
-        "querystring": (params.urlencode() + "&") if params else "",
+        "facets": facets,
+        "chips": f.chips(facets),
+        "sorts": SORTS,
+        "sort": f.sort,
+        "q": f.q,
+        "group_title": chosen[0]["label"] if len(chosen) == 1 else "",
+        "topics": [{"value": by_name[name], "label": label, "icon": icon, "on": [by_name[name]] == f.on["group"]}
+                   for name, label, icon in TOPICS if name in by_name],
+        "lab": f.on["lab"][0] if len(f.on["lab"]) == 1 else "",
+        "in_cart": Cart(request).service_ids(),
+        "here": query if len(query) > 1 else "",
+        "querystring": query[1:] + "&" if len(query) > 1 else "",
     })
 
 

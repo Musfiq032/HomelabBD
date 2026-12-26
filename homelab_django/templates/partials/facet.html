@@ -1,0 +1,9 @@
+{% load brand %}
+<details class="facet" open>
+  <summary>{{ title }}</summary>
+  <ul{% if options|length > 9 %} class="is-long"{% endif %}>
+    {% for o in options %}<li data-n="{{ key }}-{{ o.value }}"{% if not o.n and not o.on %} class="none"{% endif %}><label><input type="{{ type|default:'checkbox' }}" name="{{ key }}" value="{{ o.value }}"{% if o.on %} checked{% endif %}> <span>{{ o.label }}</span> <small>{{ o.n|bn }}</small></label></li>
+    {% endfor %}
+  </ul>
+  {% if options|length > 9 %}<button class="facet-more" type="button" data-facet-more aria-expanded="false">আরও {{ options|length|add:"-8"|bn }}টি দেখুন</button>{% endif %}
+</details>

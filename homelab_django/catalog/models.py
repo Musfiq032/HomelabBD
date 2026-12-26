@@ -101,6 +101,25 @@ class Service(TimeStampedModel):
     def get_absolute_url(self):
         return reverse("catalog:service_detail", args=[self.slug])
 
+    @property
+    def sample_tube(self):
+        """কার্ডে কোন পাত্রের ছবি বসবে। রক্তের টিউবের ঢাকনার রঙ ল্যাবের প্রচলিত নিয়মে (EDTA বেগুনি ইত্যাদি)।"""
+        text = self.sample_type.lower()
+        if "sputum" in text or "body fluid" in text:
+            return "other"
+        for word, tube in (("edta", "edta"), ("serum", "serum"), ("citrat", "citrate"), ("fluoride", "fluoride"),
+                           ("heparin", "heparin"), ("blood", "blood"), ("urine", "urine"),
+                           ("stool", "stool")):
+            if word in text:
+                return tube
+        return "other" if text else ""
+
+    @property
+    def sample_kind(self):
+        """ফিল্টারের জন্য নমুনার ধরন: blood, urine, stool, other; জানা না থাকলে খালি।"""
+        tube = self.sample_tube
+        return tube if tube in ("", "urine", "stool", "other") else "blood"
+
     def active_prices(self):
         return self.prices.filter(lab__status=Status.ACTIVE).select_related("lab").order_by("price")
 
