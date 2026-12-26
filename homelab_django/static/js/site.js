@@ -34,6 +34,9 @@
     if (!link || e.ctrlKey || e.metaKey) return;
     document.querySelectorAll(".page-head h1").forEach(function (h) { h.style.viewTransitionName = "none"; });
     link.parentNode.style.viewTransitionName = "item-title";
+    var art = link.closest("[data-morph]").querySelector(".tcard-art"), old = document.querySelector(".td-art");
+    if (old) old.style.viewTransitionName = "none";
+    if (art) art.style.viewTransitionName = "item-art";
   });
 
   // ---- মোবাইলে গ্রুপের আড়াআড়ি তালিকায় বেছে নেওয়া গ্রুপটা সামনে আনা
@@ -87,4 +90,31 @@
     document.addEventListener("click", function (e) { if (!form.contains(e.target)) close(); });
     form.addEventListener("focusout", function (e) { if (e.relatedTarget && !form.contains(e.relatedTarget)) close(); });
   });
+
+  // ---- এক চাপে কার্টে যোগ, পেজ না ছেড়ে
+  document.addEventListener("submit", function (e) {
+    var f = e.target.closest("[data-quick-add]");
+    if (!f) return;
+    e.preventDefault(); e.stopPropagation();
+    var button = f.querySelector("button");
+    button.disabled = true;
+    fetch(f.getAttribute("action"), {method: "POST", body: new FormData(f)}).then(function (r) { if (!r.ok) throw r; return r.text(); }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, "text/html");
+      var link = document.querySelector(".header-actions .cart-link"), fresh = doc.querySelector(".header-actions .cart-link");
+      if (link && fresh) link.innerHTML = fresh.innerHTML;
+      var done = document.createElement("a");
+      done.className = "tcard-in"; done.href = link ? link.getAttribute("href") : "/cart/"; done.textContent = "কার্টে আছে";
+      f.replaceWith(done);
+      done.focus({preventScroll: true});
+      var text = Array.prototype.map.call(doc.querySelectorAll(".messages li"), function (m) { return m.textContent; }).join(" ");
+      if (text) say(text);
+    }).catch(function () { button.disabled = false; f.submit(); });
+  });
+  function say(text) {
+    document.querySelectorAll(".toast").forEach(function (t) { t.remove(); });
+    var t = document.createElement("div");
+    t.className = "toast"; t.setAttribute("role", "status"); t.textContent = text;
+    body.appendChild(t);
+    setTimeout(function () { t.remove(); }, 3500);
+  }
 })();

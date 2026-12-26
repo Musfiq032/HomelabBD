@@ -1,3 +1,4 @@
+import re
 from decimal import Decimal
 
 from django.db import models
@@ -119,6 +120,28 @@ class Service(TimeStampedModel):
         """ফিল্টারের জন্য নমুনার ধরন: blood, urine, stool, other; জানা না থাকলে খালি।"""
         tube = self.sample_tube
         return tube if tube in ("", "urine", "stool", "other") else "blood"
+
+    @property
+    def needs_fasting(self):
+        """নাম বা নমুনা দেখে নিশ্চিত বোঝা গেলে True। বাকিগুলোতে টিম ফোনে জানায়, তাই অনুমান করি না।"""
+        return bool(re.search(r"fasting|\bfbs\b|^lipid profile", f"{self.name}\n{self.sample_type}", re.I | re.M))
+
+    def about(self):
+        """বিবরণকে অংশে ভাগ করে: "Indication: ..." ও "Why it's needed: ..." লেখা থাকলে আলাদা শিরোনামে।
+        ফল: [(বাংলা শিরোনাম, লেখা), ...]"""
+        titles = {"indication": "এই টেস্টে কী দেখা হয়", "why it's needed": "কেন করা হয়", "why it matters": "কেন করা হয়"}
+        parts = []
+        for line in self.description.replace("’", "'").splitlines():
+            head, colon, rest = line.partition(":")
+            title = titles.get(head.strip().lower()) if colon else None
+            if title:
+                parts.append([title, rest.strip()])
+            elif line.strip():
+                if parts:
+                    parts[-1][1] += "\n" + line.strip()
+                else:
+                    parts.append(["টেস্টটি সম্পর্কে", line.strip()])
+        return [(t, text) for t, text in parts if text]
 
     def active_prices(self):
         return self.prices.filter(lab__status=Status.ACTIVE).select_related("lab").order_by("price")

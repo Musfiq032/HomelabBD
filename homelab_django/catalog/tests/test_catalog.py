@@ -1,8 +1,14 @@
 from decimal import Decimal
 
+from datetime import timedelta
+
 from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import timezone
+
+from accounts.models import User
+from catalog.samples import SAMPLE_INFO
 
 from catalog.models import Lab, LabPrice, Package, Service, ServiceGroup
 from orders.models import Order
@@ -159,3 +165,47 @@ class ServiceFilterTests(TestCase):
         r = self.client.post(url, {"back": reverse("catalog:service_list")}, follow=True)
         self.assertNotContains(r, url)
         self.assertContains(r, "কার্টে আছে")
+
+
+class ServiceDetailTests(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        group = ServiceGroup.objects.create(name="Diabetes")
+        cls.lab, other = Lab.objects.create(code="A", name="Lab A"), Lab.objects.create(code="B", name="Lab B")
+        cls.fbs = Service.objects.create(code=1, name="FBS (Fasting Blood Sugar)", group=group, sample_type="Sodium Fluoride",
+                                         description="Indication: Measures glucose.\nWhy it’s needed: Finds diabetes.")
+        cls.rbs = Service.objects.create(code=2, name="RBS", group=group, sample_type="Blood", description="Random sugar.")
+        LabPrice.objects.create(service=cls.fbs, lab=cls.lab, price=300, b2b_price=98765)
+        LabPrice.objects.create(service=cls.fbs, lab=other, price=450)
+        LabPrice.objects.create(service=cls.rbs, lab=cls.lab, price=250)
+
+    def test_page_shows_total_sections_and_no_b2b(self):
+        r = self.client.get(self.fbs.get_absolute_url())
+        self.assertEqual(r.context["first_total"], 550)  # 300 + কালেকশন 200 + ম্যাটেরিয়াল 50
+        self.assertEqual([t for t, _ in r.context["about"]], ["এই টেস্টে কী দেখা হয়", "কেন করা হয়"])
+        self.assertContains(r, "ধূসর ঢাকনার টিউব")
+        self.assertContains(r, "খালি পেটে নমুনা দিতে হয়")
+        self.assertNotContains(r, "98765")
+        self.assertEqual([s.name for s in r.context["related"]], ["RBS"])
+
+    def test_plain_description_and_unknown_fasting(self):
+        self.assertEqual(self.rbs.about(), [("টেস্টটি সম্পর্কে", "Random sugar.")])
+        self.assertFalse(self.rbs.needs_fasting)
+
+    def test_works_without_price_description_or_sample(self):
+        s = Service.objects.create(code=3, name="Rare test")
+        self.assertContains(self.client.get(s.get_absolute_url()), "দাম জানতে কল করুন")
+
+    def test_every_sample_has_text(self):
+        for text in ["Serum", "EDTA Blood", "Citrate plasma", "Sodium Fluoride", "Lithium Heparin Blood", "Blood",
+                     "Urine", "Stool", "Sputum/Fluid/Blood/Urine", "CSF", ""]:
+            self.assertIn(Service(sample_type=text).sample_tube, SAMPLE_INFO)
+
+    def test_chosen_day_is_filled_in_at_checkout(self):
+        today = timezone.localdate()
+        self.client.force_login(User.objects.create_user(phone="01711111111", password=None, name="A"))
+        for text, expected in [((today + timedelta(days=2)).isoformat(), today + timedelta(days=2)),
+                               ((today - timedelta(days=1)).isoformat(), None), ("2026-99-99", None), ("junk", None)]:
+            self.client.post(reverse("orders:cart_add_service", args=[self.fbs.pk]), {"day": text})
+            r = self.client.get(reverse("orders:checkout"))
+            self.assertEqual(r.context["form"].initial["sample_collection_date"], expected, text)

@@ -216,6 +216,77 @@ label { display: block; font-weight: 500; margin-bottom: 6px; }
 .facts li { display: flex; align-items: center; gap: 8px; }
 .facts .icon { color: var(--mint); }
 
+/* ---------- টেস্টের বিস্তারিত পেজ ---------- */
+.td-grid { display: grid; grid-template-columns: minmax(0, 1fr) 390px; column-gap: 64px; }
+.td-head { padding: clamp(30px, 4vw, 52px) 0; overflow: clip; }
+.td-head .wrap { position: relative; min-height: 190px; }
+.td-head .td-title { position: relative; padding-right: 130px; }
+.td-head h1 { font-size: clamp(1.8rem, 3.6vw, 2.75rem); overflow-wrap: anywhere; }
+.td-art { position: absolute; right: 20px; top: calc(-1 * clamp(30px, 4vw, 52px)); width: 84px; height: 214px; view-transition-name: item-art; transform-origin: 50% 0; animation: td-swing 1.5s ease-out both; }
+@keyframes td-swing { 0% { transform: translateY(-100%); } 35% { transform: translateY(0) rotate(5deg); } 60% { transform: rotate(-3deg); } 80% { transform: rotate(1.5deg); } 100% { transform: none; } }
+.td-body { padding: clamp(36px, 5vw, 64px) 0; align-items: start; }
+.td-main > section { padding-bottom: 48px; } .td-main > section + section { padding-top: 48px; border-top: 1px solid var(--line); }
+.td-main h2 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); margin-bottom: 18px; }
+.td-about { margin: 0; display: grid; gap: 26px; }
+.td-about dt { font-weight: 600; color: var(--deep-teal); margin-bottom: 4px; }
+.td-about dd { margin: 0; font-size: clamp(1.1rem, 1.7vw, 1.3rem); line-height: 1.6; max-width: 38em; text-wrap: pretty; }
+.td-advice { margin: 26px 0 0; padding-left: 16px; border-left: 4px solid var(--teal); color: var(--slate); }
+
+/* কবে রিপোর্ট পাবেন: দিন বাছলে রিপোর্টের তারিখ বদলায় */
+.td-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin: 0 0 30px; padding: 0; border: 0; min-width: 0; }
+.td-days legend { padding: 0; margin-bottom: 12px; color: var(--slate); }
+.td-days label { position: relative; margin: 0; padding: 10px 4px 9px; text-align: center; border: 1.5px solid var(--line); border-radius: var(--radius); cursor: pointer; line-height: 1.35; font-size: .92rem; color: var(--slate); transition: background-color .2s, color .2s, border-color .2s; }
+.td-days b { display: block; font-size: 1.4rem; color: var(--navy); line-height: 1.3; } .td-days input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; cursor: pointer; }
+.td-days label:hover { border-color: var(--teal); }
+.td-days label:has(:checked) { background: var(--navy); border-color: var(--navy); color: #C3CFE3; } .td-days label:has(:checked) b { color: #fff; }
+.td-days label:has(:focus-visible) { outline: 3px solid var(--blue); outline-offset: 2px; }
+.td-track { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1.4fr 1fr; }
+.td-track li { position: relative; padding-top: 62px; } .td-track li:nth-child(2) { text-align: center; } .td-track li:nth-child(3) { text-align: right; }
+.td-track li::before { content: ""; position: absolute; top: 21px; left: 0; right: 0; height: 6px; background: var(--line); }
+.td-track li::after { content: ""; position: absolute; top: 21px; left: 0; right: 0; height: 6px; background: linear-gradient(90deg, var(--blue), var(--teal)); transform-origin: left; }
+.td-track.go li::after { animation: td-fill .5s linear both; animation-delay: calc(var(--i) * .5s); } @keyframes td-fill { from { transform: scaleX(0); } }
+.td-track i { position: absolute; z-index: 1; top: 0; width: 48px; height: 48px; border-radius: 50%; background: #fff; border: 3px solid var(--teal); display: grid; place-items: center; color: var(--deep-teal); }
+.td-track li:nth-child(1) i { left: 0; } .td-track li:nth-child(2) i { left: calc(50% - 24px); } .td-track li:nth-child(3) i { right: 0; background: var(--deep-teal); border-color: var(--deep-teal); color: #fff; }
+.td-track.go li:nth-child(3) i { animation: pop .45s var(--ease) 1.4s both; }
+.td-track strong { display: block; font-size: 1.1rem; } .td-track span { color: var(--slate); }
+.td-note { margin: 22px 0 0; color: var(--slate); font-size: .95rem; }
+
+/* নমুনা: পাত্রের ছবি ও ধাপ */
+.td-sample { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 36px; align-items: center; }
+.td-sample figure { margin: 0; align-self: stretch; min-height: 280px; background: var(--mist); border-radius: var(--radius-lg); display: grid; place-items: start center; overflow: hidden; }
+.td-sample svg.big { width: 96px; height: 245px; }
+.td-facts { margin: 0; display: grid; gap: 16px; } .td-facts dt { color: var(--slate); font-size: .95rem; } .td-facts dd { margin: 0; font-weight: 600; font-size: 1.1rem; line-height: 1.5; }
+.td-facts dd p { font-weight: 400; font-size: 1rem; margin: 2px 0 0; max-width: 36em; }
+.td-fast { display: flex; gap: 16px; align-items: center; margin-top: 28px; padding: 18px 22px; border-radius: var(--radius); background: var(--mist); } .td-fast p { margin: 0; } .td-fast.must { background: #FFF1CC; }
+.td-fast b { flex: none; font-size: 1.35rem; line-height: 1.2; text-align: center; } .td-fast b small { display: block; font-size: .9rem; font-weight: 500; }
+.td-main .faq summary { font-size: 1.05rem; padding: 16px 0; }
+.td-main .paper-grid { background: var(--mist); padding: 22px; border-radius: var(--radius-lg); }
+.td-related .tests { grid-template-columns: repeat(auto-fill, minmax(min(100%, 262px), 1fr)); } .td-related .tcard { animation: none; }
+
+/* বুকিংয়ের বাক্স: হেডারের ওপর উঠে থাকে */
+.td-book { position: sticky; top: 92px; margin-top: calc(-1 * clamp(36px, 5vw, 64px) - 190px); filter: drop-shadow(0 18px 26px rgba(19, 30, 60, .16)); z-index: 2; }
+.td-book .paper { padding: 26px 28px 34px; min-height: 0; } .td-book .paper:is(:hover, :focus-within) { --fold: 34px; }
+.td-book h2 { font-size: 1.25rem; margin-bottom: 14px; }
+.td-book .lab-bar { background: var(--mist); } .td-book .lab-bar em { display: inline-block; font-style: normal; font-size: .875rem; font-weight: 600; background: #CDEFE0; color: #0B5B3D; border-radius: 4px; padding: 1px 8px; white-space: nowrap; }
+.td-book .lab-bar b { font-weight: 500; line-height: 1.4; } .td-book .lab-bar input { flex: none; } .td-book .summary { margin-top: 14px; } .td-book .btn + .btn { margin-top: 10px; }
+.td-book .total td { padding-bottom: 6px; } .td-total { display: inline-block; } .td-total.bump { animation: td-bump .35s var(--ease); } @keyframes td-bump { 40% { transform: scale(1.12); color: var(--deep-teal); } }
+.td-book .small { margin: 14px 36px 0 0; line-height: 1.5; }
+.td-bar { display: none; }
+@media (max-width: 960px) {
+  .td-grid { grid-template-columns: minmax(0, 1fr); }
+  .td-head .wrap { min-height: 0; padding-bottom: 24px; } .td-head .td-title { padding-right: 84px; } .td-art { right: 0; width: 62px; height: 158px; }
+  .td-body { padding-top: 0; } .td-book { position: relative; top: 0; margin: -30px 0 40px; grid-row: 1; }
+  .js .td-bar { position: fixed; inset: auto 0 0; z-index: 46; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--line); box-shadow: 0 -10px 30px -12px rgba(19, 30, 60, .25); transform: translateY(110%); visibility: hidden; transition: transform .35s var(--ease), visibility 0s .35s; }
+  .js .td-bar.on { transform: none; visibility: visible; transition: transform .35s var(--ease); }
+  .td-bar p { margin: 0; line-height: 1.3; font-size: .9rem; color: var(--slate); } .td-bar strong { display: block; font-size: 1.3rem; color: var(--navy); }
+}
+@media (max-width: 600px) {
+  .td-days { display: flex; overflow-x: auto; margin-inline: -20px; padding: 3px 20px; scrollbar-width: none; } .td-days label { flex: 0 0 74px; }
+  .td-sample { grid-template-columns: 104px minmax(0, 1fr); gap: 20px; align-items: start; } .td-sample svg.big { width: 64px; height: 163px; } .td-sample figure { min-height: 0; }
+  .td-track { grid-template-columns: 1fr 1fr 1fr; font-size: .95rem; } .td-track strong { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .td-art, .td-track li::after, .td-track i, .td-total { animation: none !important; } }
+
 /* ---------- সব টেস্টের পেজ: বিষয়, ফিল্টার, কার্ডের গ্রিড ---------- */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tests-head { padding: clamp(32px, 4.5vw, 56px) 0 clamp(24px, 3vw, 36px); }
@@ -243,7 +314,8 @@ html:not(.js) .view-toggle, .facets-open, .facets-close, .js .facets-foot { disp
 /* কার্ড: ওপর থেকে নমুনার টিউব ঝোলে, ঢাকনার রঙ নমুনা অনুযায়ী */
 .tests { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 262px), 1fr)); gap: 18px; }
 [data-results] { transition: opacity .2s; } [data-results].is-busy { opacity: .45; }
-.tcard { --cap: #B9C9CE; --fluid: #B4303C; position: relative; display: flex; flex-direction: column; min-height: 236px; padding: 20px 20px 18px; background: #fff; border: 1.5px solid var(--line); border-radius: var(--radius-lg); transition: border-color .25s, box-shadow .35s var(--ease), transform .35s var(--ease); animation: card-in .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 22ms); }
+.tcard, .td { --cap: #B9C9CE; --fluid: #B4303C; }
+.tcard { position: relative; display: flex; flex-direction: column; min-height: 236px; padding: 20px 20px 18px; background: #fff; border: 1.5px solid var(--line); border-radius: var(--radius-lg); transition: border-color .25s, box-shadow .35s var(--ease), transform .35s var(--ease); animation: card-in .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 22ms); }
 @keyframes card-in { from { opacity: 0; translate: 0 14px; } }
 .tcard:hover, .tcard:focus-within { border-color: var(--teal); box-shadow: var(--shadow); transform: translateY(-3px); }
 .tcard-art { position: absolute; right: 18px; top: 0; width: 42px; height: 107px; transition: transform .45s var(--ease); transform-origin: 50% 0; }

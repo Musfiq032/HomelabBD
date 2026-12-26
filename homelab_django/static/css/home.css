@@ -29,7 +29,7 @@
 .bead { fill: #fff; stroke: var(--teal); stroke-width: 5; opacity: 0; offset-path: path("M80 80V125Q80 150 105 150H415Q440 150 440 175V265Q440 290 415 290H105Q80 290 80 315V405Q80 430 105 430H415Q440 430 440 455V500"); offset-rotate: 0deg; }
 .stop .off { fill: #1A2850; stroke: #33497A; stroke-width: 6; }
 .stop .ping { fill: none; stroke: var(--mint); stroke-width: 4; opacity: 0; }
-.num { font-size: 38px; font-weight: 700; fill: #8FA3C8; }
+.hero-info .num { font-size: 38px; font-weight: 700; fill: #8FA3C8; }
 .say-h { font-size: 29px; font-weight: 700; fill: #fff; } .say-t { font-size: 21px; fill: #D5DEEC; }
 @media (prefers-reduced-motion: no-preference) {
   .flow { animation: flow 12s infinite both; }

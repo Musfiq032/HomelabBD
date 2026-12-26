@@ -1,13 +1,14 @@
 from django.core.paginator import Paginator
-from django.db.models import Min
+from django.db.models import Count, Min, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, render
 
 from core.models import Status
-from orders.cart import Cart
+from orders.cart import Cart, setting_amount
 
 from .filters import SORTS, TOPICS, ServiceFilter
 from .models import Package, Service, ServiceGroup
+from .samples import SAMPLE_INFO
 from .search import search_q
 
 
@@ -54,13 +55,26 @@ def service_suggest(request):
 
 def service_detail(request, slug):
     service = get_object_or_404(Service.objects.active().select_related("group", "division"), slug=slug)
-    related = (Service.objects.active().filter(group=service.group).exclude(pk=service.pk)
-               .annotate(min_price=Min("prices__price"))[:4]) if service.group else []
+    on = Q(prices__lab__status=Status.ACTIVE)
+    related = (Service.objects.active().filter(group=service.group).exclude(pk=service.pk).select_related("group")
+               .annotate(min_price=Min("prices__price", filter=on), lab_count=Count("prices", filter=on))
+               .filter(lab_count__gt=0).order_by("-book_count", "name")[:4]) if service.group else []
+    collection, material = setting_amount("Collection charge", "200"), setting_amount("Material cost", "50")
+    prices = list(service.active_prices())
     return render(request, "catalog/service_detail.html", {
         "service": service,
-        "prices": list(service.active_prices()),
-        "packages": service.packages.filter(status=Status.ACTIVE).select_related("lab")[:3],
+        "about": service.about(),
+        "sample": SAMPLE_INFO[service.sample_tube],
+        "prices": prices,
+        "same_price": len({p.price for p in prices}) < 2,
+        "collection_charge": collection,
+        "material_cost": material,
+        "extra": collection + material,
+        "first_total": prices[0].price + collection + material if prices else None,
+        "packages": (service.packages.filter(status=Status.ACTIVE).select_related("lab")
+                     .prefetch_related("services")[:2]),
         "related": related,
+        "in_cart": Cart(request).service_ids(),
     })
 
 

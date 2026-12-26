@@ -39,6 +39,8 @@ def cart_add_service(request, service_id):
         lab_id = None
     cart = Cart(request)
     result = cart.add_service(service.pk, int(lab_id) if lab_id else None)
+    if request.POST.get("day"):
+        cart.set_day(request.POST["day"][:10])
     if result == "in_package":
         messages.info(request, f"{service.name} আপনার কার্টের প্যাকেজেই আছে, তাই আলাদা করে যোগ করা হয়নি।")
     else:
@@ -113,7 +115,8 @@ def checkout(request):
 
     user = request.user
     initial = {"patient_name": user.name, "contact_no": user.phone, "email": user.email,
-               "address": user.address, "gender": user.gender, "coupon_code": cart.data.get("coupon") or ""}
+               "address": user.address, "gender": user.gender, "coupon_code": cart.data.get("coupon") or "",
+               "sample_collection_date": cart.day}
     form = CheckoutForm(request.POST or None, initial=initial)
     report_mode = request.POST.get("report_mode", Order.ReportMode.SOFT)
     summary = cart.summary(report_mode=report_mode)

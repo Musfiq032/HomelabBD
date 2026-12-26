@@ -1,4 +1,4 @@
-// "সব টেস্ট" পেজ: ফিল্টার বাছলেই ফল বদলায়, গ্রিড বা তালিকা, এক চাপে কার্টে যোগ।
+// "সব টেস্ট" পেজ: ফিল্টার বাছলেই ফল বদলায়, গ্রিড বা তালিকা।
 // জাভাস্ক্রিপ্ট বন্ধ থাকলে একই ফর্ম "দেখুন" বাটনে সাধারণভাবে কাজ করে।
 (function () {
   var form = document.getElementById("facets"), body = document.body;
@@ -119,31 +119,4 @@
   document.querySelector("[data-facets-close]").addEventListener("click", function () { sheet(false); });
   document.getElementById("facets-panel").addEventListener("click", function (e) { if (e.target === e.currentTarget && body.classList.contains("facets-shown")) sheet(false); });
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && body.classList.contains("facets-shown")) sheet(false); });
-
-  // ---- এক চাপে কার্টে যোগ, পেজ না ছেড়ে
-  results.addEventListener("submit", function (e) {
-    var f = e.target.closest("[data-quick-add]");
-    if (!f) return;
-    e.preventDefault(); e.stopPropagation();
-    var button = f.querySelector("button");
-    button.disabled = true;
-    fetch(f.getAttribute("action"), {method: "POST", body: new FormData(f)}).then(function (r) { if (!r.ok) throw r; return r.text(); }).then(function (html) {
-      var doc = new DOMParser().parseFromString(html, "text/html");
-      var link = document.querySelector(".header-actions .cart-link"), fresh = doc.querySelector(".header-actions .cart-link");
-      if (link && fresh) link.innerHTML = fresh.innerHTML;
-      var done = document.createElement("a");
-      done.className = "tcard-in"; done.href = link ? link.getAttribute("href") : "/cart/"; done.textContent = "কার্টে আছে";
-      f.replaceWith(done);
-      done.focus({preventScroll: true});
-      var text = Array.prototype.map.call(doc.querySelectorAll(".messages li"), function (m) { return m.textContent; }).join(" ");
-      if (text) say(text);
-    }).catch(function () { button.disabled = false; f.submit(); });
-  });
-  function say(text) {
-    document.querySelectorAll(".toast").forEach(function (t) { t.remove(); });
-    var t = document.createElement("div");
-    t.className = "toast"; t.setAttribute("role", "status"); t.textContent = text;
-    body.appendChild(t);
-    setTimeout(function () { t.remove(); }, 3500);
-  }
 })();
