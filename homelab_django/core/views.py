@@ -23,11 +23,23 @@ def home(request):
         "add": reverse("orders:cart_add_service", args=[s.pk]),
         "prices": [{"id": p.lab_id, "lab": p.lab.name, "price": int(p.price)} for p in s.active_prices()],
     } for s in popular]
-    # যেগুলোর দাম ল্যাবভেদে আলাদা সেগুলো আগে, নইলে তুলনার বারগুলো সমান দেখায়
+    # যেগুলোর দাম ল্যাবভেদে আলাদা সেগুলো আগে, নইলে তুলনা চোখে পড়ে না
     pairs = sorted(zip(popular, compare), key=lambda x: len({p["price"] for p in x[1]["prices"]}) < 2)
     popular, compare = [s for s, _ in pairs], [c for _, c in pairs]
+    # দামের ছক: সারিতে টেস্ট, কলামে ল্যাব। দাম আলাদা হলে সবচেয়ে কমটা চিহ্নিত থাকে
+    names = {p["id"]: p["lab"] for c in compare for p in c["prices"]}
+    table_labs = sorted(names.items(), key=lambda x: x[1])
+    price_table = []
+    for service, item in zip(popular, compare):
+        by_lab = {p["id"]: p["price"] for p in item["prices"]}
+        low = min(by_lab.values()) if len(set(by_lab.values())) > 1 else None
+        price_table.append({"service": service, "add": item["add"], "cells": [
+            {"id": pk, "lab": lab, "price": by_lab.get(pk), "low": low is not None and by_lab.get(pk) == low}
+            for pk, lab in table_labs]})
     context = {
         "compare": compare,
+        "table_labs": [lab for _, lab in table_labs],
+        "price_table": price_table,
         "collection_charge": setting_amount("Collection charge", "200"),
         "material_cost": setting_amount("Material cost", "50"),
         "banners": Banner.objects.active(),

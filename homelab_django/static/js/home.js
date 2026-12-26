@@ -1,4 +1,4 @@
-// হোম পেজ: নমুনার যাত্রা (স্ক্রলের সাথে), ল্যাবভেদে দাম, প্যাকেজ রেল।
+// হোম পেজ: নমুনার যাত্রা (স্ক্রলের সাথে), বুকিং স্লিপ, প্রশ্নোত্তর।
 (function () {
   var calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var BN = "০১২৩৪৫৬৭৮৯";
@@ -15,9 +15,11 @@
     var book = $("screen-book"), report = $("screen-report"), pulse = $("pulse"), box = $("box"), liquid = $("liquid");
     var wheels = root.querySelectorAll("[data-wheel]");
     var wheelAt = Array.prototype.map.call(wheels, function (w) { return w.getAttribute("transform"); });
-    var steps = $("steps").children, bars = $("bar").children;
+    var steps = $("steps").children;
     var roadLen = road.getTotalLength(), arcLen = arc.getTotalLength();
     var START = 440, HOME = 930, LAB = 1745;  // রাস্তার শুরু থেকে দূরত্ব: বাইরে, বাসার দরজা, ল্যাবের সামনে
+
+    var CUTS = [0, .2, .52, .76, 1];  // চার ধাপের সীমা
 
     function clamp(v) { return Math.max(0, Math.min(1, v)); }
     function part(p, a, b) { return clamp((p - a) / (b - a)); }
@@ -55,10 +57,9 @@
       phone.setAttribute("transform", "translate(640 " + (300 - hop * 10) + ")");
       camera(p, a);
       // লেখা ও অগ্রগতি
-      var cuts = [0, .2, .52, .76, 1], now = p < cuts[1] ? 0 : p < cuts[2] ? 1 : p < cuts[3] ? 2 : 3;
+      var cuts = CUTS, now = p < cuts[1] ? 0 : p < cuts[2] ? 1 : p < cuts[3] ? 2 : 3;
       for (var i = 0; i < 4; i++) {
         steps[i].classList.toggle("on", i === now);
-        bars[i].style.setProperty("--p", part(p, cuts[i], cuts[i + 1]));
       }
     }
 
@@ -80,8 +81,13 @@
     root.classList.add("is-live");
     var shown = -1, running = false, visible = false;
     function target() {
-      var r = root.getBoundingClientRect();
-      return clamp(-r.top / (r.height - window.innerHeight));
+      // যে ধাপের লেখা পর্দার মাঝামাঝি, দৃশ্যও সেই ধাপে
+      var line = window.innerHeight * (window.innerWidth > 860 ? .55 : .72), p = 0;
+      for (var i = 0; i < 4; i++) {
+        var r = steps[i].getBoundingClientRect();
+        p += part(line, r.top, r.bottom) * (CUTS[i + 1] - CUTS[i]);
+      }
+      return p;
     }
     function frame() {
       var t = target();
@@ -97,86 +103,37 @@
     draw(target());
   }
 
-  // ---------------------------------------------------------------- ল্যাবভেদে দাম
-  var dataEl = document.getElementById("compare-data");
-  if (dataEl) {
-    var data = JSON.parse(dataEl.textContent);
-    var list = document.querySelector("[data-compare-list]"), panel = document.querySelector("[data-compare-panel]");
-    var barsBox = panel.querySelector("[data-bars]");
-
-    var fill = function (item) {
-      var max = Math.max.apply(null, item.prices.map(function (p) { return p.price; }));
-      barsBox.innerHTML = "";
+  // ---------------------------------------------------------------- বুকিং স্লিপ: টেস্ট ও ল্যাব বাছলে মোট খরচ
+  var slip = document.querySelector("[data-slip]");
+  if (slip) {
+    var data = JSON.parse(document.getElementById("compare-data").textContent);
+    var labs = slip.querySelector("[data-labs]"), total = slip.querySelector("[data-total]");
+    var sum = function () {
+      total.textContent = "৳" + (Number(labs.querySelector("input:checked").dataset.price) + Number(slip.dataset.extra));
+    };
+    slip.querySelector("[data-pick]").addEventListener("change", function () {
+      var item = data[this.value];
+      slip.action = item.add;
+      slip.querySelector("[data-meta]").textContent = (item.sample ? "নমুনা: " + item.sample + "। " : "") + "রিপোর্ট " + bn(item.days) + " দিনে।";
+      labs.innerHTML = "";
       item.prices.forEach(function (p, i) {
-        var label = document.createElement("label"), left = document.createElement("span");
-        var radio = document.createElement("input"), price = document.createElement("strong");
-        label.className = "lab-bar";
-        label.style.setProperty("--w", p.price / max * 100 + "%");
-        label.style.setProperty("--i", i);
-        radio.type = "radio"; radio.name = "lab"; radio.value = p.id; radio.checked = i === 0;
-        left.appendChild(radio);
-        left.appendChild(document.createTextNode(p.lab));
-        price.textContent = "৳" + p.price;
-        label.appendChild(left); label.appendChild(price);
-        barsBox.appendChild(label);
+        var label = document.createElement("label"), radio = document.createElement("input"), name = document.createElement("span"), price = document.createElement("strong");
+        radio.type = "radio"; radio.name = "lab"; radio.value = p.id; radio.checked = i === 0; radio.dataset.price = p.price;
+        name.textContent = p.lab; price.textContent = "৳" + p.price;
+        label.append(radio, name, price); labs.appendChild(label);
       });
-      panel.action = item.add;
-      panel.querySelector("[data-name]").textContent = item.name;
-      panel.querySelector("[data-meta]").textContent = (item.sample ? "নমুনা: " + item.sample + "। " : "") + "রিপোর্ট " + bn(item.days) + " দিনে।";
-      panel.querySelector("[data-link]").href = item.url;
-    };
-    list.addEventListener("click", function (e) {
-      var a = e.target.closest("a");
-      if (!a || e.ctrlKey || e.metaKey) return;
-      e.preventDefault();
-      list.querySelectorAll("a").forEach(function (x) { x.classList.toggle("on", x === a); x.removeAttribute("aria-current"); });
-      a.setAttribute("aria-current", "true");
-      list.scrollTo({left: a.offsetLeft - list.offsetLeft - 20, behavior: calm ? "auto" : "smooth"});
-      fill(data[a.dataset.index]);
+      sum();
     });
-    // বারগুলো চোখে পড়ার পর বাড়ে
-    new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); fill(data[0]); } }, {threshold: .35}).observe(panel);
+    labs.addEventListener("change", sum);
+    slip.querySelector("[data-total-row]").hidden = false;
+    sum();
   }
 
-  // ---------------------------------------------------------------- প্যাকেজ রেল
-  var track = document.querySelector("[data-rail-track]");
-  if (track) {
-    var buttons = document.querySelectorAll("[data-rail]");
-    var sync = function () {
-      buttons[0].disabled = track.scrollLeft < 8;
-      buttons[1].disabled = track.scrollLeft > track.scrollWidth - track.clientWidth - 8;
-    };
-    buttons.forEach(function (b) {
-      b.addEventListener("click", function () {
-        track.scrollBy({left: b.dataset.rail * (track.firstElementChild.offsetWidth + 20), behavior: calm ? "auto" : "smooth"});
-      });
-    });
-    track.addEventListener("scroll", sync, {passive: true});
-    sync();
-  }
-
-  // ---------------------------------------------------------------- ব্যানার: মাউসের সাথে গভীরতা
-  var hero = document.querySelector("[data-hero]");
-  if (hero && !calm && window.matchMedia("(hover: hover)").matches) {
-    var layers = hero.querySelectorAll("[data-depth]");
-    hero.addEventListener("pointermove", function (e) {
-      var x = e.clientX / window.innerWidth - .5, y = e.clientY / window.innerHeight - .5;
-      layers.forEach(function (l) { l.style.transform = "translate(" + -x * l.dataset.depth * 2 + "px," + -y * l.dataset.depth * .6 + "px)"; });
-    });
-  }
-
-  // ---------------------------------------------------------------- প্রশ্ন খুললে পাশের ইনফোগ্রাফিক বদলায়
-  var faq = document.querySelector("[data-faq]");
-  if (faq) {
-    var items = faq.querySelectorAll("details"), panels = document.querySelectorAll("[data-panel]");
-    items.forEach(function (d) {
-      d.addEventListener("toggle", function () {
-        if (!d.open) return;
-        items.forEach(function (o) { if (o !== d) o.open = false; });
-        panels.forEach(function (p) { p.classList.toggle("on", p.dataset.panel === d.dataset.info); });
-      });
-    });
-  }
+  // ---------------------------------------------------------------- একবারে একটি প্রশ্ন খোলা থাকে
+  var items = document.querySelectorAll("[data-faq] details");
+  items.forEach(function (d) {
+    d.addEventListener("toggle", function () { if (d.open) items.forEach(function (o) { if (o !== d) o.open = false; }); });
+  });
 
   // ---------------------------------------------------------------- একবার দেখা গেলে চালু হওয়া অংশ
   var seen = new IntersectionObserver(function (entries) {

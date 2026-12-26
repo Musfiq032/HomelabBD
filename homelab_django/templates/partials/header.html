@@ -1,11 +1,24 @@
 {% load static brand %}
 {% with url_name=request.resolver_match.url_name ns=request.resolver_match.namespace %}
-<header class="site-header at-top" data-header>
+<header class="site-header" data-header>
   <div class="wrap">
     <a class="brand" href="{% url 'core:home' %}" aria-label="{{ brand_name }}, হোম পেজ">
-      <img class="logo-color" src="{% static 'img/logo.svg' %}" alt="{{ brand_name }}" width="176" height="40">
-      <img class="logo-reverse" src="{% static 'img/logo-reverse.svg' %}" alt="" width="176" height="40">
+      <img src="{% static 'img/logo.svg' %}" alt="{{ brand_name }}" width="176" height="40">
     </a>
+    {% if ns != "staff" and ns != "finance" and ns != "hr" and ns != "marketing" %}
+    <form class="search head-search" action="{% url 'catalog:service_list' %}" method="get" role="search" data-suggest-box>
+      {% include "partials/icon.html" with n="search" %}
+      <input type="search" name="q" placeholder="টেস্টের নাম, যেমন CBC" aria-label="টেস্ট খুঁজুন" autocomplete="off">
+      <button class="btn btn-primary" type="submit">খুঁজুন</button>
+    </form>
+    {% endif %}
+    <div class="header-actions">
+      <a class="header-phone" href="tel:{{ site_phone|cut:'-' }}">{% include "partials/icon.html" with n="phone" %}<span>{{ site_phone }}</span></a>
+      <a class="cart-link" href="{% url 'orders:cart' %}" aria-label="কার্ট{% if cart_count %}, {{ cart_count|bn }}টি আইটেম{% endif %}">{% include "partials/icon.html" with n="cart" %}{% if cart_count %}<span class="count">{{ cart_count }}</span>{% endif %}</a>
+      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="main-nav" aria-label="মেনু"><i></i><i></i></button>
+    </div>
+  </div>
+  <div class="nav-row">
     <nav class="nav" id="main-nav" aria-label="প্রধান মেনু">
       <a href="{% url 'catalog:service_list' %}" class="{% if url_name == 'service_list' or url_name == 'service_detail' %}active{% endif %}">টেস্ট</a>
       <a href="{% url 'catalog:package_list' %}" class="{% if url_name == 'package_list' or url_name == 'package_detail' %}active{% endif %}">প্যাকেজ</a>
@@ -21,11 +34,6 @@
         <a href="{% url 'accounts:login' %}" class="{% if url_name == 'login' %}active{% endif %}">লগইন</a>
       {% endif %}
     </nav>
-    <div class="header-actions">
-      <a class="header-phone" href="tel:{{ site_phone|cut:'-' }}">{% include "partials/icon.html" with n="phone" %}<span>{{ site_phone }}</span></a>
-      <a class="cart-link" href="{% url 'orders:cart' %}" aria-label="কার্ট{% if cart_count %}, {{ cart_count|bn }}টি আইটেম{% endif %}">{% include "partials/icon.html" with n="cart" %}{% if cart_count %}<span class="count">{{ cart_count }}</span>{% endif %}</a>
-      <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="main-nav" aria-label="মেনু"><i></i><i></i></button>
-    </div>
   </div>
 </header>
 {% if ns != "staff" and ns != "finance" and ns != "hr" and ns != "marketing" %}

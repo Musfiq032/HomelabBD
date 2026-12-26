@@ -65,6 +65,16 @@ class CatalogueViewTests(TestCase):
         self.assertEqual((first["name"], [p["price"] for p in first["prices"]]), ("RBS", [200, 350]))
         self.assertNotContains(r, "98765")
 
+    def test_home_price_table_marks_lowest_price(self):
+        other = Lab.objects.create(code="L2", name="Other Lab")
+        LabPrice.objects.create(service=self.sugar, lab=other, price=350, b2b_price=300)
+        r = self.client.get(reverse("core:home"))
+        self.assertEqual(r.context["table_labs"], ["Other Lab", "Test Lab"])
+        rows = {row["service"].name: [(c["price"], c["low"]) for c in row["cells"]] for row in r.context["price_table"]}
+        self.assertEqual(rows["RBS"], [(350, False), (200, True)])
+        self.assertEqual(rows["CBC"][0], (None, False))  # এই ল্যাবে দাম নেই, শুধু এক দাম হলে দাগও নেই
+        self.assertFalse(rows["CBC"][1][1])
+
     def test_inactive_service_is_hidden(self):
         self.sugar.status = "deactive"
         self.sugar.save()

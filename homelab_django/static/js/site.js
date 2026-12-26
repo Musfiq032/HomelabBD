@@ -16,12 +16,10 @@
     });
   }
 
-  // ---- হেডার: নিচে নামলে সরে যায়, ওপরে উঠলে ফেরে; হোমের হিরোর ওপর নেভি থাকে
+  // ---- হেডার: নিচে নামলে সরে যায়, ওপরে উঠলে ফেরে (ফোনে সার্চটুকু থেকে যায়)
   var last = window.scrollY;
-  var hero = document.querySelector("[data-hero]");
   function onScroll() {
     var y = window.scrollY;
-    if (hero) header.classList.toggle("at-top", y < hero.offsetHeight - header.offsetHeight);
     if (Math.abs(y - last) < 6) return;
     header.classList.toggle("is-hidden", y > last && y > 160 && !header.contains(document.activeElement));
     last = y;
