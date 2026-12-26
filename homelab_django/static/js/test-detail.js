@@ -1,4 +1,4 @@
-// টেস্টের বিস্তারিত পেজ: ল্যাব বাছলে মোট খরচ, দিন বাছলে রিপোর্টের তারিখ, মোবাইলে নিচের বুকিং বার।
+// টেস্ট ও প্যাকেজের বিস্তারিত পেজ: ল্যাব বাছলে মোট খরচ, দিন বাছলে রিপোর্টের তারিখ, মোবাইলে নিচের বুকিং বার।
 (function () {
   var form = document.querySelector("[data-book]"), when = document.querySelector("[data-when]");
   function bn(n) { return String(n).replace(/\d/g, function (d) { return "০১২৩৪৫৬৭৮৯"[d]; }); }
@@ -15,7 +15,7 @@
       var lab = document.querySelector("[data-lab-now]");
       if (lab) lab.textContent = e.target.dataset.labName;
     });
-    var bar = document.querySelector("[data-book-bar]"), button = form.querySelector("button[name=then]");
+    var bar = document.querySelector("[data-book-bar]"), button = form.querySelector("button[type=submit]");
     if (bar && button) new IntersectionObserver(function (e) { bar.classList.toggle("on", !e[0].isIntersecting); }).observe(button);
   }
 
@@ -48,4 +48,17 @@
     track.classList.remove("go");
     new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); replay(track, "go"); } }, {threshold: .6}).observe(track);
   }
+
+  // ---- লম্বা বিবরণ ভাঁজ করা, আর সাশ্রয়ের বার চোখে পড়লে বাড়া
+  var clip = document.querySelector("[data-clip]");
+  if (clip && clip.scrollHeight > 250) {
+    var more = document.createElement("button");
+    more.type = "button"; more.className = "facet-more"; more.textContent = "পুরোটা পড়ুন";
+    clip.classList.add("shut");
+    clip.after(more);
+    more.addEventListener("click", function () { more.textContent = clip.classList.toggle("shut") ? "পুরোটা পড়ুন" : "কম দেখুন"; });
+  }
+  document.querySelectorAll("[data-seen]").forEach(function (el) {
+    new IntersectionObserver(function (e, o) { if (e[0].isIntersecting) { o.disconnect(); el.classList.add("go"); } }, {threshold: .5}).observe(el);
+  });
 })();

@@ -1,4 +1,4 @@
-// "সব টেস্ট" পেজ: ফিল্টার বাছলেই ফল বদলায়, গ্রিড বা তালিকা।
+// টেস্ট ও প্যাকেজের তালিকা: ফিল্টার বাছলেই ফল বদলায়, গ্রিড বা তালিকা।
 // জাভাস্ক্রিপ্ট বন্ধ থাকলে একই ফর্ম "দেখুন" বাটনে সাধারণভাবে কাজ করে।
 (function () {
   var form = document.getElementById("facets"), body = document.body;
@@ -9,7 +9,7 @@
 
   // ---- গ্রিড বা তালিকা: পছন্দটি ব্রাউজারে মনে থাকে
   var view = "grid";
-  try { view = localStorage.getItem("tests-view") || "grid"; } catch (e) {}
+  if (document.querySelector("[data-view]")) try { view = localStorage.getItem("tests-view") || "grid"; } catch (e) {}
   function dress() {
     var box = results.querySelector(".tests");
     if (box) {
@@ -57,8 +57,7 @@
       li.className = n.className;
       li.querySelector("small").textContent = n.querySelector("small").textContent;
     });
-    var groups = form.querySelectorAll("[name=group]:checked");
-    document.querySelectorAll("[data-topic]").forEach(function (a) { a.classList.toggle("on", groups.length === 1 && groups[0].value === a.dataset.topic); });
+    document.querySelectorAll("[data-topic]").forEach(function (a) { var groups = form.querySelectorAll("[name=" + a.dataset.name + "]:checked"); a.classList.toggle("on", groups.length === 1 && groups[0].value === a.dataset.topic); });
     results.classList.remove("is-busy");
     dress();
   }

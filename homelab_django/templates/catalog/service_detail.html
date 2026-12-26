@@ -28,16 +28,7 @@
     </section>
     {% endif %}
 
-    <section id="when" data-when data-days="{{ service.report_days }}">
-      <h2>কবে রিপোর্ট পাবেন</h2>
-      <fieldset class="td-days" data-day-list hidden><legend>কবে নমুনা দিতে চান? একটি দিন বাছুন।</legend></fieldset>
-      <ol class="td-track" data-track>
-        <li style="--i:0"><i>{% include "partials/icon.html" with n="drop" %}</i><strong>নমুনা দেওয়া</strong><span data-from>আপনার বাসায়</span></li>
-        <li style="--i:1"><i>{% include "partials/icon.html" with n="tube" %}</i><strong>ল্যাবে পরীক্ষা</strong><span>{{ service.report_days|bn }} দিন</span></li>
-        <li style="--i:2"><i>{% include "partials/icon.html" with n="report" %}</i><strong>রিপোর্ট</strong><span data-to aria-live="polite">অনলাইনে</span></li>
-      </ol>
-      <p class="td-note">তারিখটি সম্ভাব্য। অর্ডার করার সময় তারিখ ও সময় চূড়ান্ত করবেন।</p>
-    </section>
+    {% include "partials/when.html" with days=service.report_days %}
 
     <section id="sample">
       <h2>নমুনা কীভাবে নেওয়া হয়</h2>
@@ -63,14 +54,7 @@
     </section>
     {% endif %}
 
-    <section id="faq">
-      <h2>আরও যা জানতে চান</h2>
-      <div class="faq">
-        <details name="td-faq"><summary>রিপোর্ট কীভাবে পাব?</summary><p>অনলাইনে অর্ডার আইডি ও মোবাইল নম্বর দিয়ে, অথবা হার্ড কপি হাতে।</p></details>
-        <details name="td-faq"><summary>কীভাবে পেমেন্ট করব?</summary><p>নগদ, বিকাশ বা রকেটে। নমুনা নেওয়ার সময় পরিশোধ করতে পারবেন।</p></details>
-        <details name="td-faq"><summary>আমার এলাকায় সেবা আছে?</summary><p>বর্তমানে ঢাকা শহরের বেশিরভাগ এলাকায়। আপনার এলাকা নিশ্চিত হতে কল করুন: <a href="tel:{{ site_phone|cut:'-' }}">{{ site_phone }}</a>।</p></details>
-      </div>
-    </section>
+    {% include "partials/book_faq.html" %}
   </div>
 
   <aside class="td-book" aria-label="বুকিং"><div class="paper">

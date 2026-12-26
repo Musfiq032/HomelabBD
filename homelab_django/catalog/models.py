@@ -219,6 +219,15 @@ class Package(TimeStampedModel):
         prices = {p.service_id: p for p in LabPrice.objects.filter(lab=self.lab, service__in=self.services.all())}
         return [(s, prices.get(s.id)) for s in self.services.all()]
 
+    def for_card(self):
+        """কার্ডের জন্য একবারে হিসাব করে রাখে: tests, tubes, regular, now, saving, days।"""
+        self.tests = list(self.services.all())
+        self.tubes = list(dict.fromkeys(s.sample_tube for s in self.tests if s.sample_tube))
+        self.regular, self.now = self.regular_price, self.price
+        self.saving = self.regular - self.now
+        self.days = max([s.report_days for s in self.tests], default=1)
+        return self
+
     @property
     def regular_price(self):
         total = LabPrice.objects.filter(lab=self.lab, service__in=self.services.all()).aggregate(

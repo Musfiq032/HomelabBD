@@ -1,23 +1,27 @@
-{% extends "base.html" %}
+{% extends "catalog/_list.html" %}
+{% load brand static %}
 {% block title %}হেলথ চেকআপ প্যাকেজ{% endblock %}
-{% block content %}
-<div class="page-head"><div class="wrap">
-  <h1>হেলথ চেকআপ প্যাকেজ</h1>
-  <p>কয়েকটি টেস্ট একসাথে, একবার নমুনা দিয়েই।</p>
-</div></div>
-<section class="section section-mist">
-  <div class="wrap">
-    <div class="toolbar">
-      <a class="btn btn-sm {% if not selected_category %}btn-primary{% else %}btn-outline{% endif %}" href="{% url 'catalog:package_list' %}">সব</a>
-      {% for c in categories %}
-        <a class="btn btn-sm {% if selected_category == c.pk %}btn-primary{% else %}btn-outline{% endif %}" href="?category={{ c.pk }}">{{ c.name }}</a>
-      {% endfor %}
-    </div>
-    {% if packages %}
-      <div class="paper-grid">{% for p in packages %}{% include "partials/package_card.html" %}{% endfor %}</div>
-    {% else %}
-      <div class="empty"><p>এই ক্যাটাগরিতে এখন কোনো প্যাকেজ নেই।</p><a class="btn btn-primary" href="{% url 'catalog:package_list' %}">সব প্যাকেজ দেখুন</a></div>
-    {% endif %}
-  </div>
-</section>
+{% block heading %}{{ group_title|default:"হেলথ চেকআপ প্যাকেজ" }}{% endblock %}
+{% block placeholder %}প্যাকেজ বা টেস্টের নাম, যেমন ডেঙ্গু{% endblock %}
+{% block unit1 %}প্যাকেজ{% endblock %}
+{% block unit2 %}প্যাকেজ{% endblock %}
+{% block facets %}
+          {% include "partials/facet.html" with key="category" title="প্যাকেজের ধরন" options=facets.category type="checkbox" %}
+          {% include "partials/facet.html" with key="price" title="দাম" options=facets.price type="checkbox" %}
+          {% include "partials/facet.html" with key="lab" title="ল্যাব" options=facets.lab type="checkbox" %}
+          {% include "partials/facet.html" with key="topic" title="যে বিষয়ের টেস্ট আছে" options=facets.topic type="checkbox" %}
 {% endblock %}
+{% block cards %}
+        <div class="tests packs">{% for p in packages %}{% include "partials/pack_card.html" %}{% endfor %}</div>
+{% endblock %}
+{% block after %}
+{% if compare|length > 1 %}
+<section class="section section-mist versus" data-versus hidden aria-labelledby="versus-title"><div class="wrap">
+  <h2 id="versus-title">পাশাপাশি মিলিয়ে দেখুন</h2>
+  <p class="muted">দুটি প্যাকেজ বাছুন, কোনটিতে কোন টেস্ট আছে দেখা যাবে।</p>
+  <div class="versus-scroll"><table class="versus-table"><thead data-versus-head></thead><tbody data-versus-body></tbody></table></div>
+</div></section>
+{{ compare|json_script:"versus-data" }}
+{% endif %}
+{% endblock %}
+{% block more_scripts %}<script src="{% static 'js/packages.js' %}" defer></script>{% endblock %}

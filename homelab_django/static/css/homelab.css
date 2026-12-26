@@ -287,6 +287,37 @@ label { display: block; font-weight: 500; margin-bottom: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { .td-art, .td-track li::after, .td-track i, .td-total { animation: none !important; } }
 
+/* ---------- প্যাকেজ: কার্ড, তুলনা, বিস্তারিত ---------- */
+.rack { display: flex; justify-content: flex-end; gap: 5px; }
+.tests.packs { grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); }
+.tcard.pcard { padding: 22px 22px 18px; } .pcard .tcard-art.rack { width: auto; height: auto; } .rack-tube { width: 28px; height: 71px; }
+.tcard.pcard .tcard-group { margin-right: 145px; min-height: 1.4em; } .tcard.pcard h3 { font-size: 1.25rem; margin-right: 145px; min-height: 2.76em; } .tcard.pcard .tcard-facts { margin-right: 0; margin-bottom: 10px; }
+.pcard-tests { list-style: none; padding: 0; margin: 0 0 18px; } .pcard-tests li { padding: 6px 0 6px 24px; position: relative; font-size: .98rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pcard-tests li::before { content: ""; position: absolute; left: 3px; top: 13px; width: 11px; height: 6px; border: solid var(--teal); border-width: 0 0 2.5px 2.5px; transform: rotate(-45deg); }
+.pcard-tests .more { color: var(--slate); } .pcard-tests .more::before { content: "+"; border: 0; transform: none; width: auto; height: auto; top: 5px; color: var(--teal); font-weight: 600; }
+.pcard .price { font-size: 1.5rem; } .price small.pcard-save, .pcard-save { color: #0B6B47; font-weight: 600; }
+.versus h2 { margin-bottom: 4px; } .versus-scroll { overflow-x: auto; margin-top: 24px; }
+.versus-table { width: 100%; border-collapse: collapse; background: #fff; border-radius: var(--radius-lg); overflow: hidden; table-layout: fixed; }
+.versus-table :is(th, td) { padding: 12px 20px; text-align: center; border-bottom: 1px solid var(--line); font-weight: 400; } .versus-table tbody th { text-align: left; color: var(--slate); overflow-wrap: anywhere; }
+.versus-table thead :is(th, td) { background: var(--navy); padding-block: 16px; } .versus-table select { font-weight: 600; text-overflow: ellipsis; }
+.versus-table .big strong { font-size: 1.5rem; } .versus-table .diff { background: #F3FAF8; } .versus-table tr:last-child > * { border: 0; padding-block: 18px; }
+.versus-table .yes { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--deep-teal); color: #fff; font-weight: 700; } .versus-table .no { color: #8596A6; }
+.td-title.has-rack { padding-right: 250px; } .td-art.rack { width: auto; height: auto; gap: 10px; } .td-art .rack-tube { width: 46px; height: 117px; }
+.td-clip { font-size: clamp(1.05rem, 1.5vw, 1.15rem); max-width: 42em; } .td-clip p { margin: 0; } .td-clip.shut { max-height: 170px; overflow: hidden; mask-image: linear-gradient(#000 55%, transparent); -webkit-mask-image: linear-gradient(#000 55%, transparent); } .td-clip + .facet-more { padding: 10px 0 0; }
+.td-main .pd-tests summary { justify-content: flex-start; gap: 14px; padding: 12px 0; } .pd-tube { flex: none; width: 24px; height: 52px; }
+.pd-tests summary span { flex: 1; min-width: 0; line-height: 1.4; } .pd-tests summary strong { font-weight: 600; } .pd-tests summary small { display: block; color: var(--slate); font-weight: 400; font-size: .92rem; } .pd-tests summary b { font-weight: 500; color: var(--slate); }
+.pd-more { padding: 2px 30px 20px 38px; } .pd-more p { margin: 0 0 10px; } .pd-more p strong { display: block; color: var(--deep-teal); font-size: .95rem; } .pd-more a { font-weight: 600; }
+.pd-save { margin-top: 30px; background: var(--mist); border-radius: var(--radius-lg); padding: 24px; } .pd-save p { margin: 0; }
+.pd-bar { position: relative; width: var(--w); min-width: 220px; display: flex; justify-content: space-between; gap: 12px; background: #C9D6DC; padding: 12px 16px; border-radius: 6px; margin-bottom: 10px !important; transform-origin: left; }
+.pd-bar.now { background: var(--deep-teal); color: #fff; } .js .pd-save.go .pd-bar { animation: bar .9s var(--ease) both; } .pd-save.go .now { animation-delay: .35s; }
+.pd-gain { font-size: 1.1rem; padding-top: 6px; } .pd-gain strong { font-size: 1.5rem; color: #0B6B47; }
+.pd-samples { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; } .pd-samples article { display: flex; gap: 20px; background: var(--mist); border-radius: var(--radius-lg); padding: 0 20px; overflow: hidden; }
+.pd-big { flex: none; width: 52px; height: 133px; } .pd-samples article > div { padding: 20px 0; } .pd-samples h3 { margin: 0; } .pd-samples p { margin: 0 0 6px; line-height: 1.5; } .pd-samples .muted { font-size: .92rem; }
+.pd-price { font-size: 2.3rem; line-height: 1.2; } .pd-price del { font-size: 1.1rem; } .pd-price em { font-style: normal; font-size: .95rem; font-weight: 600; background: #CDEFE0; color: #0B5B3D; border-radius: 4px; padding: 3px 9px; vertical-align: middle; }
+.pd-lab { margin: 6px 0 4px; }
+@media (max-width: 960px) { .td-title.has-rack { padding-right: 0; padding-top: 84px; } .td-art.rack { right: auto; left: 0; } .td-art .rack-tube { width: 36px; height: 92px; } }
+@media (max-width: 600px) { .versus-table :is(th, td) { padding-inline: 10px; } .versus-table :is(thead td, tbody th) { width: 34%; } .versus-table thead :is(th, td) { padding-inline: 4px; } .versus-table select { padding: 10px 6px; font-size: .9rem; } .versus-table .btn { padding-inline: 8px; } .pd-more { padding-left: 0; padding-right: 0; } }
+
 /* ---------- সব টেস্টের পেজ: বিষয়, ফিল্টার, কার্ডের গ্রিড ---------- */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .tests-head { padding: clamp(32px, 4.5vw, 56px) 0 clamp(24px, 3vw, 36px); }
@@ -314,7 +345,7 @@ html:not(.js) .view-toggle, .facets-open, .facets-close, .js .facets-foot { disp
 /* কার্ড: ওপর থেকে নমুনার টিউব ঝোলে, ঢাকনার রঙ নমুনা অনুযায়ী */
 .tests { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 262px), 1fr)); gap: 18px; }
 [data-results] { transition: opacity .2s; } [data-results].is-busy { opacity: .45; }
-.tcard, .td { --cap: #B9C9CE; --fluid: #B4303C; }
+.tcard, .td, .s-none { --cap: #B9C9CE; --fluid: #B4303C; }
 .tcard { position: relative; display: flex; flex-direction: column; min-height: 236px; padding: 20px 20px 18px; background: #fff; border: 1.5px solid var(--line); border-radius: var(--radius-lg); transition: border-color .25s, box-shadow .35s var(--ease), transform .35s var(--ease); animation: card-in .45s var(--ease) both; animation-delay: calc(var(--i, 0) * 22ms); }
 @keyframes card-in { from { opacity: 0; translate: 0 14px; } }
 .tcard:hover, .tcard:focus-within { border-color: var(--teal); box-shadow: var(--shadow); transform: translateY(-3px); }
@@ -379,7 +410,7 @@ html:not(.js) .view-toggle, .facets-open, .facets-close, .js .facets-foot { disp
   .facet label { padding: 9px 4px; }
 }
 @media (max-width: 720px) {
-  .tests-bar { flex-wrap: wrap; gap: 10px; } .tests-count { flex: 1 0 60%; }
+  .tests-bar { flex-wrap: wrap; gap: 10px; } .tests-count { flex: 1 0 60%; } .tests-bar:not(:has(.view-toggle)) .tests-count { flex-basis: 100%; }
   .tests-bar .view-toggle { order: 1; } .tests-bar .facets-open { order: 2; } .tests-bar .tests-sort { order: 3; flex: 1; } .tests-sort span { display: none; } .tests-sort select { width: 100%; }
   .is-list .tcard { grid-template-columns: 26px minmax(0, 1fr); } .is-list .tcard-foot { grid-column: 2; grid-row: auto; padding-top: 8px; } .is-list .tcard-foot .price small { display: inline; }
 }

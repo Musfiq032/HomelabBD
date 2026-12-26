@@ -1,66 +1,27 @@
-{% extends "base.html" %}
-{% load brand static %}
+{% extends "catalog/_list.html" %}
+{% load brand %}
 {% block title %}{{ group_title|default:"সব" }} টেস্ট{% endblock %}
-{% block content %}
-{% include "partials/sample_art.html" %}
-<div class="page-head tests-head"><div class="wrap">
-  <h1 data-live="title">{{ group_title|default:"সব ডায়াগনস্টিক টেস্ট" }}</h1>
-  <div class="search" role="search" data-suggest-box>
-    {% include "partials/icon.html" with n="search" %}
-    <input type="search" name="q" form="facets" value="{{ q }}" placeholder="টেস্টের নাম, যেমন CBC বা থাইরয়েড" aria-label="টেস্ট খুঁজুন" autocomplete="off">
-    <button class="btn btn-primary" type="submit" form="facets">খুঁজুন</button>
-  </div>
-  {% if topics %}
-  <nav class="topics" aria-label="জনপ্রিয় বিষয়">
-    {% for t in topics %}<a href="{% url 'catalog:service_list' %}?group={{ t.value }}" data-topic="{{ t.value }}"{% if t.on %} class="on" aria-current="true"{% endif %}>{% include "partials/topic_icon.html" with n=t.icon %}{{ t.label }}</a>{% endfor %}
-  </nav>
-  {% endif %}
-</div></div>
-<section class="section tests-section">
-  <div class="wrap tests-layout">
-    <aside class="facets" id="facets-panel" aria-label="ফিল্টার">
-      <form id="facets" method="get" action="{% url 'catalog:service_list' %}">
-        <div class="facets-top"><h2>ফিল্টার</h2><a href="{% url 'catalog:service_list' %}" data-reset>সব মুছুন</a><button type="button" class="facets-close" data-facets-close aria-label="ফিল্টার বন্ধ করুন">{% include "partials/icon.html" with n="x" %}</button></div>
-        <div class="facets-body">
+{% block heading %}{{ group_title|default:"সব ডায়াগনস্টিক টেস্ট" }}{% endblock %}
+{% block suggest %} data-suggest-box{% endblock %}
+{% block placeholder %}টেস্টের নাম, যেমন CBC বা থাইরয়েড{% endblock %}
+{% block unit1 %}টেস্ট{% endblock %}
+{% block unit2 %}টেস্ট{% endblock %}
+{% block facets %}
           {% include "partials/facet.html" with key="group" title="রোগ বা বিষয়" options=facets.group type="checkbox" %}
           {% include "partials/facet.html" with key="price" title="দাম" options=facets.price type="checkbox" %}
           {% include "partials/facet.html" with key="lab" title="ল্যাব" options=facets.lab type="checkbox" %}
           {% include "partials/facet.html" with key="days" title="রিপোর্টের সময়" options=facets.days type="radio" %}
           {% include "partials/facet.html" with key="sample" title="নমুনার ধরন" options=facets.sample type="checkbox" %}
-        </div>
-        <div class="facets-foot"><button class="btn btn-primary btn-block" type="submit" data-facets-apply><span data-live="apply">{{ total|bn }}টি টেস্ট দেখুন</span></button></div>
-      </form>
-      <div class="facets-rx"><p><strong>কোন টেস্ট লাগবে বুঝতে পারছেন না?</strong> প্রেসক্রিপশনের ছবি পাঠান, আমরা দেখে জানাব।</p><a class="btn btn-sm btn-navy" href="{% url 'orders:upload_prescription' %}">ছবি পাঠান</a></div>
-    </aside>
-    <div class="tests-main">
-      <div class="tests-bar">
-        <p class="tests-count" data-live="count" role="status"><strong>{{ total|bn }}টি</strong> টেস্ট</p>
-        <button class="btn btn-sm btn-outline facets-open" type="button" data-facets-open aria-controls="facets-panel" aria-expanded="false">ফিল্টার<span data-live="active">{% if chips %} ({{ chips|length|bn }}){% endif %}</span></button>
-        <label class="tests-sort"><span>সাজান</span><select name="sort" form="facets">{% for v, label in sorts %}<option value="{{ v }}"{% if v == sort %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+{% endblock %}
+{% block toggle %}
         <div class="view-toggle" role="group" aria-label="দেখার ধরন">
           <button type="button" data-view="grid" aria-pressed="true" aria-label="গ্রিড"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button>
           <button type="button" data-view="list" aria-pressed="false" aria-label="তালিকা"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M4 5h16v3H4zM4 10.500h16v3H4zM4 16h16v3H4z"/></svg></button>
         </div>
-      </div>
-      <div class="tests-chips" data-live="chips">{% if chips %}{% for c in chips %}<a href="{% url 'catalog:service_list' %}{{ c.url }}" data-live-link>{{ c.label }}{% include "partials/icon.html" with n="x" %}<span class="sr">সরান</span></a>{% endfor %}<a class="clear" href="{% url 'catalog:service_list' %}" data-reset>সব মুছুন</a>{% endif %}</div>
-      <div data-live="results" data-results>
-      {% if page_obj.object_list %}
+{% endblock %}
+{% block cards %}
         <div class="tests">
           {% for s in page_obj %}{% include "partials/test_card.html" %}{% endfor %}
         </div>
         {% include "partials/pagination.html" %}
-      {% else %}
-        <div class="empty">
-          {% if chips %}<p>এই ফিল্টারে কোনো টেস্ট নেই। একটি ফিল্টার সরিয়ে দেখুন।</p>
-          <a class="btn btn-primary" href="{% url 'catalog:service_list' %}" data-reset>সব ফিল্টার মুছুন</a>
-          {% else %}<p>"{{ q }}" নামে কোনো টেস্ট পাওয়া যায়নি। বানান বদলে দেখুন, অথবা প্রেসক্রিপশনের ছবি পাঠান।</p>
-          <a class="btn btn-primary" href="{% url 'orders:upload_prescription' %}">প্রেসক্রিপশন দিন</a>{% endif %}
-          <a class="btn btn-outline" href="tel:{{ site_phone|cut:'-' }}">{{ site_phone }}</a>
-        </div>
-      {% endif %}
-      </div>
-    </div>
-  </div>
-</section>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/tests.js' %}" defer></script>{% endblock %}

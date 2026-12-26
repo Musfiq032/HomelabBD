@@ -1,13 +1,14 @@
 from django.core.paginator import Paginator
 from django.db.models import Count, Min, Q
-from django.http import JsonResponse
+from django.http import JsonResponse, QueryDict
 from django.shortcuts import get_object_or_404, render
+from django.urls import reverse
 
 from core.models import Status
 from orders.cart import Cart, setting_amount
 
-from .filters import SORTS, TOPICS, ServiceFilter
-from .models import Package, Service, ServiceGroup
+from .filters import PACKAGE_TOPICS, TOPICS, PackageFilter, ServiceFilter
+from .models import Package, Service
 from .samples import SAMPLE_INFO
 from .search import search_q
 
@@ -15,26 +16,14 @@ from .search import search_q
 def service_list(request):
     """সব টেস্ট: সার্চ (?q=), ফিল্টার (?group= ?lab= ?price= ?days= ?sample=) ও সাজানো (?sort=), প্রতি পেজে ২৪টি।"""
     f = ServiceFilter(request.GET)
-    facets = f.facets()
     page_obj = Paginator(f.results(), 24).get_page(request.GET.get("page"))
-    chosen = [g for g in facets["group"] if g["on"]]
-    by_name = {g["label"]: g["value"] for g in facets["group"]}
-    query = f.url()
     return render(request, "catalog/service_list.html", {
+        **f.context(TOPICS, "group"),
+        "list_url": reverse("catalog:service_list"),
         "page_obj": page_obj,
         "total": page_obj.paginator.count,
-        "facets": facets,
-        "chips": f.chips(facets),
-        "sorts": SORTS,
-        "sort": f.sort,
-        "q": f.q,
-        "group_title": chosen[0]["label"] if len(chosen) == 1 else "",
-        "topics": [{"value": by_name[name], "label": label, "icon": icon, "on": [by_name[name]] == f.on["group"]}
-                   for name, label, icon in TOPICS if name in by_name],
         "lab": f.on["lab"][0] if len(f.on["lab"]) == 1 else "",
         "in_cart": Cart(request).service_ids(),
-        "here": query if len(query) > 1 else "",
-        "querystring": query[1:] + "&" if len(query) > 1 else "",
     })
 
 
@@ -79,21 +68,40 @@ def service_detail(request, slug):
 
 
 def package_list(request):
-    category_id = request.GET.get("category", "")
-    packages = Package.objects.active().select_related("lab", "category").prefetch_related("services")
-    if category_id.isdigit():
-        packages = packages.filter(category_id=category_id)
-    categories = ServiceGroup.objects.filter(type=ServiceGroup.Type.PACKAGE, status=Status.ACTIVE)
+    """সব প্যাকেজ: সার্চ, ফিল্টার (?category= ?price= ?topic= ?lab=), সাজানো ও পাশাপাশি তুলনা।"""
+    f = PackageFilter(request.GET)
+    rows = f.results()
+    everything = PackageFilter(QueryDict("")).results()
     return render(request, "catalog/package_list.html", {
-        "packages": packages,
-        "categories": categories,
-        "selected_category": int(category_id) if category_id.isdigit() else None,
+        **f.context(PACKAGE_TOPICS, "category"),
+        "list_url": reverse("catalog:package_list"),
+        "packages": rows,
+        "total": len(rows),
+        "cart_package": Cart(request).data["package"],
+        # "পাশাপাশি মিলিয়ে দেখুন" অংশের জাভাস্ক্রিপ্ট এটি পড়ে
+        "compare": [{"id": p.pk, "name": p.name, "url": p.get_absolute_url(), "lab": p.lab.name, "price": int(p.now),
+                     "regular": int(p.regular), "days": p.days, "tests": [s.name for s in p.tests]} for p in everything],
     })
 
 
 def package_detail(request, slug):
-    package = get_object_or_404(Package.objects.active().select_related("lab", "category"), slug=slug)
+    package = get_object_or_404(Package.objects.active().select_related("lab", "category")
+                                .prefetch_related("services__group"), slug=slug).for_card()
+    collection, material = setting_amount("Collection charge", "200"), setting_amount("Material cost", "50")
+    others = (Package.objects.active().exclude(pk=package.pk).select_related("lab", "category")
+              .prefetch_related("services").order_by("-book_count", "name"))
+    others = sorted(others, key=lambda p: p.category_id != package.category_id)[:3]  # একই ধরনেরগুলো আগে
+    # কোন পাত্রে কোন কোন টেস্টের নমুনা
+    samples = [{"tube": tube, "kind": tests[0].sample_kind, "info": SAMPLE_INFO[tube], "tests": tests}
+               for tube, tests in ((t, [s for s in package.tests if s.sample_tube == t]) for t in package.tubes)]
     return render(request, "catalog/package_detail.html", {
         "package": package,
         "items": package.items_with_price(),
+        "samples": samples,
+        "fasting": [s.name for s in package.tests if s.needs_fasting],
+        "collection_charge": collection,
+        "material_cost": material,
+        "total": package.now + collection + material,
+        "others": [p.for_card() for p in others],
+        "cart_package": Cart(request).data["package"],
     })

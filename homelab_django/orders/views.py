@@ -63,8 +63,14 @@ def cart_remove_service(request, service_id):
 @require_POST
 def cart_add_package(request, package_id):
     package = get_object_or_404(Package.objects.active(), pk=package_id)
-    removed, lab_changed = Cart(request).set_package(package)
+    cart = Cart(request)
+    before = Package.objects.filter(pk=cart.data["package"]).exclude(pk=package.pk).first()
+    removed, lab_changed = cart.set_package(package)
+    if request.POST.get("day"):
+        cart.set_day(request.POST["day"][:10])
     messages.success(request, f"{package.name} কার্টে যোগ হয়েছে।")
+    if before:
+        messages.info(request, f"এক অর্ডারে একটি প্যাকেজ নেওয়া যায়, তাই আগের {before.name} সরিয়ে দেওয়া হয়েছে।")
     if removed:
         names = ", ".join(Service.objects.filter(pk__in=removed).order_by("name").values_list("name", flat=True))
         messages.info(request, f"{names} প্যাকেজেই আছে, তাই আলাদা লিস্ট থেকে সরিয়ে দেওয়া হয়েছে।")
