@@ -245,7 +245,8 @@ label { display: block; font-weight: 500; margin-bottom: 6px; }
 .detail { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 56px; align-items: start; }
 .detail aside { position: sticky; top: 96px; }
 .detail > aside.card, .auth-box { background: var(--mist); border: 0; border-radius: 0; padding: 30px 30px 40px; }
-@media (max-width: 900px) { .detail { grid-template-columns: minmax(0, 1fr); gap: 32px; } .detail aside { position: relative; top: 0; } }
+.detail > aside.card { position: sticky; }
+@media (max-width: 900px) { .detail > aside.card { position: relative; } .detail { grid-template-columns: minmax(0, 1fr); gap: 32px; } .detail aside { position: relative; top: 0; } }
 .booking h2 { font-size: 1.3rem; }
 .detail p + h2 { margin-top: 36px; }
 
