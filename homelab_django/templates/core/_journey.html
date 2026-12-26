@@ -1,16 +1,8 @@
 {% comment %}"আপনার নমুনার যাত্রা": স্ক্রল করলে সংগ্রাহক বাসায় আসেন, নমুনা ল্যাবে যায়, রিপোর্ট ফেরে।
    নড়াচড়ার হিসাব static/js/home.js-এ। জাভাস্ক্রিপ্ট বন্ধ বা "reduced motion" থাকলে চারটি ধাপ সাধারণ তালিকা হিসেবে দেখায়।{% endcomment %}
 <section class="journey" data-journey aria-labelledby="journey-title">
-  <div class="wrap">
-    <h2 id="journey-title">আপনার নমুনার যাত্রা</h2>
-    <div class="journey-cols">
-      <div class="journey-steps"><ol data-steps>
-        <li><h3>সময় বাছুন</h3><p>সকাল ৮টা থেকে রাত ৮টা, দুই ঘণ্টার যে সময়টা আপনার সুবিধা।</p></li>
-        <li><h3>সংগ্রাহক যাবেন বাসায়</h3><p>আপনার নিজের ঘরে বসেই নমুনা দিন। লাইন নেই, যানজট নেই।</p></li>
-        <li><h3>নমুনা যাবে ল্যাবে</h3><p>{% for l in labs|slice:":3" %}{{ l.name }}{% if not forloop.last %}, {% endif %}{% endfor %}: যেটি বেছেছেন, পরীক্ষা সেখানেই।</p></li>
-        <li><h3>রিপোর্ট ফিরবে আপনার কাছে</h3><p>ওয়েবসাইট থেকে ডাউনলোড করুন, চাইলে হার্ড কপিও নিন।</p></li>
-      </ol></div>
-      <div class="journey-stage"><svg class="scene" viewBox="150 130 1400 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true" data-scene>
+  <div class="journey-stage">
+    <svg class="scene" viewBox="150 130 1400 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true" data-scene>
       <defs>
         <linearGradient id="trail" gradientUnits="userSpaceOnUse" x1="450" y1="600" x2="1250" y2="430"><stop offset="0" stop-color="#0586CB"/><stop offset="1" stop-color="#2CC9B5"/></linearGradient>
         <g id="tree"><path stroke="#131E3C" stroke-width="7" stroke-linecap="round" d="M0 0V-62M0-30 14-46"/><path fill="#17B47C" d="M-34-74a26 26 0 0 1 10-46 30 30 0 0 1 56 6 25 25 0 0 1 2 46 28 28 0 0 1-34 8 28 28 0 0 1-34-14Z"/></g>
@@ -81,7 +73,17 @@
           <circle cx="90" cy="-76" r="5" fill="#FFE9A8" stroke="#131E3C" stroke-width="3"/>
         </g>
       </g>
-    </svg></div>
+    </svg>
+
+    <div class="journey-text">
+      <h2 id="journey-title">আপনার নমুনার যাত্রা</h2>
+      <ol data-steps>
+        <li><h3>সময় বাছুন</h3><p>সকাল ৮টা থেকে রাত ৮টা, দুই ঘণ্টার যে সময়টা আপনার সুবিধা।</p></li>
+        <li><h3>সংগ্রাহক যাবেন বাসায়</h3><p>আপনার নিজের ঘরে বসেই নমুনা দিন। লাইন নেই, যানজট নেই।</p></li>
+        <li><h3>নমুনা যাবে ল্যাবে</h3><p>{% for l in labs|slice:":3" %}{{ l.name }}{% if not forloop.last %}, {% endif %}{% endfor %}: যেটি বেছেছেন, পরীক্ষা সেখানেই।</p></li>
+        <li><h3>রিপোর্ট ফিরবে আপনার কাছে</h3><p>ওয়েবসাইট থেকে ডাউনলোড করুন, চাইলে হার্ড কপিও নিন।</p></li>
+      </ol>
+      <div class="journey-bar" data-bar aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </div>
   </div>
 </section>

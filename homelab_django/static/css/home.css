@@ -1,130 +1,130 @@
-/* হোম পেজ। রঙ ও ফন্ট homelab.css-এর :root থেকে আসে। */
-.home h2 { font-size: clamp(1.9rem, 4.6vw, 3.6rem); line-height: 1.28; }
+/* হোম পেজের নিজস্ব অংশ: হিরো, নমুনার যাত্রা, দামের তুলনা, প্যাকেজ রেল, প্রেসক্রিপশন */
 
-/* ---------- ব্যানার: টিল মাঠ, নিচে রাস্তা, ডানে বুকিং স্লিপ ---------- */
-.hero { background: var(--teal); color: var(--navy); overflow: clip; position: relative; }
-.hero-in { position: relative; width: min(1320px, 100% - 40px); margin: auto; display: grid; grid-template-columns: minmax(0, 1fr) 410px; gap: 56px; align-items: start; min-height: min(780px, calc(100svh - var(--header) - var(--navrow))); padding: clamp(28px, 4vw, 56px) 0 44px; pointer-events: none; }
-.hero-text { padding-bottom: min(25vw, 400px); }
-.hero-text, .slip { pointer-events: auto; }
-.hero h1 { font-size: clamp(2.4rem, 5vw, 4.5rem); line-height: 1.22; margin-bottom: .3em; }
-.hero .lead { font-size: clamp(1.08rem, 1.5vw, 1.3rem); font-weight: 500; max-width: 31em; margin-bottom: 18px; }
-.hero-more { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0; }
-.hero-more a { color: var(--navy); font-weight: 600; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.hero-more a:hover { text-decoration-thickness: 4px; }
-.hero-scene { position: absolute; left: 0; bottom: 0; width: 100%; height: min(25vw, 400px); max-width: none; overflow: visible; }
+/* ---------- হিরো: রাতের শহর, ঘরের ভেতরে নমুনা নেওয়া ---------- */
+.hero { background: linear-gradient(#0E1731, #17294F 70%); color: #fff; overflow: clip; position: relative; }
+.hero-in { position: relative; z-index: 2; width: min(1320px, 100% - 40px); margin: auto; min-height: min(800px, calc(100svh - var(--header))); display: flex; align-items: center; pointer-events: none; }
+.hero-text { padding: 32px 0 150px; width: min(560px, 46%); pointer-events: auto; }
+.hero h1 { font-size: clamp(2.3rem, 4.1vw, 3.7rem); line-height: 1.3; margin-bottom: .35em; }
+.hero .lead { font-size: clamp(1.05rem, 1.4vw, 1.2rem); color: #D5DEEC; max-width: 30em; margin-bottom: 26px; }
+.hero .search { border-color: transparent; padding: 8px; }
+.hero-more { margin: 16px 0 0; color: #D5DEEC; }
+.hero-more a { color: #fff; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--mint); }
+.hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; }
+.hero-scene [data-depth] { transition: transform .5s ease-out; }
 
-.slip { --fold: 46px; position: relative; background: #fff; padding: 30px 30px 34px; clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--fold)), calc(100% - var(--fold)) 100%, 0 100%); }
-.slip::after { content: ""; position: absolute; right: 0; bottom: 0; width: var(--fold); height: var(--fold); background: linear-gradient(135deg, var(--mint) 50%, transparent 50%); }
-.home .slip h2 { font-size: 1.7rem; margin-bottom: 12px; }
-.slip-pick { font-size: .95rem; color: var(--slate); margin-bottom: 4px; }
-.slip select { font-weight: 600; font-size: 1.1rem; border-color: var(--navy); }
-.js .slip-name, html:not(.js) :is(.slip-pick, .slip select) { display: none; }
-.slip-meta { color: var(--slate); margin: 8px 0 12px; font-size: .95rem; }
-.slip-labs label { display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 10px; border-top: 1px solid var(--line); cursor: pointer; transition: background-color .2s; }
-.slip-labs label:last-child { border-bottom: 2px solid var(--navy); }
-.slip-labs span { flex: 1; } .slip-labs strong { font-variant-numeric: tabular-nums; }
-.slip-labs label:hover { background: var(--mist); }
-.slip-labs label:has(:checked) { background: #D9F4EF; font-weight: 600; }
-.slip dl { margin: 10px 0 16px; padding: 0 10px; }
-.slip dl div { display: flex; justify-content: space-between; padding: 2px 0; color: var(--slate); font-size: .95rem; }
-.slip dd { margin: 0; font-variant-numeric: tabular-nums; }
-.slip .slip-total { color: var(--navy); font-weight: 700; font-size: 1.5rem; padding-top: 4px; }
-.slip .btn { width: calc(100% - 34px); font-size: 1.1rem; padding-block: 13px; }
-
-/* একবারের শুরু: স্লিপ নামে, স্কুটার এসে থামে, ঘরে আলো জ্বলে */
-.slip { animation: slip-in .8s var(--ease) .1s both; }
-@keyframes slip-in { from { translate: 0 -40px; opacity: 0; } }
+/* শুরুর ক্রম: স্কুটার আসে, ঘরে আলো জ্বলে, অর্ডারের কার্ড ওঠে */
 .ride { animation: ride 1.9s cubic-bezier(.2, .7, .25, 1) both; }
 .ride .wheel > * { transform-box: fill-box; transform-origin: center; animation: spin 1.9s cubic-bezier(.2, .7, .25, 1) both; }
-@keyframes ride { from { transform: translateX(-900px); } } @keyframes spin { from { transform: rotate(-1900deg); } }
+@keyframes ride { from { transform: translateX(-1000px); } } @keyframes spin { from { transform: rotate(-1900deg); } }
 .lit { animation: lit .7s steps(1) 1.5s both; }
 @keyframes lit { 0% { opacity: 0; } 20% { opacity: .7; } 35% { opacity: .15; } 55% { opacity: 1; } }
-.hero-scene :is(.arm, .tail, .cloth, .blink) { transform-box: fill-box; }
+.hero-text > * { animation: hero-up .9s var(--ease) both; }
+.hero-text > .lead { animation-delay: .1s; } .hero-text > .search { animation-delay: .2s; z-index: 5; } .hero-text > .hero-more { animation-delay: .3s; }
+@keyframes hero-up { from { opacity: 0; translate: 0 26px; } }
+/* থেমে থাকার সময় ছোট নড়াচড়া */
+.hero-scene :is(.tick, .arm, .tail, .cloth, .blink, .steam) { transform-box: fill-box; }
+.tw { animation: twinkle 7s ease-in-out var(--d) infinite; } @keyframes twinkle { 0%, 70%, 100% { opacity: 1; } 80% { opacity: .15; } }
 .cloth { transform-origin: 50% 0; animation: sway 3.6s ease-in-out infinite alternate; } .c2 { animation-delay: -1.2s; } .c3 { animation-delay: -2.3s; }
 @keyframes sway { from { transform: skewX(-5deg); } to { transform: skewX(6deg); } }
+.tick { transform-origin: 50% 100%; animation: tick 12s steps(12) infinite; } @keyframes tick { to { transform: rotate(360deg); } }
+.arm { transform-origin: 100% 0; animation: arm 3.4s ease-in-out 2.6s infinite alternate; } @keyframes arm { 60%, 100% { transform: rotate(3deg); } }
 .tail { transform-origin: 100% 100%; animation: tail 1.8s ease-in-out infinite alternate; } @keyframes tail { to { transform: rotate(16deg); } }
 .blink { transform-origin: center; animation: blink 4.6s 2s infinite; } @keyframes blink { 0%, 95%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
-@media (max-width: 960px) {
-  .hero-in { grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; min-height: 0; padding-block: 32px; }
-  .hero-text { padding-bottom: 240px; }
-  .slip { padding: 22px 20px 28px; }
-  .hero-scene { width: 1040px; height: 260px; left: -30px; }
+.steam { animation: steam 2.6s ease-in-out infinite; } @keyframes steam { from { transform: translateY(6px); opacity: 0; } 50% { opacity: .9; } to { transform: translateY(-9px); opacity: 0; } }
+
+/* অর্ডারের অগ্রগতির কার্ড: চারটি ধাপ ঘুরে ঘুরে */
+.hero-status { position: absolute; right: 0; bottom: 18px; width: 270px; background: #fff; color: var(--navy); padding: 16px 20px 18px; border-radius: var(--radius); box-shadow: 0 22px 50px -12px rgba(5, 10, 30, .6); animation: hero-up .7s var(--ease) 2.3s both; }
+.hero-status p { margin: 0 0 8px; font-weight: 600; font-size: .95rem; }
+.hero-status ol { list-style: none; margin: 0; padding: 0; }
+.hero-status li { position: relative; padding: 3px 0 3px 30px; font-size: .95rem; color: var(--slate); }
+.hero-status li::before { content: ""; position: absolute; left: 0; top: 7px; width: 18px; height: 18px; border-radius: 50%; background: var(--line); }
+.hero-status li::after { content: ""; position: absolute; left: 0; top: 7px; width: 18px; height: 18px; border-radius: 50%; background: var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='m5 9 3 3 5-6'/%3E%3C/svg%3E"); animation: done1 10s 2.6s infinite both; }
+.hero-status li:nth-child(1)::after { animation-name: done1; } .hero-status li:nth-child(2)::after { animation-name: done2; } .hero-status li:nth-child(3)::after { animation-name: done3; } .hero-status li:nth-child(4)::after { animation-name: done4; }
+@keyframes done1 { 0% { transform: scale(0); } 5%, 95% { transform: none; } 100% { transform: scale(0); } }
+@keyframes done2 { 0%, 20% { transform: scale(0); } 25%, 95% { transform: none; } 100% { transform: scale(0); } }
+@keyframes done3 { 0%, 42% { transform: scale(0); } 47%, 95% { transform: none; } 100% { transform: scale(0); } }
+@keyframes done4 { 0%, 64% { transform: scale(0); } 69%, 95% { transform: none; } 100% { transform: scale(0); } }
+@media (max-width: 1100px) {
+  .hero { display: flex; flex-direction: column-reverse; }
+  .hero-in { min-height: 0; width: calc(100% - 40px); }
+  .hero-text { padding: 32px 0 0; width: min(620px, 100%); }
+  .hero-status { display: none; }
+  .hero-scene { position: relative; inset: auto; height: auto; aspect-ratio: 1600 / 860; flex: none; }
 }
-@media (max-width: 720px) {
-  .hero-in { grid-template-columns: minmax(0, 1fr); padding: 26px 0 270px; }
-  .hero-text { padding: 0; } .hero-text .lead { margin-bottom: 14px; }
+@media (max-width: 800px) {
+  .hero .btn { padding-inline: 16px; }
+  /* দৃশ্যটি অর্ধেক মাপে, ঘরের মাঝখান (x=১১৮০) পর্দার মাঝখানে */
+  .hero-scene { width: 800px; margin-left: calc(50% - 590px); }
 }
 
-/* ---------- নমুনার যাত্রা: বাঁয়ে ধাপ, ডানে সাথে চলা দৃশ্য ---------- */
-.journey { background: var(--mist); padding: clamp(56px, 8vw, 110px) 0; }
-.journey-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: clamp(32px, 6vw, 96px); align-items: start; margin-top: 32px; }
-.journey-stage { background: #DCECEC; overflow: clip; }
+/* ---------- নমুনার যাত্রা ---------- */
+.journey { background: var(--mist); position: relative; }
+.journey-text h2 { margin-bottom: 18px; }
+.journey-text ol { list-style: none; padding: 0; margin: 0; }
+/* সাধারণ রূপ (JS বা মোশন বন্ধ) */
 .scene { display: block; width: 100%; height: auto; }
-.journey ol { list-style: none; counter-reset: step; margin: 0; padding: 0; }
-.journey li { counter-increment: step; padding: 0 0 36px; }
-.journey li::before { content: counter(step, bengali); display: block; font-size: clamp(4rem, 9vw, 7.5rem); font-weight: 700; line-height: 1.15; color: var(--teal); }
-.journey li h3 { font-size: clamp(1.5rem, 2.6vw, 2.2rem); font-weight: 700; margin-bottom: .2em; }
-.journey li p { font-size: 1.12rem; color: var(--slate); max-width: 26em; margin: 0; }
+.journey:not(.is-live) .journey-stage { display: flex; flex-direction: column-reverse; }
+.journey:not(.is-live) .journey-text { width: min(1200px, 100% - 40px); margin: auto; padding: 56px 0 24px; }
+.journey:not(.is-live) ol { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; }
+.journey:not(.is-live) .journey-bar { display: none; }
 .journey:not(.is-live) [data-screen-book], .journey:not(.is-live) [data-paper] { display: none; }
-.is-live .journey-stage { position: sticky; top: 136px; height: min(680px, calc(100svh - 160px)); }
-.is-live .scene { height: 100%; }
-.is-live li { min-height: 74vh; display: flex; flex-direction: column; justify-content: center; padding: 0; transition: opacity .35s; }
-.is-live li:not(.on) { opacity: .35; }
-@media (max-width: 860px) {
-  .journey-cols { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 12px; }
-  .journey-stage { grid-row: 1; margin-inline: -20px; z-index: 1; }
-  .is-live .journey-stage { top: 62px; height: 42svh; }
-  .is-live li { min-height: 46svh; } .is-live li:last-child { min-height: 40svh; }
-  .journey li::before { font-size: 3.6rem; }
-}
+/* চলমান রূপ */
+.is-live { height: 420vh; }
+.is-live .journey-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
+.is-live .scene { position: absolute; inset: 0; height: 100%; }
+.is-live .journey-text { position: absolute; left: max(20px, (100% - 1200px) / 2); top: clamp(76px, 12vh, 130px); width: min(620px, 100% - 40px); }
+.is-live .journey-text h2 { font-size: 1.15rem; font-weight: 600; color: var(--deep-teal); margin-bottom: 8px; }
+.is-live ol { display: grid; }
+.is-live li { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity .3s, visibility 0s .3s; }
+.is-live li h3 { font-size: clamp(1.9rem, 4.2vw, 3.3rem); font-weight: 700; margin-bottom: .2em; clip-path: inset(0 0 100% 0); transform: translateY(.45em); transition: clip-path .3s, transform .3s; }
+.is-live li p { font-size: clamp(1.05rem, 1.5vw, 1.2rem); color: var(--slate); max-width: 30em; margin: 0; }
+.is-live li.on { opacity: 1; visibility: visible; transition: opacity .4s .12s; }
+.is-live li.on h3 { clip-path: inset(-10% 0 -10% 0); transform: none; transition: clip-path .7s var(--ease) .12s, transform .7s var(--ease) .12s; }
+.journey-bar { display: flex; gap: 8px; margin-top: 26px; max-width: 300px; }
+.journey-bar i { flex: 1; height: 5px; background: #C9DCDC; overflow: hidden; border-radius: 3px; }
+.journey-bar i::before { content: ""; display: block; height: 100%; background: var(--deep-teal); transform: scaleX(var(--p, 0)); transform-origin: left; }
 
-/* ---------- দামের ছক ---------- */
-.prices-lead { font-size: 1.1rem; color: var(--slate); max-width: 44em; margin-bottom: 34px; }
-.prices-lead i { display: inline-block; width: 18px; height: 18px; background: var(--mint); vertical-align: -3px; margin: 0 8px 0 4px; }
-.price-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-.price-table thead th { text-align: left; font-weight: 600; padding: 0 18px 12px; border-bottom: 3px solid var(--navy); vertical-align: bottom; line-height: 1.4; }
-.price-table th:first-child { width: 40%; padding-left: 0; }
-.price-table tbody th { text-align: left; padding: 12px 18px 12px 0; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 1.15rem; line-height: 1.4; }
-.price-table tbody th a { color: var(--navy); } .price-table small { display: block; font-weight: 400; font-size: .92rem; color: var(--slate); }
-.price-table td { padding: 0; border-bottom: 1px solid var(--line); border-left: 1px solid var(--line); height: 1px; }
-.price-table button, .price-table td span { display: flex; align-items: center; width: 100%; height: 100%; min-height: 76px; padding: 8px 18px; background: none; border: 0; font: 600 1.4rem/1.3 var(--font-body); font-variant-numeric: tabular-nums; color: var(--navy); text-align: left; }
-.price-table button { cursor: pointer; transition: background-color .2s, color .2s; }
-.price-table button::after { content: "+"; margin-left: auto; opacity: 0; font-weight: 500; transition: opacity .2s; }
-.price-table button.low { background: var(--mint); }
-.price-table button:hover, .price-table button:focus-visible { background: var(--navy); color: #fff; outline-offset: -4px; } .price-table button:hover::after { opacity: 1; }
-.price-table td span { font-size: 1rem; color: var(--slate); font-weight: 400; }
-.prices-all { margin: 34px 0 0; }
-@media (max-width: 720px) {
-  .price-table, .price-table tbody { display: block; } .price-table thead { position: absolute; clip-path: inset(50%); }
-  .price-table tr { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); border-top: 3px solid var(--navy); margin-bottom: 26px; }
-  .price-table tbody th { grid-column: 1 / -1; width: auto; border: 0; padding: 10px 0; }
-  .price-table td { height: auto; border: 1px solid var(--line); border-left-width: 0; display: flex; flex-direction: column; } .price-table td:nth-of-type(1) { border-left-width: 1px; }
-  .price-table td::before { content: attr(data-lab); flex: 1; font-size: .875rem; line-height: 1.35; color: var(--slate); padding: 8px 10px 6px; overflow-wrap: anywhere; }
-  .price-table button, .price-table td span { min-height: 48px; height: auto; padding: 6px 10px; font-size: 1.15rem; } .price-table button::after { opacity: .6; }
+/* ---------- দামের তুলনা ---------- */
+.compare-lead { margin-bottom: 32px; font-size: 1.1rem; }
+.compare-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0; align-items: stretch; }
+.compare-list { display: flex; flex-direction: column; }
+.compare-list a { flex: 1; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 20px 14px 0; color: var(--slate); font-weight: 500; border-bottom: 1px solid var(--line); transition: background-color .3s, color .2s, padding .4s var(--ease); }
+.compare-list a:last-child { border-bottom: 0; }
+.compare-list a span { font-size: .95rem; white-space: nowrap; }
+.compare-list a:hover { color: var(--navy); text-decoration: none; }
+.compare-list a.on { background: var(--mist); color: var(--navy); font-weight: 600; padding-left: 20px; border-color: transparent; }
+.compare-panel { background: var(--mist); padding: clamp(24px, 3.4vw, 44px); display: flex; flex-direction: column; justify-content: center; min-height: 470px; }
+.compare-panel h3 { font-size: clamp(1.4rem, 2.4vw, 1.9rem); margin-bottom: 2px; }
+.compare-panel > p { margin-bottom: 4px; }
+.compare-foot { display: flex; align-items: center; gap: 24px; margin-bottom: 18px; flex-wrap: wrap; }
+.compare-foot a { font-weight: 600; }
+.compare-all { margin: 32px 0 0; }
+@media (max-width: 860px) {
+  .compare-grid { grid-template-columns: minmax(0, 1fr); }
+  .compare-list { flex-direction: row; overflow-x: auto; gap: 8px; margin-inline: -20px; padding: 0 20px 14px; scrollbar-width: none; }
+  .compare-list a, .compare-list a.on { flex: none; padding: 9px 16px; border: 1.5px solid var(--line); border-radius: var(--radius); max-width: 260px; }
+  .compare-list a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .compare-list a.on { background: var(--navy); color: #fff; border-color: var(--navy); }
+  .compare-list a span { display: none; }
+  .compare-panel { margin-inline: -20px; min-height: 480px; }
 }
 .banner { padding-bottom: 56px; } .banner img { display: block; width: 100%; }
 
-/* ---------- প্যাকেজ: প্রথম দুটি বড়, বাকিগুলো ছোট ---------- */
-.packs { background: var(--navy); color: #fff; }
-.packs-head { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 8px 32px; margin-bottom: 30px; } .packs-head h2 { margin: 0; }
-.packs-head a { color: var(--mint); font-weight: 600; text-decoration: underline; text-underline-offset: 6px; }
-.packs-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 16px; }
-.packs-grid .paper { grid-column: span 2; color: var(--navy); }
-.packs-grid .paper:nth-child(-n+2) { grid-column: span 3; }
-.packs-grid .paper:nth-child(1) { background: var(--mint); } .packs-grid .paper:nth-child(1) .muted { color: var(--navy); } .packs-grid .paper:nth-child(1) li { border-color: rgba(19, 30, 60, .2); }
-.packs-grid .paper:nth-child(1)::after { background: linear-gradient(135deg, #fff 50%, transparent 50%); }
-.packs-grid .paper:nth-child(1) :is(.price del, .save, .more) { color: var(--navy); }
-.packs-grid .paper:nth-child(-n+2) h3 { font-size: clamp(1.5rem, 2.8vw, 2.3rem); } .packs-grid .paper:nth-child(-n+2) .price { font-size: 2.3rem; }
-@media (max-width: 960px) { .packs-grid .paper, .packs-grid .paper:nth-child(-n+2) { grid-column: span 3; } }
-@media (max-width: 640px) { .packs-grid .paper, .packs-grid .paper:nth-child(-n+2) { grid-column: 1 / -1; min-height: 0; } .packs-grid .paper:nth-child(n+5) { display: none; } }
+/* ---------- প্যাকেজ রেল ---------- */
+.rail-nav { display: flex; align-items: center; gap: 10px; }
+.rail-nav a { font-weight: 600; margin-right: 10px; }
+.rail-nav button { width: 48px; height: 48px; display: grid; place-items: center; background: #fff; border: 0; color: var(--navy); border-radius: var(--radius); cursor: pointer; transition: background-color .2s, color .2s, opacity .2s; }
+.rail-nav button:hover { background: var(--deep-teal); color: #fff; }
+.rail-nav button:disabled { opacity: .4; pointer-events: none; }
+.rail { --edge: max(20px, (100vw - 1200px) / 2); display: grid; grid-auto-flow: column; grid-auto-columns: min(360px, 82vw); gap: 20px; overflow-x: auto; padding: 6px var(--edge) 12px; scroll-padding-inline: var(--edge); scroll-snap-type: x mandatory; scrollbar-width: none; }
+.rail > * { scroll-snap-align: start; }
+@media (max-width: 520px) { .rail-nav button { display: none; } }
 
 /* ---------- প্রেসক্রিপশন ---------- */
 .rx { background: var(--teal); overflow: clip; }
-.rx-in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(32px, 6vw, 90px); align-items: center; }
-.rx-in > div { padding: 64px 0; }
-.rx p { font-size: 1.2rem; max-width: 32em; margin-bottom: 26px; font-weight: 500; }
+.rx-in { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 40px; align-items: center; padding: 72px 0; }
+.rx p { font-size: 1.15rem; max-width: 34em; margin-bottom: 26px; font-weight: 500; }
 .rx-call { color: var(--navy); border-color: var(--navy); } .rx-call:hover { background: var(--navy); color: #fff; }
-.rx-art { align-self: end; margin-bottom: -40px; }
 .rx-art { width: 100%; }
 .js .rx-lines path { stroke-dasharray: 1; stroke-dashoffset: 1; }
 .js .rx-items > g { opacity: 0; transform: translateX(-46px); }
@@ -132,34 +132,32 @@
 .js .seen .rx-lines path:nth-child(2) { transition-delay: .45s; } .js .seen .rx-lines path:nth-child(3) { transition-delay: .9s; }
 .js .seen .rx-items > g { opacity: 1; transform: none; transition: opacity .3s, transform .6s var(--ease); transition-delay: .7s; }
 .js .seen .rx-items > g:nth-child(2) { transition-delay: 1.15s; } .js .seen .rx-items > g:nth-child(3) { transition-delay: 1.6s; }
-@media (max-width: 860px) { .rx-in { grid-template-columns: minmax(0, 1fr); gap: 0; } .rx-in > div { padding: 48px 0 20px; } .rx-art { order: 2; } }
+@media (max-width: 860px) { .rx-in { grid-template-columns: minmax(0, 1fr); padding: 52px 0 40px; gap: 28px; } }
 
-/* ---------- প্রশ্নোত্তর: উত্তর ও তার ছবি পাশাপাশি ---------- */
-.home-faq .faq { border-top: 3px solid var(--navy); margin-top: 32px; }
-.home-faq summary { font-size: clamp(1.25rem, 2.6vw, 2rem); font-weight: 700; line-height: 1.4; padding: 22px 0; }
-.home-faq summary:hover { color: var(--deep-teal); }
-.home-faq .answer { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 24px 64px; padding: 4px 0 44px; }
-.home-faq .answer > p { font-size: 1.2rem; color: var(--navy); }
-.home-faq figure { margin: 0; background: var(--mist); padding: 30px; display: grid; gap: 20px; align-content: center; min-height: 300px; }
-.home-faq figure:has(> svg) { grid-template-columns: minmax(0, 240px) minmax(0, 1fr); align-items: center; gap: 32px; }
-.home-faq figure svg { display: block; width: 100%; }
-.faq-all { margin: 28px 0 0; font-weight: 600; }
-.faq figcaption { display: grid; gap: 6px; font-weight: 500; }
-.faq figcaption span { display: flex; align-items: center; gap: 10px; } .faq figcaption i { width: 14px; height: 14px; border-radius: 50%; }
-.faq figcaption small { font-size: .95rem; font-weight: 400; color: var(--slate); }
-.dial { stroke-dasharray: 1 1; } details[open] .dial { animation: draw 1.4s cubic-bezier(.5, 0, .2, 1) .2s both; }
+.faq-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 24px 72px; align-items: start; }
+.faq-all { margin: 24px 0 0; font-weight: 600; }
+@media (max-width: 860px) { .faq-split { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- প্রশ্নোত্তরের পাশের ইনফোগ্রাফিক ---------- */
+.info { display: grid; background: var(--mist); padding: 28px; margin-top: 24px; }
+.info figure { grid-area: 1 / 1; margin: 0; display: flex; flex-direction: column; justify-content: center; gap: 18px; opacity: 0; visibility: hidden; transition: opacity .25s, visibility 0s .25s; }
+.info figure.on { opacity: 1; visibility: visible; transition: opacity .4s .15s; }
+.info svg { display: block; width: min(300px, 100%); margin: auto; }
+.info figcaption { display: grid; gap: 6px; font-weight: 500; }
+.info figcaption span { display: flex; align-items: center; gap: 10px; } .info figcaption i { width: 14px; height: 14px; border-radius: 50%; }
+.info figcaption small { font-size: .95rem; font-weight: 400; color: var(--slate); }
+.dial { stroke-dasharray: 1 1; } .on .dial { animation: draw 1.4s cubic-bezier(.5, 0, .2, 1) .2s both; }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .slots, .pays { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
 .slots { grid-template-columns: repeat(3, 1fr); }
 .slots li { background: #fff; padding: 16px 8px; text-align: center; border-bottom: 5px solid var(--teal); color: var(--slate); font-size: .95rem; }
 .slots b { display: block; font-size: 1.45rem; color: var(--navy); line-height: 1.3; }
 .pays li { background: #fff; padding: 16px 22px; font-size: 1.4rem; font-weight: 700; border-left: 6px solid var(--teal); } .pays li:nth-child(2) { border-color: var(--blue); } .pays li:nth-child(3) { border-color: var(--navy); }
-details[open] :is(.slots, .pays) li { animation: rise .5s var(--ease) both; animation-delay: calc(var(--i) * 70ms + .1s); }
-details[open] .pin { animation: pin .7s cubic-bezier(.3, 1.5, .5, 1) both; } @keyframes pin { from { transform: translateY(-90px); opacity: 0; } }
-.ring { transform-box: fill-box; transform-origin: center; } details[open] .ring { animation: ring 2.6s ease-out infinite; } details[open] .r2 { animation-delay: .25s; } details[open] .r3 { animation-delay: .5s; }
+.on :is(.slots, .pays) li { animation: hero-up .5s var(--ease) both; animation-delay: calc(var(--i) * 70ms + .1s); }
+.on .pin { animation: pin .7s cubic-bezier(.3, 1.5, .5, 1) both; } @keyframes pin { from { transform: translateY(-90px); opacity: 0; } }
+.ring { transform-box: fill-box; transform-origin: center; } .on .ring { animation: ring 2.6s ease-out infinite; } .on .r2 { animation-delay: .25s; } .on .r3 { animation-delay: .5s; }
 @keyframes ring { from { opacity: 0; transform: scale(.7); } 30% { opacity: 1; } to { opacity: .15; transform: none; } }
-.faq .nowrap { white-space: nowrap; }
-@media (max-width: 860px) { .home-faq .answer { grid-template-columns: minmax(0, 1fr); padding-bottom: 30px; } .home-faq figure, .home-faq figure:has(> svg) { grid-template-columns: minmax(0, 1fr); padding: 22px; min-height: 0; gap: 16px; } .home-faq figure svg { width: 220px; margin: auto; } }
-
-@media (prefers-reduced-motion: reduce) { .hero-scene *, .ring { animation: none !important; } }
-@keyframes rise { from { opacity: 0; translate: 0 20px; } }
+@media (max-width: 860px) { .info { padding: 22px; } .info svg { width: 240px; } }
+.info .nowrap { display: inline; white-space: nowrap; }
+/* কম মোশন চাইলে দৃশ্য স্থির থাকে, অন্তহীন অ্যানিমেশন চলে না */
+@media (prefers-reduced-motion: reduce) { .hero-scene *, .hero-status li::after, .ring { animation: none !important; } }

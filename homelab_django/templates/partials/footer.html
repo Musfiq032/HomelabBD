@@ -1,14 +1,14 @@
 {% load static %}
 <footer class="site-footer">
   <div class="wrap">
-    <div class="footer-call">
-      <p>প্রতিদিন সকাল ৮টা থেকে রাত ৮টা<br>আগারগাঁও, ঢাকা</p>
-      <a class="footer-phone" href="tel:{{ site_phone|cut:'-' }}">{{ site_phone }}</a>
-    </div>
     <div class="footer-grid">
       <div class="footer-brand">
         <img src="{% static 'img/logo-reverse.svg' %}" alt="{{ brand_name }}" width="220" height="50" loading="lazy">
         <p>বাসা থেকে নমুনা নিই, পার্টনার ল্যাবে পরীক্ষা করাই, রিপোর্ট পৌঁছে দিই। রিপোর্টের ফল বুঝতে আপনার চিকিৎসকের পরামর্শ নিন।</p>
+      </div>
+      <div class="footer-call">
+        <a class="footer-phone" href="tel:{{ site_phone|cut:'-' }}">{{ site_phone }}</a>
+        <p>প্রতিদিন সকাল ৮টা থেকে রাত ৮টা<br>আগারগাঁও, ঢাকা</p>
       </div>
       <ul>
         <li><a href="{% url 'catalog:service_list' %}">সব টেস্ট</a></li>
