@@ -7,7 +7,7 @@
 <div class="td">
 <div class="page-head td-head"><div class="wrap">
   <div class="td-grid"><div class="td-title has-rack">
-    <div class="breadcrumb"><a href="{% url 'catalog:package_list' %}">সব প্যাকেজ</a>{% if package.category %} / <a href="{% url 'catalog:package_list' %}?category={{ package.category.pk }}">{{ package.category.name }}</a>{% endif %}</div>
+    <div class="breadcrumb"><a href="{% url 'catalog:package_list' %}">সব প্যাকেজ</a>{% if package.category %} / <a href="{% url 'catalog:package_list' %}?category={{ package.category.pk }}">{{ package.category.label }}</a>{% endif %}</div>
     <h1>{{ package.name }}</h1>
     <ul class="facts">
       <li>{% include "partials/icon.html" with n="tube" %}{{ items|length|bn }}টি টেস্ট</li>
@@ -32,7 +32,7 @@
       <p class="muted">টেস্টের নামে চাপ দিলে বিস্তারিত দেখা যাবে।</p>
       <div class="pd-tests faq">
         {% for s, price in items %}
-        <details name="pd-test"><summary>{% include "partials/tube.html" with tube=s.sample_tube class="pd-tube" %}<span><strong>{{ s.name }}</strong><small>{{ s.group.name|default:"" }}</small></span>{% if price %}<b>৳{{ price.price|floatformat:0 }}</b>{% endif %}</summary>
+        <details name="pd-test"><summary>{% include "partials/tube.html" with tube=s.sample_tube class="pd-tube" %}<span><strong>{{ s.name }}</strong><small>{{ s.group.label|default:"" }}</small></span>{% if price %}<b>৳{{ price.price|floatformat:0 }}</b>{% endif %}</summary>
           <div class="pd-more">{% for title, text in s.about %}<p><strong>{{ title }}</strong><span lang="en">{{ text|linebreaksbr }}</span></p>{% endfor %}<a href="{{ s.get_absolute_url }}">এই টেস্টের পেজ দেখুন</a></div>
         </details>
         {% endfor %}
@@ -55,7 +55,7 @@
       <div class="pd-samples">
         {% for x in samples %}
         <article>{% include "partials/tube.html" with tube=x.tube class="pd-big" %}
-          <div><h3>{% if x.info.what %}{{ x.info.what }}{% else %}{{ x.tests.0.sample_type }}{% endif %}</h3><p>{{ x.info.tube }}</p><p class="muted">{% for s in x.tests %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p></div></article>
+          <div><h3>{% if x.info.what %}{{ x.info.what }}{% else %}{{ x.tests.0.sample_label }}{% endif %}</h3><p>{{ x.info.tube }}</p><p class="muted">{% for s in x.tests %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p></div></article>
         {% endfor %}
       </div>
       {% if fasting %}

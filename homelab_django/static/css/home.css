@@ -75,7 +75,7 @@
 .journey:not(.is-live) .journey-bar { display: none; }
 .journey:not(.is-live) [data-screen-book], .journey:not(.is-live) [data-paper] { display: none; }
 /* চলমান রূপ */
-.is-live { height: 420vh; }
+.is-live { height: 230vh; }
 .is-live .journey-stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: clip; }
 .is-live .scene { position: absolute; inset: 0; height: 100%; }
 .is-live .journey-text { position: absolute; left: max(20px, (100% - 1200px) / 2); top: clamp(76px, 12vh, 130px); width: min(620px, 100% - 40px); }

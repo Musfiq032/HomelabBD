@@ -49,7 +49,7 @@ class PackagePageTests(TestCase):
         r = self.client.get(reverse("catalog:package_list"), {"lab": self.a.pk})
         # খালি ধরন দেখায় না; সংখ্যা বাকি ফিল্টার মেনে গোনা
         self.assertEqual({o["label"]: o["n"] for o in r.context["facets"]["category"]},
-                         {"Health Checkup": 1, "Fever Checkup": 0})
+                         {"সাধারণ চেকআপ": 1, "জ্বর": 0})
         self.assertEqual(len(r.context["compare"]), 2)  # তুলনায় সব প্যাকেজ থাকে
         self.assertNotContains(r, "98765")
 

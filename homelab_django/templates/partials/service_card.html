@@ -1,6 +1,6 @@
 {% load brand %}
 <article class="test-row" data-morph>
   <h3><a href="{{ s.get_absolute_url }}">{{ s.name }}</a></h3>
-  <p class="muted small">{% if s.sample_type %}<span>{{ s.sample_type }}</span>{% endif %}<span>রিপোর্ট {{ s.report_days|bn }} দিনে</span></p>
+  <p class="muted small">{% if s.sample_type %}<span>{{ s.sample_label }}</span>{% endif %}<span>রিপোর্ট {{ s.report_days|bn }} দিনে</span></p>
   <p class="price">{% if s.min_price %}৳{{ s.min_price|floatformat:0 }} <small>থেকে</small>{% else %}<small>দাম জানতে ফোন করুন</small>{% endif %}</p>
 </article>

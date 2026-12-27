@@ -11,6 +11,7 @@ from django.db.models import Q
 
 from core.models import Status
 
+from .labels import GROUPS
 from .models import Lab, LabPrice, Package, Service, ServiceGroup
 from .search import search_q
 
@@ -52,6 +53,11 @@ def in_bands(price, bands, chosen):
     return price is not None and any(low < price <= high for v, _, low, high in bands if v in chosen)
 
 
+def group_choices(groups):
+    """বাংলা নামের ক্রমে; "অন্যান্য" সবার শেষে।"""
+    return [(str(g.pk), g.label) for g in sorted(groups, key=lambda g: (g.name == "Others", g.label))]
+
+
 class ListFilter:
     """ঠিকানার মান পড়া, সংখ্যা গোনা ও লিংক বানানো। কোন শর্ত কীভাবে মেলে তা সাবক্লাসে (match, results)।"""
     KEYS = ()    # GET-এর নাম, যে ক্রমে দেখায়
@@ -90,6 +96,7 @@ class ListFilter:
         facets = self.facets()
         chosen = [o for o in facets[topic_key] if o["on"]]
         values = {o["label"]: o["value"] for o in facets[topic_key]}
+        topics = [(GROUPS.get(name, name), label, icon) for name, label, icon in topics]
         query = self.url()
         return {
             "facets": facets, "sorts": self.SORTS, "sort": self.sort, "q": self.q,
@@ -123,7 +130,7 @@ class ServiceFilter(ListFilter):
         used = Service.objects.active().values("group_id")
         groups = ServiceGroup.objects.filter(type=ServiceGroup.Type.SERVICE, status=Status.ACTIVE, pk__in=used)
         labs = Lab.objects.filter(status=Status.ACTIVE, prices__isnull=False).distinct()
-        return {"group": [(str(g.pk), g.name) for g in groups], "lab": [(str(lab.pk), lab.name) for lab in labs],
+        return {"group": group_choices(groups), "lab": [(str(lab.pk), lab.name) for lab in labs],
                 "price": [b[:2] for b in PRICE_BANDS], "days": [r[:2] for r in REPORT_DAYS], "sample": SAMPLES}
 
     def price(self, s, labs):
@@ -172,9 +179,9 @@ class PackageFilter(ListFilter):
         packages = Package.objects.active()
         named = lambda rows: [(str(r.pk), r.name) for r in rows]
         return {
-            "category": named(ServiceGroup.objects.filter(packages__in=packages, status=Status.ACTIVE).distinct()),
+            "category": group_choices(ServiceGroup.objects.filter(packages__in=packages, status=Status.ACTIVE).distinct()),
             "price": [b[:2] for b in PACKAGE_BANDS],
-            "topic": named(ServiceGroup.objects.filter(services__packages__in=packages).distinct()),
+            "topic": group_choices(ServiceGroup.objects.filter(services__packages__in=packages).distinct()),
             "lab": named(Lab.objects.filter(packages__in=packages).distinct()),
         }
 
