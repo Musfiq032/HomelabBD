@@ -7,17 +7,17 @@ from .models import Bonus, BonusType, Department, Designation, Employee, Salary,
 
 @admin.register(Department)
 class DepartmentAdmin(AuditAdmin):
-    list_display = ("name", "status")
+    list_display = ("name", "status_tag")
 
 
 @admin.register(Designation)
 class DesignationAdmin(AuditAdmin):
-    list_display = ("name", "status")
+    list_display = ("name", "status_tag")
 
 
 @admin.register(Employee)
 class EmployeeAdmin(AuditAdmin):
-    list_display = ("employee_id", "name", "department", "designation", "salary", "status")
+    list_display = ("employee_id", "name", "department", "designation", "salary", "status_tag")
     list_filter = ("department", "designation", "status")
     search_fields = ("employee_id", "name", "contact_no")
 
@@ -44,7 +44,7 @@ class SalaryAdmin(AuditAdmin):
 
 @admin.register(BonusType)
 class BonusTypeAdmin(AuditAdmin):
-    list_display = ("name", "kind", "amount", "status")
+    list_display = ("name", "kind", "amount", "status_tag")
 
 
 @admin.register(Bonus)

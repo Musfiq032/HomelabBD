@@ -1,0 +1,18 @@
+{% extends "admin/change_list.html" %}
+{% load admin_list brand %}
+{# শুধু সাজানো বদলানো: খোঁজা ও ফিল্টার টেবিলের ওপরে এক সারিতে। বাকি সব Django-র নিজের #}
+{% block extrastyle %}{% if cl.formset or action_form %}<script src="{% url 'admin:jsi18n' %}"></script>{% endif %}{{ media.css }}{% endblock %}
+{% block extrahead %}{{ media.js }}{% endblock %}
+{% block content_title %}<h1>{{ cl.opts.verbose_name_plural|capfirst }}</h1>{% endblock %}
+{% block content_subtitle %}<p class="muted">{% if cl.show_full_result_count and cl.full_result_count != cl.result_count %}{{ cl.full_result_count|taka|bn }}টির মধ্যে {{ cl.result_count|taka|bn }}টি{% else %}মোট {{ cl.result_count|taka|bn }}টি{% endif %}</p>{% endblock %}
+{% block search %}
+{% if cl.search_fields or cl.has_filters %}<div class="list-bar">
+  {% search_form cl %}
+  {% if cl.has_filters %}<div class="list-filters">
+    {% for spec in cl.filter_specs %}{% admin_list_filter cl spec %}{% endfor %}
+    {% if cl.has_active_filters %}<a class="chip" href="{{ cl.clear_all_filters_qs }}">{% include "partials/icon.html" with n="x" %}ফিল্টার মুছুন</a>{% endif %}
+  </div>{% endif %}
+</div>{% endif %}
+{% endblock %}
+{% block filters %}{% endblock %}
+{% block result_list %}{{ block.super }}{% if not cl.result_count %}<p class="empty">{% if cl.query or cl.has_active_filters %}এই খোঁজায় কিছু পাওয়া যায়নি।{% else %}এখনো কিছু যোগ করা হয়নি।{% endif %}</p>{% endif %}{% endblock %}

@@ -79,4 +79,4 @@ python manage.py runserver
 - **মডেল** (`models.py`): একটি Python ক্লাস = একটি টেবিল। ফিল্ড বদলালে `python manage.py makemigrations` তারপর `migrate` চালান, Django নিজেই টেবিল বদলে দেয়।
 - **ভিউ** (`views.py`): একটি ফাংশন, যে রিকোয়েস্ট নেয়, ডাটাবেস থেকে তথ্য আনে, আর `render()` দিয়ে টেমপ্লেটে পাঠায়। React-এর মতো আলাদা API কল লাগে না।
 - **টেমপ্লেট** (`templates/`): সাধারণ HTML, ভেতরে `{{ variable }}` আর `{% for %}`। `base.html` সব পেজের কাঠামো, অন্য পেজ `{% extends "base.html" %}` দিয়ে শুরু হয়।
-- **Admin** (`admin.py`): মডেল রেজিস্টার করলেই অফিস প্যানেলে তালিকা, সার্চ, ফিল্টার, ফর্ম তৈরি হয়ে যায়।
+- **Admin** (`admin.py`): মডেল রেজিস্টার করলেই অফিস প্যানেলে তালিকা, সার্চ, ফিল্টার, ফর্ম তৈরি হয়ে যায়। চেহারা: `templates/admin/` ও `static/css/office.css` (রঙ `staff.css` থেকে), মেনুর ক্রম ও আইকন `core/admin_site.py`। Django-র ইংরেজি লেখার বাংলা: `locale/bn/`।

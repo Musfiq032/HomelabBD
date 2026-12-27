@@ -1,25 +1,2 @@
 {% extends "admin/base.html" %}
-{% load static %}
-{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:"Homelab BD" }}{% endblock %}
-{% block extrastyle %}{{ block.super }}
-<link rel="icon" href="{% static 'img/favicon.ico' %}">
-<style>
-  @font-face { font-family: "Poppins"; font-weight: 400; src: url("{% static 'fonts/poppins-regular.woff2' %}") format("woff2"); unicode-range: U+0-24F, U+2000-206F; }
-  @font-face { font-family: "Poppins"; font-weight: 600; src: url("{% static 'fonts/poppins-semibold.woff2' %}") format("woff2"); unicode-range: U+0-24F, U+2000-206F; }
-  @font-face { font-family: "Hind Siliguri"; font-weight: 400; src: url("{% static 'fonts/hind-siliguri-regular.woff2' %}") format("woff2"); }
-  @font-face { font-family: "Hind Siliguri"; font-weight: 600; src: url("{% static 'fonts/hind-siliguri-semibold.woff2' %}") format("woff2"); }
-  /* Django Admin-এ ব্র্যান্ডের রং ও ফন্ট */
-  :root, html[data-theme="light"] {
-    --primary: #04756A; --secondary: #131E3C; --header-bg: #131E3C; --header-link-color: #fff;
-    --breadcrumbs-bg: #035E55; --link-fg: #04756A; --link-hover-color: #035E55;
-    --button-bg: #04756A; --button-hover-bg: #035E55; --default-button-bg: #035E55;
-    --selected-row: #EFF7F7; --font-family-primary: "Poppins", "Hind Siliguri", system-ui, sans-serif;
-  }
-  #branding h1 a { display: flex; align-items: center; gap: 10px; color: #fff; }
-</style>
-{% endblock %}
-{% block branding %}
-<div id="site-name"><a href="{% url 'admin:index' %}"><img src="{% static 'img/logo-mark.svg' %}" alt="" width="32" height="32" style="background:#fff;border-radius:6px;padding:3px;vertical-align:middle"> {{ site_header|default:_('Django administration') }}</a></div>
-{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
-{% endblock %}
-{% block nav-global %}{% endblock %}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_header }}{% endblock %}

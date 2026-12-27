@@ -7,7 +7,7 @@ from .models import CommissionReceived, Expense, ExpenseCategory, LabBill
 
 @admin.register(ExpenseCategory)
 class ExpenseCategoryAdmin(AuditAdmin):
-    list_display = ("name", "status")
+    list_display = ("name", "status_tag")
 
 
 @admin.register(Expense)

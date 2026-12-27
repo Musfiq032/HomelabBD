@@ -7,19 +7,19 @@ from .models import Banner, Lab, LabPrice, Package, Service, ServiceDivision, Se
 
 @admin.register(Lab)
 class LabAdmin(AuditAdmin):
-    list_display = ("name", "code", "address", "status")
+    list_display = ("name", "code", "address", "status_tag")
     list_filter = ("status",)
     search_fields = ("name", "code")
 
 
 @admin.register(ServiceDivision)
 class ServiceDivisionAdmin(AuditAdmin):
-    list_display = ("name", "status")
+    list_display = ("name", "status_tag")
 
 
 @admin.register(ServiceGroup)
 class ServiceGroupAdmin(AuditAdmin):
-    list_display = ("name", "type", "status")
+    list_display = ("name", "type", "status_tag")
     list_filter = ("type", "status")
     search_fields = ("name",)
 
@@ -34,7 +34,7 @@ class LabPriceInline(admin.TabularInline):
 
 @admin.register(Service)
 class ServiceAdmin(AuditAdmin):
-    list_display = ("code", "name", "group", "sample_type", "lowest_price", "call_only", "status")
+    list_display = ("code", "name", "group", "sample_type", "lowest_price", "call_only", "status_tag")
     list_display_links = ("code", "name")
     list_filter = ("status", "call_only", "group", "division", "sample_type")
     search_fields = ("name", "code", "prices__lab_code")
@@ -54,10 +54,14 @@ class LabPriceAdmin(admin.ModelAdmin):
     list_editable = ("price", "b2b_price")
     autocomplete_fields = ("service",)
 
+    @admin.display(description="মার্জিন")
+    def margin(self, obj):
+        return obj.margin
+
 
 @admin.register(Package)
 class PackageAdmin(AuditAdmin):
-    list_display = ("name", "lab", "category", "discount_percentage", "status", "book_count")
+    list_display = ("name", "lab", "category", "discount_percentage", "status_tag", "book_count")
     list_filter = ("status", "lab", "category")
     search_fields = ("name",)
     prepopulated_fields = {"slug": ("name",)}

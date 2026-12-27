@@ -49,6 +49,10 @@ class UserAdmin(BaseUserAdmin):
     add_fieldsets = ((None, {"classes": ("wide",), "fields": ("phone", "name", "role", "password1", "password2")}),)
     actions = ["reset_two_factor"]
 
+    @admin.display(description="মোবাইল বা ইমেইল", ordering="phone")
+    def login_id(self, obj):
+        return obj.login_id
+
     # অন্য স্টাফ ব্যবহারকারী বদলানোর Django অনুমতি পেলেও নিজেকে বা কাউকে অ্যাডমিন বানাতে পারেন না,
     # আর কোনো স্টাফ অ্যাকাউন্টে (পাসওয়ার্ডসহ) হাত দিতে পারেন না।
     def get_readonly_fields(self, request, obj=None):

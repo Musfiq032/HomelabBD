@@ -1,0 +1,31 @@
+{% extends "admin/base_site.html" %}
+{% load brand log %}
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block content_subtitle %}{% if not app_label %}<p class="muted">{% now "l, j F Y" as today %}{{ today|bn }}</p>{% endif %}{% endblock %}
+{% block content %}
+{% if totals %}<div class="todo totals">
+  {% for t in totals %}<a href="{{ t.url }}"><i>{% include "partials/icon.html" with n=t.icon %}</i><strong>{{ t.n|taka }}</strong><span>{{ t.name }}</span></a>{% endfor %}
+</div>{% endif %}
+<div class="office-home{% if app_label %} one{% endif %}">
+  <div class="apps">
+  {% for app in app_list %}<section class="box">
+    <div class="box-head"><h2>{% include "partials/icon.html" with n=app.icon %}{% if app_label %}{{ app.name }}{% else %}<a href="{{ app.app_url }}">{{ app.name }}</a>{% endif %}</h2></div>
+    <ul class="models">{% for model in app.models %}<li>
+      {% if model.admin_url %}<a href="{{ model.admin_url }}">{{ model.name|capfirst }}</a>{% else %}<span>{{ model.name|capfirst }}</span>{% endif %}
+      {% if model.add_url %}<a class="icon-btn" href="{{ model.add_url }}" title="নতুন {{ model.name }} যোগ করুন" aria-label="নতুন {{ model.name }} যোগ করুন">{% include "partials/icon.html" with n="plus" %}</a>{% elif model.view_only %}<small class="muted">শুধু দেখা</small>{% endif %}
+    </li>{% endfor %}</ul>
+  </section>{% empty %}<p class="box empty">আপনার জন্য এখনো কোনো তালিকা খোলা হয়নি। অ্যাডমিনকে অনুমতি দিতে বলুন।</p>{% endfor %}
+  </div>
+  {% block sidebar %}{% if app_list and not app_label %}
+  <section class="box recent">
+    <div class="box-head"><div><h2>সর্বশেষ বদল</h2><p class="muted">{% if user.is_superuser %}অফিস প্যানেলে কে কী বদলেছেন{% else %}আপনি যা বদলেছেন{% endif %}</p></div></div>
+    {% if user.is_superuser %}{% get_admin_log 12 as admin_log %}{% else %}{% get_admin_log 12 as admin_log for_user user %}{% endif %}
+    <ul>{% for entry in admin_log %}<li class="{% if entry.is_addition %}add{% elif entry.is_deletion %}del{% endif %}">
+      <i>{% if entry.is_addition %}{% include "partials/icon.html" with n="plus" %}{% elif entry.is_deletion %}{% include "partials/icon.html" with n="x" %}{% else %}{% include "partials/icon.html" with n="check" %}{% endif %}</i>
+      <div>{% if entry.is_deletion or not entry.get_admin_url %}<b>{{ entry.object_repr }}</b>{% else %}<a href="{{ entry.get_admin_url }}">{{ entry.object_repr }}</a>{% endif %}
+      <small>{{ entry.content_type.name|capfirst }}, {% if entry.is_addition %}যোগ{% elif entry.is_deletion %}মুছে ফেলা{% else %}বদল{% endif %}{% if user.is_superuser %}, {{ entry.user.name }}{% endif %}, {{ entry.action_time|timesince|bn }} আগে</small></div>
+    </li>{% empty %}<li class="muted">এখনো কোনো বদল হয়নি।</li>{% endfor %}</ul>
+  </section>{% endif %}{% endblock %}
+</div>
+{% endblock %}

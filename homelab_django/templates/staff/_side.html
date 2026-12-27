@@ -1,0 +1,8 @@
+{% load static %}{# স্টাফ প্যানেল ও অফিস প্যানেল দুটোরই: অফিস থেকে এলে office চালু থাকে #}
+<aside class="sb no-print" id="sb">
+  <a class="sb-logo" href="{% if office %}{% url 'admin:index' %}{% elif user.is_staff %}{% url 'staff:home' %}{% else %}{% url 'staff:my_collections' %}{% endif %}" aria-label="{{ brand_name }}, {% if office %}অফিস{% else %}স্টাফ{% endif %} প্যানেল">
+    <img class="on-light" src="{% static 'img/logo.svg' %}" alt="" width="166" height="38"><img class="on-dark" src="{% static 'img/logo-reverse.svg' %}" alt="" width="166" height="38"><img class="on-mini" src="{% static 'img/favicon.svg' %}" alt="" width="36" height="36">
+  </a>
+  <nav aria-label="{% if office %}অফিস মেনু{% else %}স্টাফ মেনু{% endif %}">{% if office %}{% include "admin/_nav.html" %}{% else %}{% include "staff/_nav.html" %}{% endif %}</nav>
+</aside>
+<div class="sb-shade" data-side-close></div>

@@ -1,0 +1,10 @@
+{# স্টাফ প্যানেল ও অফিস প্যানেল দুটোরই: অফিস থেকে এলে office চালু থাকে #}
+{% if can_orders or office %}
+<dialog class="find-box" data-find aria-label="খুঁজুন">
+  <div class="find-in">{% include "partials/icon.html" with n="search" %}<input type="search" placeholder="{% if can_orders %}অর্ডার আইডি, নাম, মোবাইল বা পেজের নাম{% else %}পেজের নাম{% endif %}" autocomplete="off" aria-label="খুঁজুন"><button type="button" data-find-close>বন্ধ</button></div>
+  <div class="find-out" data-find-out></div>
+</dialog>
+<dialog class="peek-box" data-peek aria-label="অর্ডারের সারাংশ"></dialog>
+{% endif %}
+<dialog class="ask-box" data-ask><p></p><div class="btn-row"><button class="btn btn-danger btn-sm" type="button" value="yes">হ্যাঁ, করুন</button><button class="btn btn-outline btn-sm" type="button" value="no">না</button></div></dialog>
+<div class="toast" data-toast hidden></div>
