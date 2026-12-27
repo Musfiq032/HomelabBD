@@ -27,7 +27,7 @@
 </table>
 {% if tab == 'unpaid' and assignments %}
   <div class="box-foot"><p>মোট বাকি: <strong>৳{{ unpaid_total|taka }}</strong>, বাছা হয়েছে <strong data-sum-out>৳{{ unpaid_total|taka }}</strong></p>
-  <button class="btn btn-primary btn-sm" name="action" value="pay">বাছাই করাগুলো পরিশোধিত হিসেবে চিহ্নিত করুন</button></div>
+  {% if can_finance %}<button class="btn btn-primary btn-sm" name="action" value="pay">বাছাই করাগুলো পরিশোধিত হিসেবে চিহ্নিত করুন</button>{% endif %}</div>
 {% endif %}
 </form>
 </div>

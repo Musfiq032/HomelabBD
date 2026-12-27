@@ -15,8 +15,9 @@ from django.http import Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 
+from accounts.permissions import FINANCE_ROLES, HR_ROLES, ORDER_REPORT_ROLES, has_role
 from orders.workflow import WorkflowError
-from staff.decorators import FINANCE_ROLES, HR_ROLES, ORDER_REPORT_ROLES, has_role, roles_required
+from staff.decorators import roles_required
 
 from .forms import AmountForm, DateRangeForm, ExpenseForm, LabFilterForm
 from .models import CommissionReceived, Expense, LabBill

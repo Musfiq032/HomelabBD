@@ -6,6 +6,8 @@ from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from accounts import throttle
+from accounts.permissions import ORDER_VIEW_ROLES, has_role
 from catalog.models import LabPrice, Package, Service
 from core.models import Notification
 from core.templatetags.brand import bn
@@ -195,7 +197,9 @@ def order_again(request, order_id):
 
 
 def _can_view(request, order):
-    if request.user.is_authenticated and (request.user.is_staff or order.customer_id == request.user.pk):
+    if request.user.is_authenticated and order.customer_id == request.user.pk:
+        return True
+    if has_role(request.user, ORDER_VIEW_ROLES):
         return True
     return order.order_id in request.session.get("tracked_orders", [])
 
@@ -241,14 +245,19 @@ def track_order(request):
     # SMS-এর লিংকে শুধু ?order_id= থাকে; তখন ফর্মে আইডি বসিয়ে মোবাইল নম্বর চাওয়া হয়
     form = TrackOrderForm(data, initial={"order_id": request.GET.get("order_id", "")})
     if form.is_bound and form.is_valid():
-        order = Order.objects.filter(order_id=form.cleaned_data["order_id"],
-                                     contact_no=form.cleaned_data["contact_no"]).first()
+        order_id, contact_no = form.cleaned_data["order_id"], form.cleaned_data["contact_no"]
+        # অর্ডার আইডি ক্রমিক, তাই কারো ফোন নম্বর জানলে আইডি একে একে বসিয়ে রিপোর্ট বের করা যেত
+        limits = {f"track:phone:{contact_no}": 5, f"track:order:{order_id}": 10}
+        blocked = throttle.is_blocked(limits)
+        order = None if blocked else Order.objects.filter(order_id=order_id, contact_no=contact_no).first()
         if order:
             tracked = request.session.get("tracked_orders", [])
             if order.order_id not in tracked:
                 request.session["tracked_orders"] = (tracked + [order.order_id])[-20:]
             return redirect("orders:order_detail", order_id=order.order_id)
-        form.add_error(None, "এই আইডি ও মোবাইল নম্বরে কোনো অর্ডার পাওয়া যায়নি।")
+        if not blocked:
+            throttle.record_failure(limits)
+        form.add_error(None, throttle.MESSAGE if blocked else "এই আইডি ও মোবাইল নম্বরে কোনো অর্ডার পাওয়া যায়নি।")
     # আগে যেগুলো খুলেছেন বা নিজের অ্যাকাউন্টের অর্ডার: আবার আইডি লিখতে হয় না
     mine = Q(order_id__in=request.session.get("tracked_orders", []))
     if request.user.is_authenticated:

@@ -5,6 +5,6 @@
 {% block heading %}{{ title }}{% endblock %}
 {% block intro %}<p class="muted"><strong class="nowrap">{{ phone }}</strong> নম্বরে ৬ অঙ্কের কোড পাঠানো হয়েছে।</p>
 <p class="gate-clock" data-left="{{ seconds_left }}" hidden></p>{% endblock %}
-{% block extra %}<ul class="gate-rules" data-rules hidden><li data-rule="len">কমপক্ষে ৬ অক্ষর</li><li data-rule="same">দুটি পাসওয়ার্ড একই</li></ul>{% endblock %}
+{% block extra %}<ul class="gate-rules" data-rules hidden><li data-rule="len">কমপক্ষে ৮ অক্ষর, শুধু সংখ্যা নয়</li><li data-rule="same">দুটি পাসওয়ার্ড একই</li></ul>{% endblock %}
 {% block button %}{{ button }}{% endblock %}
 {% block links %}<p class="gate-new">কোড পাননি? <a href="{% url resend_url %}">আবার পাঠান</a></p>{% endblock %}

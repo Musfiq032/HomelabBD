@@ -1,9 +1,10 @@
-import random
+import secrets
 from datetime import timedelta
 
 from django.contrib.auth.models import AbstractBaseUser, BaseUserManager, PermissionsMixin
 from django.db import models
 from django.utils import timezone
+from django.utils.crypto import constant_time_compare, salted_hmac
 
 from core.models import Status
 
@@ -17,7 +18,7 @@ class UserManager(BaseUserManager):
         if not phone:
             raise ValueError("ফোন নম্বর লাগবে")
         user = self.model(phone=phone, **extra)
-        user.set_password(password)  # পাসওয়ার্ড হ্যাশ করে রাখে (bcrypt-এর কাজ)
+        user.set_password(password)  # পাসওয়ার্ড Argon2 দিয়ে হ্যাশ করে রাখে (accounts/hashers.py)
         user.save(using=self._db)
         return user
 
@@ -84,14 +85,15 @@ class User(AbstractBaseUser, PermissionsMixin):
 
 
 class OTP(models.Model):
-    """ফোনে পাঠানো এককালীন কোড। ২ মিনিট মেয়াদ।"""
+    """ফোনে পাঠানো এককালীন কোড। ডাটাবেসে কোডের হ্যাশ থাকে, আসল কোড শুধু SMS-এ যায়।"""
 
     class Purpose(models.TextChoices):
         SIGNUP = "signup", "সাইনআপ"
         RESET = "reset", "পাসওয়ার্ড রিসেট"
 
     phone = models.CharField(max_length=20, db_index=True)
-    code = models.CharField(max_length=6)
+    code = models.CharField(max_length=64)
+    attempts = models.PositiveSmallIntegerField("ভুল চেষ্টা", default=0)
     purpose = models.CharField(max_length=10, choices=Purpose.choices)
     expires_at = models.DateTimeField()
     is_verified = models.BooleanField(default=False)
@@ -106,12 +108,32 @@ class OTP(models.Model):
 
     @classmethod
     def issue(cls, phone, purpose, minutes=2):
-        code = f"{random.SystemRandom().randint(0, 999999):06d}"
-        return cls.objects.create(
-            phone=phone, code=code, purpose=purpose,
+        """নতুন কোড। ফল: (OTP, আসল কোড)। আসল কোড আর কোথাও রাখা হয় না।"""
+        code = f"{secrets.randbelow(1000000):06d}"
+        otp = cls.objects.create(
+            phone=phone, code=cls.hash_code(phone, code), purpose=purpose,
             expires_at=timezone.now() + timedelta(minutes=minutes),
         )
+        return otp, code
+
+    @staticmethod
+    def hash_code(phone, code):
+        # ৬ অঙ্কের কোড সব মিলিয়ে দেখা সহজ, তাই SECRET_KEY মেশানো HMAC
+        return salted_hmac("accounts.OTP", f"{phone}:{code}", algorithm="sha256").hexdigest()
+
+    def matches(self, code):
+        return constant_time_compare(self.code, self.hash_code(self.phone, code))
 
     @property
     def is_expired(self):
         return timezone.now() > self.expires_at
+
+
+class FailedAttempt(models.Model):
+    """একটি ভুল চেষ্টা (accounts/throttle.py)। এক দিনের পুরনোগুলো নিজে থেকে মুছে যায়।"""
+
+    key = models.CharField(max_length=100)
+    created_at = models.DateTimeField(default=timezone.now, db_index=True)
+
+    class Meta:
+        indexes = [models.Index(fields=["key", "created_at"], name="failed_key_time")]

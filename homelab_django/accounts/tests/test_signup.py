@@ -5,10 +5,11 @@ from django.urls import reverse
 
 from accounts.forms import normalize_phone
 from accounts.models import OTP, User
+from accounts.tests.utils import SentCodes
 
 
 @override_settings(SMS_ENABLED=False)
-class SignupFlowTests(TestCase):
+class SignupFlowTests(SentCodes, TestCase):
     password = secrets.token_urlsafe(12)
 
     def test_normalize_phone(self):
@@ -17,9 +18,8 @@ class SignupFlowTests(TestCase):
     def test_signup_with_otp(self):
         r = self.client.post(reverse("accounts:signup"), {"name": "করিম", "phone": "01711234567"})
         self.assertRedirects(r, reverse("accounts:signup_verify"))
-        otp = OTP.objects.get(phone="01711234567")
         r = self.client.post(reverse("accounts:signup_verify"),
-                             {"code": otp.code, "password1": self.password, "password2": self.password})
+                             {"code": self.sent_code(), "password1": self.password, "password2": self.password})
         self.assertEqual(r.status_code, 302)
         user = User.objects.get(phone="01711234567")
         self.assertEqual(user.name, "করিম")
@@ -29,7 +29,7 @@ class SignupFlowTests(TestCase):
         self.client.post(reverse("accounts:signup"), {"name": "X", "phone": "01711234567"})
         for _ in range(6):
             r = self.client.post(reverse("accounts:signup_verify"),
-                                 {"code": "000000" if OTP.objects.get().code != "000000" else "111111",
+                                 {"code": "000000" if self.sent_code() != "000000" else "111111",
                                   "password1": self.password, "password2": self.password})
         self.assertFalse(User.objects.exists())
         self.assertContains(r, "অনেকবার ভুল কোড")
@@ -42,9 +42,8 @@ class SignupFlowTests(TestCase):
     def test_password_reset(self):
         User.objects.create_user("01711234567", "old-" + self.password, name="A")
         self.client.post(reverse("accounts:password_reset"), {"phone": "01711234567"})
-        otp = OTP.objects.get(purpose=OTP.Purpose.RESET)
         r = self.client.post(reverse("accounts:password_reset_verify"),
-                             {"code": otp.code, "password1": self.password, "password2": self.password})
+                             {"code": self.sent_code(), "password1": self.password, "password2": self.password})
         self.assertRedirects(r, reverse("accounts:login"))
         self.assertTrue(self.client.login(username="01711234567", password=self.password))
 

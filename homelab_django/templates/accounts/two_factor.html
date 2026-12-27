@@ -1,0 +1,12 @@
+{% extends "accounts/_gate.html" %}
+{% block title %}লগইন যাচাই{% endblock %}
+{% block side %}<h2>রোগীর তথ্য, তাই বাড়তি তালা</h2><p>কেউ আপনার পাসওয়ার্ড জেনে গেলেও আপনার ফোন ছাড়া প্যানেলে ঢুকতে পারবে না।</p>{% endblock %}
+{% block steps %}<ol class="gate-steps"><li class="done">পাসওয়ার্ড</li><li class="on" aria-current="step">ফোনের কোড</li></ol>{% endblock %}
+{% block heading %}ফোনের কোড দিন{% endblock %}
+{% block intro %}<p class="muted">Authenticator অ্যাপ খুলে Homelab BD-র ৬ অঙ্কের কোডটি লিখুন।</p>{% endblock %}
+{% block extra %}<input type="hidden" name="next" value="{{ next }}">{% endblock %}
+{% block button %}প্যানেলে ঢুকুন{% endblock %}
+{% block links %}
+<p class="gate-new"><strong>ফোন কাছে নেই?</strong> ওপরের ঘরে একটি ব্যাকআপ কোড দিন। সেটিও না থাকলে সুপার অ্যাডমিনকে 2FA রিসেট করতে বলুন।</p>
+<form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="link-btn" type="submit">অন্য অ্যাকাউন্টে লগইন করুন</button></form>
+{% endblock %}

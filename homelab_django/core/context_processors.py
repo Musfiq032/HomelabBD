@@ -13,6 +13,10 @@ def site(request):
         "site_phone": settings.SITE_PHONE,
         "social_login": settings.SOCIAL_LOGIN,
         "can_finance": _has(request, "FINANCE_ROLES"),
+        "can_money": _has(request, "MONEY_ROLES"),
+        "can_orders": _has(request, "ORDER_VIEW_ROLES"),
+        "can_order_work": _has(request, "ORDER_WORK_ROLES"),
+        "can_report_work": _has(request, "REPORT_WORK_ROLES"),
         "can_reports": _has(request, "ORDER_REPORT_ROLES"),
         "can_hr": _has(request, "HR_ROLES"),
         "can_marketing": _has(request, "MARKETING_ROLES"),
@@ -21,7 +25,7 @@ def site(request):
 
 
 def _has(request, roles_name):
-    """স্টাফ মেনুতে কোন লিংক দেখাবে (staff/decorators.py-র রোলের তালিকা অনুযায়ী)।"""
-    from staff import decorators
+    """স্টাফ মেনুতে কোন লিংক দেখাবে (accounts/permissions.py-র রোলের তালিকা অনুযায়ী)।"""
+    from accounts import permissions
     user = getattr(request, "user", None)
-    return bool(user) and decorators.has_role(user, getattr(decorators, roles_name))
+    return bool(user) and permissions.has_role(user, getattr(permissions, roles_name))

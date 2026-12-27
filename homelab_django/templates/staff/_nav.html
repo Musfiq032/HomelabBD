@@ -1,12 +1,12 @@
 {# পাশের মেনু। লেখা ও আইকন এক জায়গায়, কোন রোল কী দেখবে তা আগের মতোই #}
 {% with n=request.resolver_match.url_name %}
-{% if user.is_staff %}
+{% if can_orders %}
 <div class="sb-group"><p>প্রতিদিনের কাজ</p>
   <a href="{% url 'staff:dashboard' %}" class="{% if n == 'dashboard' %}active{% endif %}">{% include "partials/icon.html" with n="grid" %}<span>ড্যাশবোর্ড</span></a>
   <a href="{% url 'staff:order_list' %}" class="{% if n == 'order_list' or n == 'order_detail' %}active{% endif %}">{% include "partials/icon.html" with n="list" %}<span>অর্ডার</span><b data-todo="orders" title="নিশ্চিত করা বাকি" hidden></b></a>
-  <a href="{% url 'staff:order_create' %}" class="{% if n == 'order_create' %}active{% endif %}">{% include "partials/icon.html" with n="phone" %}<span>ফোনের অর্ডার</span></a>
+  {% if can_order_work %}<a href="{% url 'staff:order_create' %}" class="{% if n == 'order_create' %}active{% endif %}">{% include "partials/icon.html" with n="phone" %}<span>ফোনের অর্ডার</span></a>{% endif %}
   <a href="{% url 'staff:reports' %}" class="{% if n == 'reports' %}active{% endif %}">{% include "partials/icon.html" with n="report" %}<span>রিপোর্ট</span><b data-todo="reports" title="পাঠানো বাকি" hidden></b></a>
-  <a href="{% url 'staff:assignments' %}" class="{% if n == 'assignments' %}active{% endif %}">{% include "partials/icon.html" with n="scooter" %}<span>সংগ্রহকারী ও বিল</span></a>
+  {% if can_order_work %}<a href="{% url 'staff:assignments' %}" class="{% if n == 'assignments' %}active{% endif %}">{% include "partials/icon.html" with n="scooter" %}<span>সংগ্রহকারী ও বিল</span></a>{% endif %}
   <a href="{% url 'staff:prescriptions' %}" class="{% if n == 'prescriptions' %}active{% endif %}">{% include "partials/icon.html" with n="camera" %}<span>প্রেসক্রিপশন</span><b data-todo="prescriptions" title="অপেক্ষমাণ" hidden></b></a>
 </div>
 {% endif %}

@@ -1,0 +1,12 @@
+{% extends "accounts/_gate.html" %}
+{% block title %}2FA চালু করুন{% endblock %}
+{% block side %}<h2>একবারই সেট করতে হবে</h2><p>এরপর প্রতিবার লগইনে পাসওয়ার্ডের পর ফোনের একটি কোড লাগবে।</p>{% endblock %}
+{% block steps %}<ol class="gate-steps"><li class="done">পাসওয়ার্ড</li><li class="on" aria-current="step">ফোন যোগ করুন</li></ol>{% endblock %}
+{% block heading %}ফোনে কোড চালু করুন{% endblock %}
+{% block intro %}
+<ol class="tfa-how"><li>ফোনে Google Authenticator বা Microsoft Authenticator নামিয়ে নিন।</li><li>অ্যাপের + চেপে এই QR কোডটি স্ক্যান করুন।</li><li>অ্যাপে যে ৬ অঙ্কের কোড দেখাবে সেটি নিচে লিখুন।</li></ol>
+<div class="tfa-qr"><img src="{{ qr }}" alt="Authenticator অ্যাপে স্ক্যান করার QR কোড" width="190" height="190">
+  <div><p><a href="{{ otpauth }}">এই ফোনেই অ্যাপে যোগ করুন</a></p><details><summary>স্ক্যান করা যাচ্ছে না?</summary><p class="small">অ্যাপে "Enter a setup key" বেছে এই কী লিখুন:</p><code>{{ secret }}</code></details></div></div>
+{% endblock %}
+{% block extra %}<input type="hidden" name="next" value="{{ next }}">{% endblock %}
+{% block button %}চালু করুন{% endblock %}

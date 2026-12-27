@@ -29,6 +29,7 @@
   <div class="gate-main">
     <a class="gate-back" href="{% url 'core:home' %}">{% include "partials/icon.html" with n="prev" %}হোমে ফিরুন</a>
     <div class="gate-form">
+      {% block content_main %}
       {% block steps %}{% endblock %}
       <h1>{% block heading %}{% endblock %}</h1>
       {% block intro %}{% endblock %}
@@ -40,6 +41,7 @@
         <button class="btn btn-primary btn-block" type="submit" data-busy="একটু অপেক্ষা করুন">{% block button %}{% endblock %}</button>
       </form>
       {% block links %}{% endblock %}
+      {% endblock %}
     </div>
     <p class="gate-foot"><a href="{% url 'core:terms' %}">শর্তাবলি</a><a href="{% url 'core:privacy' %}">গোপনীয়তা নীতি</a><a href="tel:{{ site_phone|cut:'-' }}">সাহায্য: {{ site_phone }}</a></p>
   </div>

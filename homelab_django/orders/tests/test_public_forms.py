@@ -8,13 +8,14 @@ from django.test import TestCase
 from django.urls import reverse
 
 from accounts.forms import normalize_phone
-from accounts.models import OTP, User
+from accounts.models import User
+from accounts.tests.utils import SentCodes
 from catalog.models import Lab
 from core.faq import faq_groups
 from orders.models import Order
 
 
-class PublicFormTests(TestCase):
+class PublicFormTests(SentCodes, TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.order = Order.objects.create(lab=Lab.objects.create(code="A", name="Lab A"), patient_name="Karim",
@@ -61,6 +62,6 @@ class PublicFormTests(TestCase):
         self.assertGreater(r.context["seconds_left"], 290)
         self.assertLessEqual(r.context["seconds_left"], 300)
         password = secrets.token_urlsafe(12)
-        code = OTP.objects.get(phone="01744444444").code.translate(str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯"))
+        code = self.sent_code().translate(str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯"))
         self.client.post(reverse("accounts:signup_verify"), {"code": code, "password1": password, "password2": password})
         self.assertTrue(User.objects.get(phone="01744444444").check_password(password))

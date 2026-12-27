@@ -26,7 +26,7 @@ DEBUG = env_bool("DEBUG", all(h in _LOCAL_HOSTS for h in ALLOWED_HOSTS))
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
+    "core.apps.OfficeAdminConfig",  # Django Admin, কিন্তু 2FA ছাড়া ঢোকা যায় না (core/admin_site.py)
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
@@ -34,6 +34,10 @@ INSTALLED_APPS = [
     "django.contrib.staticfiles",
     "django.contrib.sitemaps",
     "django.contrib.humanize",
+    # 2FA: মোবাইলের Authenticator অ্যাপের কোড ও ব্যাকআপ কোড
+    "django_otp",
+    "django_otp.plugins.otp_totp",
+    "django_otp.plugins.otp_static",
     # Homelab apps
     "core",
     "accounts",
@@ -54,6 +58,7 @@ MIDDLEWARE = [
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "django_otp.middleware.OTPMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -112,10 +117,28 @@ LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "core:home"
 LOGOUT_REDIRECT_URL = "core:home"
 
-AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 6}},
-    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+# নতুন পাসওয়ার্ড Argon2 দিয়ে হ্যাশ হয়। আগের PBKDF2 হ্যাশও চলে; সেই ব্যবহারকারী পরের বার লগইন করলেই
+# তাঁর হ্যাশ নিজে থেকে Argon2-তে বদলে যায়, পাসওয়ার্ড বদলাতে হয় না।
+PASSWORD_HASHERS = [
+    "accounts.hashers.HomelabArgon2Hasher",
+    "django.contrib.auth.hashers.PBKDF2PasswordHasher",
 ]
+AUTH_PASSWORD_VALIDATORS = [
+    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator",
+     "OPTIONS": {"user_attributes": ("phone", "name", "email")}},
+    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 8}},
+    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
+    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
+]
+
+# সেশন: কুকিতে শুধু একটি এলোমেলো আইডি থাকে, সব তথ্য ডাটাবেসে। Secure নিচে (DEBUG=False হলে)।
+SESSION_COOKIE_HTTPONLY = True  # জাভাস্ক্রিপ্ট পড়তে পারে না
+SESSION_COOKIE_SAMESITE = "Lax"  # অন্য সাইট থেকে পাঠানো ফর্মে কুকি যায় না
+CSRF_COOKIE_HTTPONLY = True
+CSRF_COOKIE_SAMESITE = "Lax"
+STAFF_SESSION_SECONDS = 12 * 60 * 60  # স্টাফদের প্রতিদিন আবার লগইন; গ্রাহকদের ১৪ দিন (Django-র ডিফল্ট)
+
+OTP_TOTP_ISSUER = "Homelab BD"  # Authenticator অ্যাপে এই নামে দেখায়
 
 LANGUAGE_CODE = "bn"
 TIME_ZONE = "Asia/Dhaka"
