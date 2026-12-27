@@ -35,7 +35,7 @@ python manage.py runserver
 | `homelab-frontend/src/app/**/page.tsx` (React) | `templates/**.html` | পেজের HTML |
 | Tailwind CSS | `static/css/homelab.css` | ডিজাইন |
 | JWT কুকি + `middleware.ts` | Django সেশন লগইন + `@login_required` | লগইন |
-| `permission` অ্যারে | Django Group ও Permission (অফিস প্যানেলে) | কে কী করতে পারবে |
+| `permission` অ্যারে | `accounts/permissions.py` (স্টাফ প্যানেল), Django Group ও Permission (অফিস প্যানেল) | কে কী করতে পারবে |
 | অ্যাডমিন CRUD পেজ (`(admin)/admin/*`) | Django Admin (`*/admin.py`) | ডাটা যোগ/বদল |
 | স্টাফদের কাজের পেজ (`(admin)/user/*`) | `staff/` অ্যাপ + `orders/workflow.py` | অর্ডার, পেমেন্ট, সংগ্রহকারী |
 | `helpers/sendSMS.ts` | `core/sms.py` | BulkSMSBD দিয়ে SMS |
@@ -59,6 +59,12 @@ python manage.py runserver
 | `hr/` | কর্মচারী, বেতন, বেতন পরিবর্তন, বোনাস; `/staff/hr/` পেজ, নিয়ম `services.py`-তে |
 | `marketing/` | SMS খসড়া ও ইতিহাস; `/staff/marketing/sms/` থেকে যাচাই করে পাঠানো |
 | `staff/` | স্টাফ প্যানেল: ড্যাশবোর্ড, অর্ডারের কাজ, ফোনের অর্ডার, সংগ্রহকারী, ইনভয়েস, নোটিফিকেশন (কোনো নিজস্ব মডেল নেই) |
+
+## লগইন ও অনুমতি
+
+- **কে কী পারবে:** সব নিয়ম `accounts/permissions.py`-তে। নতুন স্টাফ পেজে `@roles_required(...)` দিন; একই পেজের ভেতরের আলাদা কাজে `require_role(...)`। শুধু বাটন লুকানো নিরাপত্তা নয়।
+- **2FA:** `/staff/` ও `/office/`-এ ঢুকতে পাসওয়ার্ডের পর Authenticator অ্যাপের কোড লাগে (`accounts/two_factor.py`)।
+- **টেস্ট:** `accounts/tests/test_security.py` প্রতিটি `/staff/` ও `/office/` ঠিকানা নিজে খুঁজে দেখে বন্ধ আছে কি না, আর রোলের ছক মেলায়।
 
 ## Django-র কয়েকটি মূল ধারণা (Node থেকে আসলে)
 

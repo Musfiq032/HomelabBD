@@ -9,13 +9,13 @@
 
   if (form) {
     var inputs = Array.prototype.slice.call(form.querySelectorAll(".field input:not([type=file])"));
-    var phone = form.querySelector("[inputmode=tel]"), code = form.querySelector("[name=code]");
+    var phone = form.querySelector("[inputmode=tel]"), code = form.querySelector("[name=code][maxlength='6']");
     var good = function (i) {
       if (i === phone) return goodPhone(i.value);
       if (i === code) return /^\d{6}$/.test(latin(i.value));
       if (i.name === "order_id") return /^\d{8}$/.test(latin(i.value).replace(/[#\s]/g, ""));
-      if (i.name === "password2") return i.value.length > 5 && i.value === form.password1.value;
-      if (i.name === "password1") return i.value.length > 5;
+      if (i.name === "password2") return i.value.length > 7 && i.value === form.password1.value;
+      if (i.name === "password1") return i.value.length > 7 && !/^\d+$/.test(i.value);
       return i.value.trim().length > 1;
     };
 

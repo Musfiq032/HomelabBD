@@ -13,7 +13,7 @@
 </div>
 
 <div class="dash">
-  <section class="box dash-wide" data-chart>
+  {% if series %}<section class="box dash-wide" data-chart>
     <div class="box-head"><div><h2>অর্ডার ও জমা</h2><p class="muted">বাতিল অর্ডার বাদে</p></div>
       <div class="seg" role="group" aria-label="কী দেখবেন" data-metric><button type="button" data-v="2" class="on" aria-pressed="true">জমা</button><button type="button" data-v="1" aria-pressed="false">অর্ডার</button></div>
       <div class="seg" role="group" aria-label="কত দিনের" data-span><button type="button" data-v="7" aria-pressed="false">৭ দিন</button><button type="button" data-v="30" class="on" aria-pressed="true">৩০ দিন</button><button type="button" data-v="12" aria-pressed="false">১২ মাস</button></div>
@@ -40,8 +40,9 @@
     <a href="{% url 'staff:order_list' %}?due=on"><span>মোট বকেয়া</span><strong>৳{{ stats.due_total|taka }}</strong><small>কার কাছে, দেখুন</small></a>
   </section>
 
+  {% endif %}
   <section class="box dash-wide">
-    <div class="box-head"><div><h2>আজকের সংগ্রহ</h2><p class="muted">{% if today_orders %}{{ today_orders|length|bn }}টির মধ্যে {{ collected_today|bn }}টির নমুনা এসেছে{% else %}আজ কোনো সংগ্রহ নেই{% endif %}</p></div><a class="more" href="{% url 'staff:assignments' %}">সংগ্রহকারীদের কাজ</a></div>
+    <div class="box-head"><div><h2>আজকের সংগ্রহ</h2><p class="muted">{% if today_orders %}{{ today_orders|length|bn }}টির মধ্যে {{ collected_today|bn }}টির নমুনা এসেছে{% else %}আজ কোনো সংগ্রহ নেই{% endif %}</p></div>{% if can_order_work %}<a class="more" href="{% url 'staff:assignments' %}">সংগ্রহকারীদের কাজ</a>{% endif %}</div>
     {% regroup today_orders by get_time_slot_display as slots %}
     {% if today_orders %}<ol class="day">{% for slot in slots %}<li><h3>{{ slot.grouper|default:"সময় ঠিক হয়নি" }}</h3><ul>
       {% for o in slot.list %}<li><button type="button" class="day-row{% if o.collected %} done{% endif %}" data-peek-url="{% url 'staff:order_peek' o.order_id %}"><i class="face" aria-hidden="true">{% if o.collected %}✓{% else %}{{ o.patient_name|slice:":1" }}{% endif %}</i><span><b>{{ o.patient_name }}</b>{% if o.thana %}{{ o.thana }}{% else %}{{ o.address|truncatechars:28 }}{% endif %}</span><span class="who-goes{% if not o.collector and not o.collected %} none{% endif %}">{% if o.collector %}{{ o.collector.name }}{% elif o.collected %}নমুনা এসেছে{% else %}কাউকে দেওয়া হয়নি{% endif %}</span></button></li>{% endfor %}</ul></li>{% endfor %}</ol>

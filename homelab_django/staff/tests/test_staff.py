@@ -7,6 +7,7 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import User
+from accounts.tests.utils import StaffClient
 from catalog.models import Lab, LabPrice, Service
 from core.models import Notification
 from locations.models import District, Division, Thana
@@ -16,6 +17,7 @@ from orders.workflow import WorkflowError, add_payment, add_refund, assign_provi
 
 @override_settings(SMS_ENABLED=False)
 class StaffBase(TestCase):
+    client_class = StaffClient
     password = secrets.token_urlsafe(12)
 
     @classmethod

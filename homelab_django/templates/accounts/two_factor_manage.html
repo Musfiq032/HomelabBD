@@ -1,0 +1,12 @@
+{% extends "staff/base_staff.html" %}
+{% block title %}লগইনের নিরাপত্তা{% endblock %}
+{% block staff_content %}
+<div class="section-head"><div><h1>লগইনের নিরাপত্তা (2FA)</h1><p class="muted">আপনার অ্যাকাউন্টে 2FA চালু আছে। ব্যাকআপ কোড বাকি: <strong>{{ codes_left }}টি</strong></p></div></div>
+<div class="box tfa-box">
+  <form method="post" novalidate>{% csrf_token %}
+    <p>নিচের যেকোনো কাজের জন্য অ্যাপের এখনকার কোড, অথবা একটি ব্যাকআপ কোড লাগবে।</p>
+    {% include "partials/form_fields.html" %}
+    <div class="btn-row"><button class="btn btn-primary" name="do" value="codes">নতুন ব্যাকআপ কোড নিন</button><button class="btn btn-outline" name="do" value="move">নতুন ফোনে সরান</button></div>
+  </form>
+</div>
+{% endblock %}

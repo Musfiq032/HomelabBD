@@ -16,7 +16,7 @@ from .otp import OTPError, send_otp, verify_otp
 from .overview import profile_overview
 
 
-def _safe_next(request, fallback="core:home"):
+def safe_next(request, fallback="core:home"):
     nxt = request.POST.get("next") or request.GET.get("next") or request.session.get("signup_next")
     if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
         return nxt
@@ -49,10 +49,10 @@ def signup_verify(request):
     data = request.session.get("signup")
     if not data:
         return redirect("accounts:signup")
-    form = OTPPasswordForm(request.POST or None)
+    form = OTPPasswordForm(request.POST or None, user=User(phone=data["phone"], name=data["name"]))
     if request.method == "POST" and form.is_valid():
         try:
-            verify_otp(data["phone"], OTP.Purpose.SIGNUP, form.cleaned_data["code"], request.session)
+            verify_otp(data["phone"], OTP.Purpose.SIGNUP, form.cleaned_data["code"])
         except OTPError as e:
             form.add_error("code", str(e))
         else:
@@ -61,7 +61,7 @@ def signup_verify(request):
                 return redirect("accounts:login")
             user = User.objects.create_user(data["phone"], form.cleaned_data["password1"], name=data["name"])
             login(request, user)
-            nxt = _safe_next(request)
+            nxt = safe_next(request)
             request.session.pop("signup", None)
             request.session.pop("signup_next", None)
             messages.success(request, "অ্যাকাউন্ট তৈরি হয়েছে। স্বাগতম!")
@@ -89,10 +89,10 @@ def password_reset_verify(request):
     phone = request.session.get("reset_phone")
     if not phone:
         return redirect("accounts:password_reset")
-    form = OTPPasswordForm(request.POST or None)
+    form = OTPPasswordForm(request.POST or None, user=User.objects.filter(phone=phone).first())
     if request.method == "POST" and form.is_valid():
         try:
-            verify_otp(phone, OTP.Purpose.RESET, form.cleaned_data["code"], request.session)
+            verify_otp(phone, OTP.Purpose.RESET, form.cleaned_data["code"])
         except OTPError as e:
             form.add_error("code", str(e))
         else:

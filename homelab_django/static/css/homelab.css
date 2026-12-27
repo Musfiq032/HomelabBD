@@ -812,3 +812,10 @@ details.action form { margin-top: 12px; }
   *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
   @view-transition { navigation: none; }
 }
+
+/* ---- স্টাফদের 2FA */
+.tfa-how { margin: 0 0 16px; padding-left: 1.2em; } .tfa-how li { margin-bottom: 6px; }
+.tfa-qr { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; } .tfa-qr img { border: 1px solid var(--line); border-radius: 12px; } .tfa-qr > div { flex: 1; min-width: 170px; } .tfa-qr code { display: block; word-spacing: .3em; line-height: 1.8; }
+.tfa-codes { list-style: none; padding: 16px; margin: 18px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border: 1px solid var(--line); border-radius: 12px; text-align: center; font-size: 1.1rem; }
+.tfa-box { max-width: 560px; }
+.gate-form .link-btn { margin-top: 0; }

@@ -4,11 +4,14 @@ from decimal import Decimal
 from django.test import SimpleTestCase, TestCase, override_settings
 
 from accounts.models import User
+from accounts.tests.utils import StaffClient
 from catalog.models import Lab, LabPrice, Service
 from core.templatetags.brand import taka
 
 
 class GoLiveTests(TestCase):
+    client_class = StaffClient
+
     @classmethod
     def setUpTestData(cls):
         lab = Lab.objects.create(code="A", name="Lab A")
@@ -31,10 +34,8 @@ class GoLiveTests(TestCase):
         self.assertContains(r, "পেজটি পাওয়া যায়নি", status_code=404)
 
     def test_branded_403(self):
-        u = User.objects.create_user("01700000001", secrets.token_urlsafe(12), name="P")
+        u = User.objects.create_user("01700000001", secrets.token_urlsafe(12), name="P", is_staff=True)
         self.client.force_login(u)
-        u.is_staff = True
-        u.save()
         r = self.client.get("/staff/finance/reports/")
         self.assertContains(r, "অনুমতি আপনার নেই", status_code=403)
 

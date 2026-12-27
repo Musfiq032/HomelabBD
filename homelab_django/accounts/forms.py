@@ -5,6 +5,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.password_validation import validate_password
 from django.utils import timezone
 
+from . import throttle
 from .models import User
 
 PHONE_RE = re.compile(r"^01[3-9]\d{8}$")
@@ -51,6 +52,23 @@ class PhoneLoginForm(AuthenticationForm):
         "inactive": "এই অ্যাকাউন্টটি নিষ্ক্রিয়।",
     }
 
+    def clean(self):
+        phone = self.cleaned_data.get("username")
+        if not phone:
+            return super().clean()
+        here = f"login:{phone}:{self.request.META.get('REMOTE_ADDR', '')}"
+        # একই জায়গা থেকে ৫ বার, আর সব জায়গা মিলিয়ে এক অ্যাকাউন্টে ২০ বার ভুল করা যায়
+        limits = {here: 5, f"login:{phone}": 20}
+        if throttle.is_blocked(limits):
+            raise forms.ValidationError(throttle.MESSAGE)
+        try:
+            data = super().clean()
+        except forms.ValidationError:
+            throttle.record_failure(limits)
+            raise
+        throttle.clear(here)
+        return data
+
 
 class SignupStartForm(forms.Form):
     name = forms.CharField(label="আপনার নাম", max_length=150,
@@ -82,6 +100,10 @@ class NewPasswordForm(forms.Form):
     password2 = forms.CharField(label="আবার পাসওয়ার্ড দিন", strip=False,
                                 widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}))
 
+    def __init__(self, *args, user=None, **kwargs):
+        self.user = user  # পাসওয়ার্ড যেন নিজের নাম বা ফোন নম্বরের মতো না হয়
+        super().__init__(*args, **kwargs)
+
     def clean(self):
         data = super().clean()
         p1, p2 = data.get("password1"), data.get("password2")
@@ -89,7 +111,7 @@ class NewPasswordForm(forms.Form):
             self.add_error("password2", "দুটি পাসওয়ার্ড মিলছে না।")
         elif p1:
             try:
-                validate_password(p1)
+                validate_password(p1, self.user)
             except forms.ValidationError as e:
                 self.add_error("password1", e)
         return data
@@ -115,8 +137,7 @@ class ChangePasswordForm(NewPasswordForm):
     field_order = ["old_password", "password1", "password2"]
 
     def __init__(self, user, *args, **kwargs):
-        self.user = user
-        super().__init__(*args, **kwargs)
+        super().__init__(*args, user=user, **kwargs)
         self.fields["password1"].label = "নতুন পাসওয়ার্ড"
         self.fields["password2"].label = "নতুন পাসওয়ার্ড আবার দিন"
 

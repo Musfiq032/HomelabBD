@@ -4,8 +4,9 @@ from django.core.paginator import Paginator
 from django.db.models import Sum
 from django.shortcuts import get_object_or_404, redirect, render
 
+from accounts.permissions import MARKETING_ROLES
 from finance.forms import DateRangeForm
-from staff.decorators import MARKETING_ROLES, roles_required
+from staff.decorators import roles_required
 
 from .forms import DraftForm, SMSForm
 from .models import SMSDraft, SMSLog

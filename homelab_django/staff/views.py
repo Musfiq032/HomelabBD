@@ -18,6 +18,8 @@ from django.views.decorators.http import require_POST
 
 from accounts.forms import latin_digits, normalize_phone
 from accounts.models import User
+from accounts.permissions import (FINANCE_ROLES, HR_ROLES, MONEY_ROLES, ORDER_VIEW_ROLES, ORDER_WORK_ROLES,
+                                  REPORT_WORK_ROLES, has_role)
 from catalog.models import LabPrice, Package, Service
 from core.dates import day_start, in_days
 from core.models import Notification
@@ -32,22 +34,31 @@ from reports.services import (awaiting_reports, delete_report, dispatch_report, 
                               upload_report)
 
 from . import stats as charts
-from .decorators import provider_or_staff_required, staff_required
+from .decorators import provider_or_staff_required, require_role, roles_required, staff_required
 from .forms import AssignForm, CancelForm, OrderFilterForm, PaymentForm, RefundForm, StaffOrderForm, StatusForm
 
 
 def staff_notifications(user):
     """এই স্টাফ যেসব নোটিফিকেশন দেখবেন: সবার জন্য, স্টাফদের জন্য, আর তাঁর নিজের।"""
     q = Q(audience=Notification.Audience.ALL) | Q(user=user)
-    if user.is_staff:
+    if has_role(user, ORDER_VIEW_ROLES):  # এগুলোতে রোগীর নাম ও নম্বর থাকে
         q |= Q(audience=Notification.Audience.ADMIN)
     return Notification.objects.filter(q)
 
 
-# ---------------------------------------------------------------- ড্যাশবোর্ড
 @staff_required
+def home(request):
+    """লগইনের পর যার যার কাজের পেজে।"""
+    if has_role(request.user, ORDER_VIEW_ROLES):
+        return redirect("staff:dashboard")
+    return redirect("hr:employees" if has_role(request.user, HR_ROLES) else "staff:notifications")
+
+
+# ---------------------------------------------------------------- ড্যাশবোর্ড
+@roles_required(ORDER_VIEW_ROLES)
 def dashboard(request):
     today = timezone.localdate()
+    see_money = has_role(request.user, FINANCE_ROLES)  # আয় ও বকেয়ার যোগফল শুধু হিসাবের রোলে
     month_start = today.replace(day=1)
     live = Order.objects.exclude(status=OrderStatus.CANCELED)
     stats = {
@@ -57,13 +68,16 @@ def dashboard(request):
                                      status__in=[OrderStatus.PENDING, OrderStatus.CONFIRMED,
                                                  OrderStatus.ASSIGNED]).count(),
         "processing": live.filter(status__in=[OrderStatus.COLLECTED, OrderStatus.PROCESSING]).count(),
-        "due_total": live.aggregate(t=Sum("due"))["t"] or 0,
-        "month_received": Payment.objects.filter(created_at__gte=day_start(month_start)).aggregate(
-            t=Sum("amount"))["t"] or 0,
         "month_orders": live.filter(created_at__gte=day_start(month_start)).count(),
         "prescriptions": Prescription.objects.filter(status=Prescription.Status.PENDING).count(),
         "reports_ready": ready_undispatched().count(),
     }
+    money = {}
+    if see_money:
+        stats["due_total"] = live.aggregate(t=Sum("due"))["t"] or 0
+        stats["month_received"] = Payment.objects.filter(created_at__gte=day_start(month_start)).aggregate(
+            t=Sum("amount"))["t"] or 0
+        money = {"series": charts.series(today), "month": charts.month_so_far(today)}
     today_orders = list(live.filter(sample_collection_date=today).select_related("lab", "thana")
                         .prefetch_related("assignments__provider").order_by("time_slot"))
     # "8am" আর "10am" বর্ণক্রমে উল্টো আসে, তাই স্লটের আসল ক্রমে সাজানো
@@ -77,13 +91,12 @@ def dashboard(request):
         "stats": stats, "today": today, "today_orders": today_orders,
         "collected_today": sum(o.collected for o in today_orders),
         "recent": Order.objects.select_related("lab", "thana")[:6],
-        "series": charts.series(today), "month": charts.month_so_far(today), "stages": charts.stages(),
-        "popular": charts.popular(today),
+        "stages": charts.stages(), "popular": charts.popular(today), **money,
     })
 
 
 # ---------------------------------------------------------------- অর্ডার তালিকা
-@staff_required
+@roles_required(ORDER_VIEW_ROLES)
 def order_list(request):
     form = OrderFilterForm(request.GET or None)
     orders = Order.objects.select_related("lab", "thana")
@@ -127,7 +140,7 @@ def _board(orders):
     return columns
 
 
-@staff_required
+@roles_required(ORDER_WORK_ROLES)
 @require_POST
 def order_move(request, order_id):
     """বোর্ডে কার্ড টানলে অবস্থা বদলায় (JSON)।"""
@@ -143,16 +156,16 @@ def order_move(request, order_id):
     return JsonResponse({"before": before, "status": order.status, "label": order.get_status_display()})
 
 
-@staff_required
+@roles_required(ORDER_VIEW_ROLES)
 def order_peek(request, order_id):
     """তালিকা থেকে না সরে পাশের প্যানেলে অর্ডারের সারাংশ।"""
     order = get_object_or_404(Order.objects.select_related("lab", "thana", "package"), order_id=order_id)
     return render(request, "staff/_peek.html", {
-        "order": order, "items": order.items.select_related("service"), "next": next_step(order),
+        "order": order, "items": order.items.select_related("service"), "next": allowed_step(order, request.user),
         "url": reverse("staff:order_detail", args=[order.order_id])})
 
 
-@staff_required
+@roles_required(ORDER_VIEW_ROLES)
 def order_search(request):
     """ওপরের খোঁজার ঘর: অর্ডার আইডি, নাম বা মোবাইল (JSON)।"""
     q = latin_digits(request.GET.get("q", "")).strip().lstrip("#")
@@ -165,7 +178,7 @@ def order_search(request):
     return JsonResponse({"results": rows})
 
 
-@staff_required
+@roles_required(ORDER_WORK_ROLES)
 def customer_lookup(request):
     """ফোনের অর্ডার: নম্বর লিখলে আগের অর্ডারের তথ্য (JSON)।"""
     phone = normalize_phone(request.GET.get("phone", ""))
@@ -209,13 +222,28 @@ ACTIONS = {
     "status": StatusForm, "cancel": CancelForm, "payment": PaymentForm, "refund": RefundForm, "assign": AssignForm,
     "report": ReportUploadForm, "dispatch": DispatchForm,
 }
+# অর্ডারের পেজ খুলতে পারলেই সব কাজ করা যায় না: প্রতিটি কাজের আলাদা অনুমতি
+ACTION_ROLES = {
+    "status": ORDER_WORK_ROLES, "assign": ORDER_WORK_ROLES, "cancel": MONEY_ROLES, "payment": MONEY_ROLES,
+    "refund": MONEY_ROLES, "report": REPORT_WORK_ROLES, "dispatch": REPORT_WORK_ROLES,
+    "report_delete": REPORT_WORK_ROLES,
+}
 
 
-@staff_required
+def allowed_step(order, user):
+    """পরের কাজটি এই স্টাফ করতে পারলে তবেই দেখায়।"""
+    step = next_step(order)
+    action = {"confirm": "status", "collected": "status"}.get(step["do"], step["do"]) if step else None
+    return step if action and has_role(user, ACTION_ROLES[action]) else None
+
+
+@roles_required(ORDER_VIEW_ROLES)
 def order_detail(request, order_id):
     order = get_object_or_404(Order.objects.select_related("lab", "thana", "district", "package", "customer",
                                                            "coupon", "created_by"), order_id=order_id)
     action = request.POST.get("action")
+    if request.method == "POST" and action in ACTION_ROLES:
+        require_role(request.user, ACTION_ROLES[action])
     forms = {name: cls(prefix=name) for name, cls in ACTIONS.items() if name != "report"}
     forms["report"] = ReportUploadForm(prefix="report", order=order)
     forms["assign"] = AssignForm(prefix="assign", initial={
@@ -269,7 +297,7 @@ def order_detail(request, order_id):
         messages.error(request, "ফর্মে ভুল আছে, নিচে দেখুন।")
 
     return render(request, "staff/order_detail.html", {
-        "order": order, "forms": forms, "open_action": action or request.GET.get("open"), "next": next_step(order),
+        "order": order, "forms": forms, "open_action": action or request.GET.get("open"), "next": allowed_step(order, request.user),
         "stages": STAGES, "stage_at": [k for k, _ in STAGES].index(order.status) + 1 if order.status in dict(STAGES) else 0,
         "items": order.items.select_related("service"),
         "payments": order.payments.select_related("created_by"),
@@ -281,7 +309,7 @@ def order_detail(request, order_id):
     })
 
 
-@staff_required
+@roles_required(ORDER_VIEW_ROLES)
 def order_invoice(request, order_id):
     order = get_object_or_404(Order.objects.select_related("lab", "thana"), order_id=order_id)
     return render(request, "staff/invoice.html", {
@@ -290,7 +318,7 @@ def order_invoice(request, order_id):
     })
 
 
-@staff_required
+@roles_required(ORDER_WORK_ROLES)
 def order_create(request):
     """ফোনে পাওয়া অর্ডার (source = on-call)।"""
     form = StaffOrderForm(request.POST or None, initial={
@@ -331,7 +359,7 @@ REPORT_TABS = [
 ]
 
 
-@staff_required
+@roles_required(ORDER_VIEW_ROLES)
 def reports(request):
     """পুরনো sample-collected, undispatched ও dispatched রিপোর্ট পেজ একসাথে।"""
     tab = request.GET.get("tab", "awaiting")
@@ -350,7 +378,7 @@ def reports(request):
 
 
 # ---------------------------------------------------------------- সংগ্রহকারী
-@staff_required
+@roles_required(ORDER_WORK_ROLES)
 def assignments(request):
     """সব সংগ্রহকারীর কাজ ও বিল (পুরনো assigned-provider, paid/unpaid-provider-bill)।"""
     qs = ProviderAssignment.objects.select_related("order", "provider")
@@ -365,6 +393,7 @@ def assignments(request):
     elif tab == "paid":
         qs = qs.filter(is_paid=True)
     if request.method == "POST" and request.POST.get("action") == "pay":
+        require_role(request.user, FINANCE_ROLES)
         ids = request.POST.getlist("ids")
         n = pay_provider(ProviderAssignment.objects.filter(pk__in=ids), request.user)
         messages.success(request, f"{n}টি কাজের পারিশ্রমিক পরিশোধিত হিসেবে চিহ্নিত হয়েছে।")
@@ -394,10 +423,10 @@ def my_collections(request):
 @require_POST
 def assignment_update(request, pk):
     a = get_object_or_404(ProviderAssignment, pk=pk)
-    if not request.user.is_staff and a.provider_id != request.user.pk:
-        return redirect("staff:my_collections")
+    if a.provider_id != request.user.pk:  # নিজের কাজ না হলে অর্ডারের কাজের অনুমতি লাগবে
+        require_role(request.user, ORDER_WORK_ROLES)
     try:
-        if request.POST.get("action") == "confirm":
+        if request.POST.get("action") == "confirm" and a.status == ProviderAssignment.Status.PENDING:
             a.status = ProviderAssignment.Status.CONFIRMED
             a.save(update_fields=["status", "updated_at"])
         elif request.POST.get("action") == "complete":
@@ -409,7 +438,7 @@ def assignment_update(request, pk):
 
 
 # ---------------------------------------------------------------- প্রেসক্রিপশন
-@staff_required
+@roles_required(ORDER_VIEW_ROLES)
 def prescriptions(request):
     if request.method == "POST":
         p = get_object_or_404(Prescription, pk=request.POST.get("id"))
@@ -446,7 +475,7 @@ def notifications_poll(request):
         "new": [{"id": n.pk, "message": n.message, "link": n.link} for n in new],
         "recent": [{"message": n.message, "link": n.link, "unread": not n.is_read, "when": _ago(n.created_at)}
                    for n in qs.order_by("-pk")[:6]],
-        "todo": _todo() if request.user.is_staff else {},
+        "todo": _todo() if has_role(request.user, ORDER_VIEW_ROLES) else {},
     })
 
 

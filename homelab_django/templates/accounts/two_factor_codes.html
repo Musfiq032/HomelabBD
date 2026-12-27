@@ -1,0 +1,9 @@
+{% extends "accounts/_gate.html" %}
+{% block title %}ব্যাকআপ কোড{% endblock %}
+{% block side %}<h2>ফোন হারালে এগুলোই ভরসা</h2><p>প্রতিটি কোড একবারই চলে।</p>{% endblock %}
+{% block content_main %}
+<h1>ব্যাকআপ কোড লিখে রাখুন</h1>
+<p class="muted">এগুলো আর দেখানো হবে না। কাগজে লিখে নিরাপদ জায়গায় রাখুন, ফোনেই রাখবেন না। আগের কোনো ব্যাকআপ কোড থাকলে সেগুলো আর চলবে না।</p>
+<ul class="tfa-codes">{% for c in codes %}<li><code>{{ c }}</code></li>{% endfor %}</ul>
+<a class="btn btn-primary btn-block" href="{{ next }}">লিখে রেখেছি, প্যানেলে যান</a>
+{% endblock %}

@@ -5,9 +5,10 @@ import mimetypes
 from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 
+from accounts.permissions import ORDER_VIEW_ROLES
 from orders.models import Prescription
 from orders.views import _can_view
-from staff.decorators import staff_required
+from staff.decorators import roles_required
 
 from .models import Report
 
@@ -26,7 +27,7 @@ def _serve(field, download_name):
 
 
 def report_file(request, pk):
-    """স্টাফ, অর্ডারের গ্রাহক, অথবা যিনি অর্ডার আইডি + মোবাইল দিয়ে ট্র্যাক করেছেন।"""
+    """অর্ডার দেখার অনুমতি থাকা স্টাফ, অর্ডারের গ্রাহক, অথবা যিনি অর্ডার আইডি + মোবাইল দিয়ে ট্র্যাক করেছেন।"""
     report = get_object_or_404(Report.objects.select_related("order"), pk=pk)
     if not _can_view(request, report.order) or not report.available:
         raise Http404
@@ -34,7 +35,7 @@ def report_file(request, pk):
     return _serve(report.file, f"Homelab-report-{report.order.order_id}-{report.pk}.{ext}")
 
 
-@staff_required
+@roles_required(ORDER_VIEW_ROLES)
 def prescription_file(request, pk):
     p = get_object_or_404(Prescription, pk=pk)
     if not p.image:

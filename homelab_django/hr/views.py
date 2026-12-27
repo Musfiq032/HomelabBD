@@ -7,9 +7,10 @@ from django.contrib import messages
 from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 
+from accounts.permissions import HR_ROLES
 from core.models import Status
 from orders.workflow import WorkflowError
-from staff.decorators import HR_ROLES, roles_required
+from staff.decorators import roles_required
 
 from .forms import MONTH_NAMES, BonusPickForm, MonthForm, PayRowForm, SalaryChangeForm
 from .models import Bonus, Department, Employee, Salary
