@@ -1,7 +1,7 @@
 {% load brand %}
 <article class="tcard pcard" data-morph>
   <div class="tcard-art rack">{% for t in p.tubes|slice:":4" %}{% include "partials/tube.html" with tube=t class="rack-tube" %}{% endfor %}</div>
-  <p class="tcard-group">{{ p.category.name|default:"" }}</p>
+  <p class="tcard-group">{{ p.category.label|default:"" }}</p>
   <h3><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></h3>
   <p class="tcard-facts"><span>{{ p.lab.name }}</span><span>{{ p.tests|length|bn }}টি টেস্ট, রিপোর্ট {{ p.days|bn }} দিনে</span></p>
   <ul class="pcard-tests">{% for s in p.tests|slice:":4" %}<li>{{ s.name }}</li>{% endfor %}{% if p.tests|length > 4 %}<li class="more">আরও {{ p.tests|length|add:"-4"|bn }}টি</li>{% endif %}</ul>

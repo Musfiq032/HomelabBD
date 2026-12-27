@@ -7,6 +7,8 @@ from django.utils.text import slugify
 
 from core.models import Status, TimeStampedModel
 
+from .labels import GROUPS, sample_label
+
 
 class Lab(TimeStampedModel):
     """পার্টনার ল্যাব/হাসপাতাল (পুরনো `hospitals`), যেমন Thyrocare, Praava, Popular।"""
@@ -60,6 +62,11 @@ class ServiceGroup(TimeStampedModel):
     def __str__(self):
         return self.name
 
+    @property
+    def label(self):
+        """সাইটে দেখানোর বাংলা নাম (labels.py)।"""
+        return GROUPS.get(self.name, self.name)
+
 
 class ActiveQuerySet(models.QuerySet):
     def active(self):
@@ -80,6 +87,8 @@ class Service(TimeStampedModel):
     group = models.ForeignKey(ServiceGroup, on_delete=models.SET_NULL, null=True, blank=True,
                               related_name="services", verbose_name="গ্রুপ")
     status = models.CharField("অবস্থা", max_length=10, choices=Status.choices, default=Status.ACTIVE)
+    call_only = models.BooleanField("শুধু ফোনে বুকিং", default=False,
+                                    help_text="বাসায় নমুনা নেওয়া না গেলে টিক দিন। সাইটে কেনার বোতামের বদলে কল করুন দেখাবে।")
     rating = models.DecimalField("রেটিং", max_digits=3, decimal_places=2, default=0)
     rating_count = models.PositiveIntegerField("রেটিং সংখ্যা", default=0)
     book_count = models.PositiveIntegerField("কতবার বুক হয়েছে", default=0)
@@ -114,6 +123,10 @@ class Service(TimeStampedModel):
             if word in text:
                 return tube
         return "other" if text else ""
+
+    @property
+    def sample_label(self):
+        return sample_label(self.sample_type)
 
     @property
     def sample_kind(self):

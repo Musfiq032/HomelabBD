@@ -34,9 +34,9 @@ class LabPriceInline(admin.TabularInline):
 
 @admin.register(Service)
 class ServiceAdmin(AuditAdmin):
-    list_display = ("code", "name", "group", "sample_type", "lowest_price", "status")
+    list_display = ("code", "name", "group", "sample_type", "lowest_price", "call_only", "status")
     list_display_links = ("code", "name")
-    list_filter = ("status", "group", "division", "sample_type")
+    list_filter = ("status", "call_only", "group", "division", "sample_type")
     search_fields = ("name", "code", "prices__lab_code")
     prepopulated_fields = {"slug": ("name",)}
     inlines = [LabPriceInline]

@@ -17,6 +17,7 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 from django.utils.text import slugify
 
+from catalog.cleanup import PACKAGE_NAMES, clean_service_name, is_call_only, package_text
 from catalog.models import Banner, Lab, LabPrice, Package, Service, ServiceDivision, ServiceGroup
 from core.models import SiteSetting, Status
 from finance.models import ExpenseCategory
@@ -111,13 +112,14 @@ class Command(BaseCommand):
         out, price_rows, missing_labs = {}, 0, set()
         used_slugs = set()
         for r in load("services"):
-            name = r["name"].strip()
-            slug = (r.get("slug") or slugify(name) or str(r["code"]))[:220]
+            old_name = r["name"].strip()
+            name = clean_service_name(old_name)
+            slug = (r.get("slug") or slugify(old_name) or str(r["code"]))[:220]
             if slug in used_slugs:
                 slug = f"{slug}-{r['code']}"
             used_slugs.add(slug)
             sample = (r.get("sampleType") or "").strip()
-            s, _ = Service.objects.update_or_create(
+            s, created = Service.objects.update_or_create(
                 code=r["code"],
                 defaults={
                     "name": name,
@@ -133,6 +135,9 @@ class Command(BaseCommand):
                     "book_count": r.get("bookCount") or 0,
                 },
             )
+            if created and is_call_only(name):  # পরে অ্যাডমিনে বদলালে আবার সিড চালালেও থেকে যায়
+                s.call_only = True
+                s.save(update_fields=["call_only"])
             out[oid(r["_id"])] = s
             for v in r.get("priceVariant", []):
                 lab = labs_by_name.get(v["hospital"].strip().lower())
@@ -156,14 +161,16 @@ class Command(BaseCommand):
             lab = labs_by_oid.get(oid(r.get("hospital")))
             if not lab:
                 continue
+            name, tests = r["name"].strip(), [services[oid(x)] for x in r.get("services", []) if oid(x) in services]
+            slug = r.get("slug") or slugify(name)
             p, _ = Package.objects.update_or_create(
-                name=r["name"].strip(),
-                defaults={"slug": r.get("slug") or slugify(r["name"]), "lab": lab,
+                name=PACKAGE_NAMES.get(name, name),
+                defaults={"slug": slug, "lab": lab,
                           "category": groups.get(oid(r.get("serviceGroup"))),
-                          "description": r.get("description") or "",
+                          "description": package_text(slug, r.get("description") or "", [s.name for s in tests]),
                           "discount_percentage": money(r.get("discountPercentage")),
                           "status": status_of(r), "book_count": r.get("bookCount") or 0})
-            p.services.set([services[oid(x)] for x in r.get("services", []) if oid(x) in services])
+            p.services.set(tests)
             n += 1
         self.stdout.write(f"  প্যাকেজ: {n}")
 

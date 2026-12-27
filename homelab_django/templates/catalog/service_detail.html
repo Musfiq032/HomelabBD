@@ -8,12 +8,12 @@
 <div class="td s-{{ tube|default:'none' }}">
 <div class="page-head td-head"><div class="wrap">
   <div class="td-grid"><div class="td-title">
-    <div class="breadcrumb"><a href="{% url 'catalog:service_list' %}">সব টেস্ট</a>{% if service.group %} / <a href="{% url 'catalog:service_list' %}?group={{ service.group.pk }}">{{ service.group.name }}</a>{% endif %}</div>
+    <div class="breadcrumb"><a href="{% url 'catalog:service_list' %}">সব টেস্ট</a>{% if service.group %} / <a href="{% url 'catalog:service_list' %}?group={{ service.group.pk }}">{{ service.group.label }}</a>{% endif %}</div>
     <h1>{{ service.name }}</h1>
     <ul class="facts">
-      {% if service.sample_type %}<li>{% include "partials/icon.html" with n="drop" %}নমুনা: {{ service.sample_type }}</li>{% endif %}
+      {% if service.sample_type %}<li>{% include "partials/icon.html" with n="drop" %}নমুনা: {{ service.sample_label }}</li>{% endif %}
       <li>{% include "partials/icon.html" with n="report" %}রিপোর্ট {{ service.report_days|bn }} দিনে</li>
-      {% if kind != "other" %}<li>{% include "partials/icon.html" with n="home" %}নমুনা নেওয়া হয় বাসায়</li>{% endif %}
+      {% if kind != "other" and not service.call_only %}<li>{% include "partials/icon.html" with n="home" %}নমুনা নেওয়া হয় বাসায়</li>{% endif %}
     </ul>
     <svg class="td-art" aria-hidden="true" focusable="false"><use href="#s-{% if tube == 'serum' %}serum{% elif kind == 'blood' or not kind %}tube{% else %}cup{% endif %}"/></svg>
   </div></div>
@@ -28,16 +28,16 @@
     </section>
     {% endif %}
 
-    {% include "partials/when.html" with days=service.report_days %}
+    {% if not service.call_only %}{% include "partials/when.html" with days=service.report_days %}{% endif %}
 
     <section id="sample">
       <h2>নমুনা কীভাবে নেওয়া হয়</h2>
       <div class="td-sample">
         <figure><svg class="big" aria-hidden="true" focusable="false"><use href="#s-{% if tube == 'serum' %}serum{% elif kind == 'blood' or not kind %}tube{% else %}cup{% endif %}"/></svg></figure>
         <dl class="td-facts">
-          {% if service.sample_type %}<div><dt>কোন নমুনা</dt><dd>{% if sample.what %}{{ sample.what }} ({{ service.sample_type }}){% else %}{{ service.sample_type }}{% endif %}</dd></div>{% endif %}
+          {% if service.sample_type %}<div><dt>কোন নমুনা</dt><dd>{{ service.sample_label }}</dd></div>{% endif %}
           {% if sample.tube %}<div><dt>কোন পাত্রে</dt><dd>{{ sample.tube }}{% if sample.why %}<p>{{ sample.why }}</p>{% endif %}</dd></div>{% endif %}
-          <div><dt>কীভাবে</dt><dd>{{ sample.how }}{% if kind == "blood" %}<p>সংগ্রাহক সকাল ৮টা থেকে রাত ৮টার মধ্যে আপনার বেছে নেওয়া সময়ে বাসায় যাবেন।</p>{% endif %}</dd></div>
+          <div><dt>কীভাবে</dt><dd>{{ sample.how }}{% if kind == "blood" and not service.call_only %}<p>সংগ্রাহক সকাল ৮টা থেকে রাত ৮টার মধ্যে আপনার বেছে নেওয়া সময়ে বাসায় যাবেন।</p>{% endif %}</dd></div>
         </dl>
       </div>
       {% if service.needs_fasting %}
@@ -58,7 +58,13 @@
   </div>
 
   <aside class="td-book" aria-label="বুকিং"><div class="paper">
-    {% if prices %}
+    {% if service.call_only %}
+      <h2>ফোনে বুক করুন</h2>
+      <p>এই টেস্টের নমুনা সাধারণত চিকিৎসক বা ক্লিনিকে নিতে হয়। কল করলে কোথায়, কীভাবে নমুনা দেবেন জানিয়ে দেব।</p>
+      {% if prices %}<table class="summary">{% for p in prices %}<tr><td>{{ p.lab.name }}</td><td class="num">৳{{ p.price|floatformat:0 }}</td></tr>{% endfor %}</table>{% endif %}
+      <a class="btn btn-primary btn-block" href="tel:{{ site_phone|cut:'-' }}">{{ site_phone }}</a>
+      <p class="muted small">প্রতিদিন সকাল ৮টা থেকে রাত ৮টা।</p>
+    {% elif prices %}
     <form method="post" action="{% url 'orders:cart_add_service' service.pk %}" id="book" data-book data-extra="{{ extra|floatformat:0 }}">
       {% csrf_token %}
       <input type="hidden" name="day" data-day-field disabled>
@@ -88,7 +94,7 @@
     {% endif %}
   </div></aside>
 </div>
-{% if prices and service.pk not in in_cart %}
+{% if prices and service.pk not in in_cart and not service.call_only %}
 <div class="td-bar" data-book-bar><p><strong data-total>৳{{ first_total|floatformat:0 }}</strong><span data-lab-now>{{ prices.0.lab.name }}</span></p><button class="btn btn-primary" type="submit" form="book" name="then" value="checkout">বুক করুন</button></div>
 {% endif %}
 </div>

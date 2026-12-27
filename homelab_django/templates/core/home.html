@@ -7,7 +7,7 @@
   {% include "core/_hero_scene.html" %}
   <div class="hero-in">
     <div class="hero-text">
-      <h1>ঘরে বসে নমুনা দিন, রিপোর্ট পান হাতে</h1>
+      <h1>ঘরে বসে নমুনা দিন, রিপোর্ট পান অনলাইনে</h1>
       <p class="lead">আমাদের সংগ্রাহক আপনার বাসায় গিয়ে নমুনা নেবেন। পরীক্ষা হবে আপনার বেছে নেওয়া ল্যাবে।</p>
       <form class="search" action="{% url 'catalog:service_list' %}" method="get" role="search" data-suggest-box>
         {% include "partials/icon.html" with n="search" %}
@@ -117,7 +117,7 @@
       <details open data-info="fast"><summary>খালি পেটে থাকতে হবে কি?</summary><p>কিছু টেস্টে (যেমন Fasting Blood Sugar, Lipid Profile) ৮ থেকে ১২ ঘণ্টা খালি পেটে থাকতে হয়। বুক করার সময় আমাদের টিম জানিয়ে দেবে।</p></details>
       <details data-info="slots"><summary>নমুনা নিতে কখন আসবেন?</summary><p>সকাল ৮টা থেকে রাত ৮টার মধ্যে আপনার বেছে নেওয়া দুই ঘণ্টার সময়ে।</p></details>
       <details data-info="area"><summary>কোন কোন এলাকায় সেবা দেন?</summary><p>বর্তমানে ঢাকা শহরের বেশিরভাগ এলাকায়। আপনার এলাকা নিশ্চিত হতে কল করুন: {{ site_phone }}।</p></details>
-      <details data-info="pay"><summary>কীভাবে পেমেন্ট করব?</summary><p>নগদ, বিকাশ বা রকেটে। নমুনা নেওয়ার সময় পরিশোধ করতে পারবেন।</p></details>
+      <details data-info="pay"><summary>কীভাবে পেমেন্ট করব?</summary><p>ক্যাশ, বিকাশ বা রকেটে। নমুনা নেওয়ার সময় পরিশোধ করতে পারবেন।</p></details>
       <p class="faq-all"><a href="{% url 'core:faq' %}">সব প্রশ্ন ও উত্তর</a></p>
     </div>
   </div>

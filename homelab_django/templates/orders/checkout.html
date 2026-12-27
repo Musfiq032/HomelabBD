@@ -39,7 +39,7 @@
           {% for l in s.lines %}<li>{{ l.service.name }}</li>{% endfor %}
         </ul>
         {% include "orders/_summary.html" %}
-        <p class="muted small">টাকা নমুনা নেওয়ার সময় নগদ, বিকাশ বা রকেটে দিতে পারবেন।</p>
+        <p class="muted small">টাকা নমুনা নেওয়ার সময় ক্যাশ, বিকাশ বা রকেটে দিতে পারবেন।</p>
         <button class="btn btn-primary btn-block" type="submit">অর্ডার নিশ্চিত করুন</button>
         <a class="small" href="{% url 'orders:cart' %}">কার্টে ফিরে যান</a>
       </aside>

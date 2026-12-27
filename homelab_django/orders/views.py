@@ -36,6 +36,9 @@ def cart_detail(request):
 @require_POST
 def cart_add_service(request, service_id):
     service = get_object_or_404(Service.objects.active(), pk=service_id)
+    if service.call_only:
+        messages.info(request, f"{service.name}-এর নমুনা বাসায় নেওয়া যায় কি না আগে জানতে হবে। বুক করতে কল করুন: {settings.SITE_PHONE}")
+        return redirect(service.get_absolute_url())
     lab_id = request.POST.get("lab")
     if lab_id and not LabPrice.objects.filter(service=service, lab_id=lab_id).exists():
         lab_id = None

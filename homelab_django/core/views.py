@@ -14,14 +14,14 @@ def home(request):
 
     এখানে ডাটাবেস থেকে তথ্য নিয়ে সরাসরি টেমপ্লেটে পাঠাই; আলাদা API কল লাগে না।
     """
-    popular = (Service.objects.active()
+    popular = (Service.objects.active().filter(call_only=False)
                .annotate(min_price=Min("prices__price"))
                .filter(min_price__gt=0)
                .select_related("group")
                .order_by("-book_count", "name")[:7])
     # "ল্যাবভেদে দাম" অংশের জাভাস্ক্রিপ্ট এই তালিকা পড়ে (templates/core/home.html-এ json_script)
     compare = [{
-        "name": s.name, "sample": s.sample_type, "days": s.report_days, "url": s.get_absolute_url(),
+        "name": s.name, "sample": s.sample_label, "days": s.report_days, "url": s.get_absolute_url(),
         "add": reverse("orders:cart_add_service", args=[s.pk]),
         "prices": [{"id": p.lab_id, "lab": p.lab.name, "price": int(p.price)} for p in s.active_prices()],
     } for s in popular]
