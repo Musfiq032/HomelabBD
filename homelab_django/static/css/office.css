@@ -89,7 +89,7 @@
 .office #result_list tbody tr { background: none; transition: background-color .12s; } .office #result_list tbody tr:hover { background: var(--hover); } .office #result_list tbody tr:has(.action-select:checked) { background: var(--mist); } .office #result_list tbody tr:last-child > * { border-bottom: 0; }
 .office #result_list tbody th a { font-weight: 600; } .office #result_list tbody :is(th, td) { max-width: 420px; }
 .office #result_list .tag { white-space: nowrap; } .is-panel :is(.status-completed, .status-resolved, .status-active) { background: var(--good-bg); color: var(--good); } .is-panel .status-deactive { background: var(--track); color: var(--slate); } .office #result_list td.nowrap { white-space: nowrap; }
-.office #result_list :is(.field-collect_on, .field-made_at) { white-space: nowrap; } .office #result_list .field-lab { min-width: 136px; white-space: normal; }
+.office #result_list :is(.field-collect_on, .field-made_at) { white-space: nowrap; } .office #result_list td.field-lab { min-width: 136px; white-space: normal; }
 .office #result_list :is(input:not([type=checkbox]), select) { width: auto; max-width: 130px; margin: 0; padding: 6px 9px; } .office .action-checkbox, .office .action-checkbox-column { width: 1%; }
 .office input[type=checkbox], .office input[type=radio] { width: 18px; height: 18px; margin: 0; accent-color: var(--deep-teal); vertical-align: middle; flex: none; }
 .office .paginator { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 14px 22px; border-top: 1px solid var(--line); color: var(--slate); font-size: .93rem; } .office #changelist .paginator { background: none; border-bottom: 0; }
