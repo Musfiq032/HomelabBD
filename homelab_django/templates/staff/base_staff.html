@@ -30,7 +30,7 @@
         </details>
         <details class="drop" data-drop-menu>
           <summary class="tb-me"><i aria-hidden="true">{{ user.name|slice:":1" }}</i><span>{{ user.name }}</span>{% include "partials/icon.html" with n="down" %}</summary>
-          <div class="drop-box me"><p class="drop-head">{{ user.name }}<small>{{ user.get_role_display }}, {{ user.phone }}</small></p>
+          <div class="drop-box me"><p class="drop-head">{{ user.name }}<small>{{ user.get_role_display }}, {{ user.login_id }}</small></p>
             <a href="{% url 'accounts:profile' %}">{% include "partials/icon.html" with n="user" %}আমার প্রোফাইল</a>
             {% if user.is_staff %}<a href="{% url 'accounts:two_factor_manage' %}">{% include "partials/icon.html" with n="gear" %}লগইনের নিরাপত্তা (2FA)</a>{% endif %}
             <a href="{% url 'core:home' %}">{% include "partials/icon.html" with n="globe" %}গ্রাহকের সাইট দেখুন</a>

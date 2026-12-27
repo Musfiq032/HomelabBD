@@ -58,7 +58,7 @@ def customer_numbers(source, start=None, end=None):
     from orders.models import Order
 
     if source == "accounts":
-        qs = User.objects.filter(role=User.Role.PATIENT, status="active").values_list("phone", flat=True)
+        qs = User.objects.filter(role=User.Role.PATIENT, status="active", phone__isnull=False).values_list("phone", flat=True)
     else:
         qs = Order.objects.filter(~Q(status="canceled"), **in_days("created_at", start, end)
                                   ).values_list("contact_no", flat=True)

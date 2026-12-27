@@ -41,7 +41,7 @@ class SignupFlowTests(SentCodes, TestCase):
 
     def test_password_reset(self):
         User.objects.create_user("01711234567", "old-" + self.password, name="A")
-        self.client.post(reverse("accounts:password_reset"), {"phone": "01711234567"})
+        self.client.post(reverse("accounts:password_reset"), {"contact": "01711234567"})
         r = self.client.post(reverse("accounts:password_reset_verify"),
                              {"code": self.sent_code(), "password1": self.password, "password2": self.password})
         self.assertRedirects(r, reverse("accounts:login"))

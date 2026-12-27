@@ -5,6 +5,7 @@ from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 from django_otp.plugins.otp_static.models import StaticDevice
 from django_otp.plugins.otp_totp.models import TOTPDevice
 
+from .forms import PhoneField
 from .models import OTP, User
 from .two_factor import reset
 
@@ -16,6 +17,8 @@ POWER_FIELDS = ("role", "is_staff", "is_superuser", "groups", "user_permissions"
 
 
 class HomelabUserCreationForm(UserCreationForm):
+    phone = PhoneField()  # অফিস থেকে খোলা অ্যাকাউন্টে ফোন নম্বর লাগবেই
+
     class Meta:
         model = User
         fields = ("phone", "name", "role")
@@ -31,13 +34,13 @@ class HomelabUserChangeForm(UserChangeForm):
 class UserAdmin(BaseUserAdmin):
     form = HomelabUserChangeForm
     add_form = HomelabUserCreationForm
-    list_display = ("phone", "name", "role", "status", "is_staff", "date_joined")
+    list_display = ("login_id", "name", "role", "status", "is_staff", "date_joined")
     list_filter = ("role", "status", "is_staff")
-    search_fields = ("phone", "name", "referred_by")
+    search_fields = ("phone", "login_email", "name", "referred_by")
     ordering = ("-date_joined",)
     filter_horizontal = ("groups", "user_permissions", "areas")
     fieldsets = (
-        (None, {"fields": ("phone", "password")}),
+        (None, {"fields": ("phone", "login_email", "password")}),
         ("ব্যক্তিগত তথ্য", {"fields": ("name", "email", "date_of_birth", "gender", "address", "referred_by")}),
         ("রোল ও অনুমতি", {"fields": ("role", "status", "is_staff", "is_superuser", "groups",
                                      "user_permissions", "areas")}),
@@ -74,7 +77,7 @@ class UserAdmin(BaseUserAdmin):
 
 @admin.register(OTP)
 class OTPAdmin(admin.ModelAdmin):
-    list_display = ("phone", "purpose", "is_verified", "expires_at", "created_at")
+    list_display = ("sent_to", "purpose", "is_verified", "expires_at", "created_at")
     list_filter = ("purpose", "is_verified")
-    search_fields = ("phone",)
+    search_fields = ("sent_to",)
     exclude = ("code",)  # কোড স্টাফদেরও দেখানোর দরকার নেই

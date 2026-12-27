@@ -177,6 +177,17 @@ BULK_SMS_API_KEY = os.getenv("BULK_SMS_API_KEY", "")
 BULK_SMS_SENDER_ID = os.getenv("BULK_SMS_SENDER_ID", "")
 SMS_ENABLED = env_bool("SMS_ENABLED", False)  # False হলে SMS পাঠানোর বদলে লগে লেখে
 
+# কোডের মেইল। EMAIL_ENABLED=False থাকলে সার্ভারে অ্যাকাউন্ট খোলার পেজে ইমেইলের অপশন দেখায় না।
+EMAIL_ENABLED = env_bool("EMAIL_ENABLED", False)
+EMAIL_HOST = os.getenv("EMAIL_HOST", "localhost")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT") or 465)
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_SSL = EMAIL_PORT == 465
+EMAIL_USE_TLS = EMAIL_PORT == 587
+EMAIL_TIMEOUT = 15
+DEFAULT_FROM_EMAIL = f"{SITE_NAME_EN} <{EMAIL_HOST_USER or 'no-reply@localhost'}>"
+
 # লগইন পেজে Google ও Facebook বাটন। এখন শুধু ডিজাইন আছে, তাই পেছনের কাজ শেষ না হওয়া পর্যন্ত বন্ধ থাকবে
 SOCIAL_LOGIN = env_bool("SOCIAL_LOGIN", False)
 
