@@ -8,6 +8,7 @@ from django.views.decorators.http import require_POST
 
 from catalog.models import LabPrice, Package, Service
 from core.models import Notification
+from core.templatetags.brand import bn
 
 from .cart import Cart
 from .coupons import CouponError, check_coupon
@@ -160,8 +161,34 @@ def checkout(request):
 # ---------------------------------------------------------------- আমার অর্ডার
 @login_required
 def my_orders(request):
-    orders = Order.objects.filter(customer=request.user).select_related("lab")
-    return render(request, "orders/my_orders.html", {"orders": orders})
+    from accounts.overview import patients, user_orders  # ওই ফাইল এখান থেকে ধাপের তালিকা নেয়
+
+    orders = user_orders(request.user)
+    return render(request, "orders/my_orders.html", {"orders": orders, "patients": patients(orders)})
+
+
+@login_required
+@require_POST
+def order_again(request, order_id):
+    """পুরনো অর্ডারের টেস্ট ও প্যাকেজ আজকের দামে কার্টে তোলে। যেগুলো এখন আর নেওয়া হয় না সেগুলো বাদ যায়।"""
+    order = get_object_or_404(Order, order_id=order_id, customer=request.user)
+    cart = Cart(request)
+    package = Package.objects.active().filter(pk=order.package_id).first()
+    if package:
+        cart.set_package(package)
+    wanted = list(order.items.values_list("service_id", flat=True))
+    active = set(Service.objects.active().filter(pk__in=wanted).values_list("pk", flat=True))
+    for pk in wanted:
+        if pk in active:
+            cart.add_service(pk, order.lab_id if order.lab.status == "active" else None)
+    if not active and not package:
+        messages.error(request, "এই অর্ডারের টেস্টগুলো এখন আর নেওয়া হয় না। তালিকা থেকে নতুন করে বেছে নিন।")
+        return redirect("catalog:service_list")
+    messages.success(request, "আগের অর্ডারের টেস্টগুলো কার্টে যোগ হয়েছে। দাম আজকের হিসাবে।")
+    missing = len(set(wanted) - active)
+    if missing:
+        messages.info(request, f"{bn(missing)}টি টেস্ট এখন আর নেওয়া হয় না, তাই সেগুলো বাদ গেছে।")
+    return redirect("orders:cart")
 
 
 def _can_view(request, order):

@@ -36,7 +36,7 @@ class CheckoutForm(forms.ModelForm):
         fields = ["patient_name", "age_years", "gender", "contact_no", "email", "thana", "address",
                   "sample_collection_date", "time_slot", "report_mode", "referred_by", "note"]
         widgets = {
-            "sample_collection_date": forms.DateInput(attrs={"type": "date"}),
+            "sample_collection_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
             "address": forms.Textarea(attrs={"rows": 2, "placeholder": "বাসা/রোড/ফ্ল্যাট নম্বর, কাছাকাছি চেনা জায়গা"}),
             "note": forms.Textarea(attrs={"rows": 2}),
         }

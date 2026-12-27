@@ -1,0 +1,16 @@
+{% load brand %}{# অর্ডারের তালিকা ও রোগী অনুযায়ী ফিল্টার (static/js/profile.js)। প্রোফাইল ও "আমার অর্ডার" দুই জায়গায় #}
+{% if patients %}<div class="who" data-who hidden role="group" aria-label="কার নামে অর্ডার">
+  <button type="button" class="on" aria-pressed="true" data-name="">সবার</button>{% for name, n in patients %}<button type="button" aria-pressed="false" data-name="{{ name }}">{{ name }} <small>{{ n|bn }}</small></button>{% endfor %}
+</div>{% endif %}
+<ul class="orows" data-orows>
+  {% for o in orders %}<li class="orow{% if o.is_open %} open{% endif %}" data-name="{{ o.patient_name }}" style="--i:{{ forloop.counter0 }}">
+    <time class="oday" datetime="{{ o.sample_collection_date|date:'Y-m-d' }}"><b>{{ o.sample_collection_date|date:"j"|bn|default:"?" }}</b>{{ o.sample_collection_date|date:"M"|default:"তারিখ বাকি" }}</time>
+    <div class="owhat">
+      <h3><a href="{% url 'orders:order_detail' o.order_id %}">{% if o.package %}{{ o.package.name }}{% else %}{% for t in o.tests|slice:":2" %}{{ t.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if o.tests|length > 2 %} ও আরও {{ o.tests|length|add:"-2"|bn }}টি{% endif %}{% endif %}</a></h3>
+      <p>{{ o.patient_name }}, {{ o.lab.name }} <span class="nowrap">#{{ o.order_id }}</span></p>
+    </div>
+    <span class="tag status-{{ o.status }}">{{ o.get_status_display }}</span>
+    <b class="osum">৳{{ o.total|floatformat:0 }}</b>
+    <form method="post" action="{% url 'orders:order_again' o.order_id %}">{% csrf_token %}<button class="btn btn-sm btn-outline" type="submit" aria-label="অর্ডার {{ o.order_id }}-এর টেস্টগুলো আবার কার্টে নিন">আবার নিন</button></form>
+  </li>{% endfor %}
+</ul>

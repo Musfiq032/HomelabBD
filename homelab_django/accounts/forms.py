@@ -3,6 +3,7 @@ import re
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.password_validation import validate_password
+from django.utils import timezone
 
 from .models import User
 
@@ -73,19 +74,13 @@ class ResetStartForm(forms.Form):
         return phone
 
 
-class OTPPasswordForm(forms.Form):
-    """OTP কোড + নতুন পাসওয়ার্ড (সাইনআপ ও রিসেট দুই জায়গাতেই)।"""
+class NewPasswordForm(forms.Form):
+    """নতুন পাসওয়ার্ড দুবার; দুটি মেলে কি না আর যথেষ্ট শক্ত কি না দেখে।"""
 
-    code = forms.CharField(label="SMS-এ পাওয়া ৬ অঙ্কের কোড", max_length=6, min_length=6,
-                           widget=forms.TextInput(attrs={"inputmode": "numeric", "autocomplete": "one-time-code",
-                                                         "autofocus": True}))
     password1 = forms.CharField(label="পাসওয়ার্ড দিন", strip=False,
                                 widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}))
     password2 = forms.CharField(label="আবার পাসওয়ার্ড দিন", strip=False,
                                 widget=forms.PasswordInput(attrs={"autocomplete": "new-password"}))
-
-    def clean_code(self):
-        return latin_digits(self.cleaned_data["code"])
 
     def clean(self):
         data = super().clean()
@@ -100,11 +95,53 @@ class OTPPasswordForm(forms.Form):
         return data
 
 
+class OTPPasswordForm(NewPasswordForm):
+    """OTP কোড + নতুন পাসওয়ার্ড (সাইনআপ ও রিসেট দুই জায়গাতেই)।"""
+
+    code = forms.CharField(label="SMS-এ পাওয়া ৬ অঙ্কের কোড", max_length=6, min_length=6,
+                           widget=forms.TextInput(attrs={"inputmode": "numeric", "autocomplete": "one-time-code",
+                                                         "autofocus": True}))
+    field_order = ["code", "password1", "password2"]
+
+    def clean_code(self):
+        return latin_digits(self.cleaned_data["code"])
+
+
+class ChangePasswordForm(NewPasswordForm):
+    """প্রোফাইল থেকে পাসওয়ার্ড বদল: আগে এখনকার পাসওয়ার্ড মিলতে হবে।"""
+
+    old_password = forms.CharField(label="এখনকার পাসওয়ার্ড", strip=False,
+                                   widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}))
+    field_order = ["old_password", "password1", "password2"]
+
+    def __init__(self, user, *args, **kwargs):
+        self.user = user
+        super().__init__(*args, **kwargs)
+        self.fields["password1"].label = "নতুন পাসওয়ার্ড"
+        self.fields["password2"].label = "নতুন পাসওয়ার্ড আবার দিন"
+
+    def clean_old_password(self):
+        old = self.cleaned_data["old_password"]
+        if not self.user.check_password(old):
+            raise forms.ValidationError("এখনকার পাসওয়ার্ড মিলছে না।")
+        return old
+
+
 class ProfileForm(forms.ModelForm):
     class Meta:
         model = User
         fields = ["name", "email", "date_of_birth", "gender", "address"]
         widgets = {
-            "date_of_birth": forms.DateInput(attrs={"type": "date"}),
-            "address": forms.Textarea(attrs={"rows": 3}),
+            # type=date ঘর শুধু YYYY-MM-DD বোঝে; format না দিলে বাংলা লোকেলের রূপ বসে আর ঘরটি খালি দেখায়
+            "date_of_birth": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date", "autocomplete": "bday"}),
+            "name": forms.TextInput(attrs={"autocomplete": "name"}),
+            "email": forms.EmailInput(attrs={"autocomplete": "email", "placeholder": "name@example.com"}),
+            "address": forms.Textarea(attrs={"rows": 3, "autocomplete": "street-address",
+                                             "placeholder": "বাড়ি, রোড, এলাকা"}),
         }
+
+    def clean_date_of_birth(self):
+        day = self.cleaned_data["date_of_birth"]
+        if day and not 0 <= (timezone.localdate() - day).days < 130 * 366:
+            raise forms.ValidationError("জন্ম তারিখটি ঠিক নেই, আবার দেখুন।")
+        return day

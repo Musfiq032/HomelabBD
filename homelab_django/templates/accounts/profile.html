@@ -1,13 +1,114 @@
 {% extends "base.html" %}
+{% load static brand %}
 {% block title %}আমার প্রোফাইল{% endblock %}
 {% block content %}
-<div class="page-head"><div class="wrap"><h1>আমার প্রোফাইল</h1><p>মোবাইল: {{ user.phone }}</p></div></div>
-<section class="section"><div class="wrap" style="max-width:640px">
-  <form method="post" novalidate>
-    {% csrf_token %}
-    {% include "partials/form_fields.html" %}
-    <button class="btn btn-primary" type="submit">সেভ করুন</button>
-  </form>
-  <p style="margin-top:16px"><a href="{% url 'orders:my_orders' %}">আমার অর্ডারগুলো দেখুন</a></p>
-</div></section>
+<div class="page-head pf-head"><div class="wrap pf">
+  <div class="pf-hello">
+    <h1>আমার প্রোফাইল</h1>
+    <p>{% if current and current.before_sample and current.sample_collection_date %}{{ current.day_word|default:"" }}{% if current.day_word %}, {% endif %}{{ current.sample_collection_date|date:"j F"|bn }} {{ current.get_time_slot_display }} আপনার বাসায় নমুনা নেওয়ার সময়।{% elif current %}{{ current.step_note }}{% elif reports %}আপনার {{ reports|length|bn }}টি রিপোর্ট নামানোর জন্য তৈরি।{% else %}অর্ডার, রিপোর্ট আর নিজের তথ্য এক জায়গায়।{% endif %}</p>
+    <div class="pf-do"><a class="btn btn-white" href="{% url 'catalog:service_list' %}">{% include "partials/icon.html" with n="tube" %}নতুন টেস্ট নিন</a><a class="btn pf-ghost" href="{% url 'orders:upload_prescription' %}">{% include "partials/icon.html" with n="camera" %}প্রেসক্রিপশন দিন</a></div>
+  </div>
+</div></div>
+<div class="wrap pf pf-body">
+  <aside class="pf-side">
+    <div class="auth-shadow"><div class="paper idcard" data-idcard>
+      <div class="id-top"><span class="id-face" data-id="face" aria-hidden="true">{{ saved.name|slice:":1" }}</span><p><strong data-id="name">{{ saved.name }}</strong>{{ saved.phone }}</p></div>
+      <dl>
+        <div><dt>বয়স</dt><dd data-id="age" data-empty="দেওয়া নেই">দেওয়া নেই</dd></div>
+        <div><dt>লিঙ্গ</dt><dd data-id="gender" data-empty="দেওয়া নেই">{{ saved.get_gender_display|default:"দেওয়া নেই" }}</dd></div>
+        <div class="wide"><dt>ঠিকানা</dt><dd data-id="address" data-empty="দেওয়া নেই">{{ saved.address|default:"দেওয়া নেই" }}</dd></div>
+      </dl>
+      <div class="id-full" data-full hidden><div class="htube"><i></i></div><p data-full-text></p></div>
+    </div></div>
+    <nav class="pf-nav" aria-label="প্রোফাইলের অংশ" data-pf-nav>
+      <a href="#now">{% include "partials/icon.html" with n="drop" %}চলমান অর্ডার</a>
+      <a href="#reports">{% include "partials/icon.html" with n="report" %}রিপোর্ট{% if reports %}<small>{{ reports|length|bn }}</small>{% endif %}</a>
+      <a href="#orders">{% include "partials/icon.html" with n="cal" %}সব অর্ডার{% if order_count %}<small>{{ order_count|bn }}</small>{% endif %}</a>
+      <a href="#me">{% include "partials/icon.html" with n="user" %}আমার তথ্য</a>
+      <a href="#password">{% include "partials/icon.html" with n="lock" %}পাসওয়ার্ড</a>
+    </nav>
+    <form class="pf-out" method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="link-btn" type="submit">লগআউট</button></form>
+  </aside>
+
+  <div class="pf-main">
+    <section id="now">
+      <h2>চলমান অর্ডার</h2>
+      {% if current %}{% with o=current %}
+      <article class="now">
+        <div class="now-top">
+          <time class="leaf" datetime="{{ o.sample_collection_date|date:'Y-m-d' }}"><span>{{ o.sample_collection_date|date:"F"|default:"তারিখ" }}</span><b>{{ o.sample_collection_date|date:"j"|bn|default:"?" }}</b><small>{{ o.day_word|default:"" }}{% if not o.day_word %}{{ o.sample_collection_date|date:"l"|default:"বাকি" }}{% endif %}</small></time>
+          <div>
+            <h3><a href="{% url 'orders:order_detail' o.order_id %}">{% if o.package %}{{ o.package.name }}{% else %}{% for t in o.tests|slice:":3" %}{{ t.name }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if o.tests|length > 3 %} ও আরও {{ o.tests|length|add:"-3"|bn }}টি{% endif %}{% endif %}</a></h3>
+            <p>{{ o.patient_name }}, {{ o.lab.name }} <span class="nowrap">#{{ o.order_id }}</span></p>
+            {% if o.time_slot %}<p>{{ o.get_time_slot_display }}</p>{% endif %}
+          </div>
+          <a class="btn btn-sm btn-outline" href="{% url 'orders:order_detail' o.order_id %}">বিস্তারিত দেখুন</a>
+        </div>
+        <div class="flow" style="--n:{{ o.step }}">
+          <div class="htube" aria-hidden="true"><i></i></div>
+          <ol>{% for key, label in steps %}<li class="{% if forloop.counter < o.step %}done{% elif forloop.counter == o.step %}on{% endif %}"{% if forloop.counter == o.step %} aria-current="step"{% endif %}>{{ label }}</li>{% endfor %}</ol>
+          <p><strong>ধাপ {{ o.step|bn }}/{{ steps|length|bn }}.</strong> {{ o.step_note }}</p>
+        </div>
+        {% if o.fasting %}<p class="now-fast">{% include "partials/icon.html" with n="drop" %}<span>{{ o.fasting|join:", " }} খালি পেটে দিতে হয়। কতক্ষণ না খেয়ে থাকবেন, ফোনে জেনে নিন।</span></p>{% endif %}
+      </article>
+      {% if more_running %}<p class="muted pf-more">আরও {{ more_running|bn }}টি অর্ডার চলছে, <a href="#orders">নিচের তালিকায় দেখুন</a>।</p>{% endif %}
+      {% endwith %}{% else %}
+      <div class="pf-none"><p><strong>এখন কোনো অর্ডার চলছে না</strong>টেস্ট বেছে সময় দিন, বাসা থেকে নমুনা নিয়ে যাব।</p><a class="btn btn-primary" href="{% url 'catalog:service_list' %}">টেস্ট বেছে নিন</a></div>
+      {% endif %}
+    </section>
+
+    <section id="reports">
+      <h2>রিপোর্ট</h2>
+      {% if reports %}
+      <div class="sheets">{% for r in reports %}
+        <article class="sheet-card" style="--i:{{ forloop.counter0 }}">
+          <h3>{{ r.names|slice:":2"|join:", " }}{% if r.names|length > 2 %} ও আরও {{ r.names|length|add:"-2"|bn }}টি{% endif %}</h3>
+          <p>{{ r.for_order.patient_name }}, {{ r.created_at|date:"j F"|bn }}</p>
+          <div class="keep{% if r.left < 6 %} soon{% endif %}"><i style="width:{{ r.left_percent }}%"></i></div>
+          <p class="keep-text">{% if r.left %}আর {{ r.left|bn }} দিন অনলাইনে থাকবে{% else %}আজই নামিয়ে রাখুন{% endif %}</p>
+          <a class="btn btn-primary btn-sm" href="{% url 'reports:file' r.pk %}" target="_blank" rel="noopener">রিপোর্ট খুলুন</a>
+        </article>{% endfor %}
+      </div>
+      <p class="muted small pf-more">নিরাপত্তার জন্য রিপোর্ট {{ retention_days|bn }} দিন পর মুছে যায়। রিপোর্টের মানে বুঝতে আপনার চিকিৎসকের সাথে কথা বলুন।</p>
+      {% else %}
+      <div class="pf-none"><p><strong>নামানোর মতো রিপোর্ট নেই</strong>রিপোর্ট তৈরি হলে এখানে আসবে, আর মোবাইলে SMS যাবে।</p></div>
+      {% endif %}
+    </section>
+
+    <section id="orders">
+      <h2>সব অর্ডার</h2>
+      {% if orders %}{% include "orders/_rows.html" %}
+      {% if order_count > orders|length %}<p class="pf-more"><a class="btn btn-outline" href="{% url 'orders:my_orders' %}">সব {{ order_count|bn }}টি অর্ডার দেখুন</a></p>{% endif %}
+      {% else %}<div class="pf-none"><p><strong>এখনো কোনো অর্ডার নেই</strong>প্রথম অর্ডারের পর এখানে তার হিসাব থাকবে।</p></div>{% endif %}
+    </section>
+
+    <section id="me">
+      <h2>আমার তথ্য</h2>
+      <p class="muted">এখানে যা লিখবেন, পরের অর্ডারের ফর্মে তা নিজে বসে যাবে।</p>
+      <form method="post" action="{% url 'accounts:profile' %}#me" novalidate data-me>
+        {% csrf_token %}<input type="hidden" name="form" value="me">
+        {% include "partials/field.html" with field=form.name %}
+        <div class="field"><label for="pf-phone">মোবাইল নম্বর</label><input id="pf-phone" type="text" value="{{ user.phone }}" readonly aria-describedby="pf-phone-why"><small class="muted" id="pf-phone-why">এই নম্বর দিয়েই লগইন হয়। বদলাতে কল করুন <a class="nowrap" href="tel:{{ site_phone|cut:'-' }}">{{ site_phone }}</a></small></div>
+        <div class="two">{% include "partials/field.html" with field=form.date_of_birth %}{% include "partials/field.html" with field=form.gender %}</div>
+        {% include "partials/field.html" with field=form.email %}
+        {% include "partials/field.html" with field=form.address %}
+        <div class="pf-save" data-save><button class="btn btn-primary" type="submit">সেভ করুন</button><span data-dirty hidden>সেভ করা হয়নি</span></div>
+      </form>
+    </section>
+
+    <section id="password">
+      <h2>পাসওয়ার্ড</h2>
+      <details class="pf-pass"{% if password_form.errors %} open{% endif %}>
+        <summary>পাসওয়ার্ড বদলান</summary>
+        <form method="post" action="{% url 'accounts:profile' %}#password" novalidate data-smart>
+          {% csrf_token %}<input type="hidden" name="form" value="password">
+          {% include "partials/field.html" with field=password_form.old_password %}
+          <div class="two">{% include "partials/field.html" with field=password_form.password1 %}{% include "partials/field.html" with field=password_form.password2 %}</div>
+          <button class="btn btn-primary" type="submit" data-busy="বদলানো হচ্ছে">পাসওয়ার্ড বদলান</button>
+        </form>
+      </details>
+    </section>
+  </div>
+</div>
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/forms.js' %}" defer></script><script src="{% static 'js/profile.js' %}" defer></script>{% endblock %}
