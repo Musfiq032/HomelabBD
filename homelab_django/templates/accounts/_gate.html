@@ -1,9 +1,14 @@
 {% extends "base.html" %}
 {% load static %}
-{# লগইন, সাইনআপ, কোড ও পাসওয়ার্ডের পেজের একই খোলস। পাশের টিউবের লেবেলে যা লেখা হয় তা ওঠে, ঘর ঠিকমতো পূরণ হলে টিউব ভরে (static/js/forms.js) #}
+{# লগইন, সাইনআপ, কোড ও পাসওয়ার্ডের স্বাধীন পেজ: সাইটের মেনু ও ফুটার নেই। টিউবের লেবেলে যা লেখা হয় তা ওঠে, ঘর ঠিকমতো পূরণ হলে টিউব ভরে (static/js/forms.js) #}
+{% block body_class %}solo{% endblock %}
+{% block header %}{% endblock %}
+{% block footer %}{% endblock %}
 {% block content %}
 <div class="gate">
-  <div class="gate-side"><div>
+  <div class="gate-side">
+    <a class="gate-logo" href="{% url 'core:home' %}" aria-label="{{ brand_name }}, হোম পেজ"><img src="{% static 'img/logo-reverse.svg' %}" alt="" width="176" height="40"></a>
+    <div class="gate-art" aria-hidden="true">
     <svg class="gate-tube" viewBox="0 0 200 430" aria-hidden="true">
       <defs><clipPath id="gate-in"><path d="M46 60h108v284a54 54 0 0 1-108 0Z"/></clipPath></defs>
       <path fill="#fff" fill-opacity=".1" d="M46 60h108v284a54 54 0 0 1-108 0Z"/>
@@ -15,20 +20,29 @@
       <text x="56" y="216" class="gate-k">মোবাইল</text><text x="56" y="233" class="gate-v" data-tag="phone">{{ phone|default:"" }}</text>
       <path fill="#131E3C" d="M56 242h3v14h-3zM62 242h6v14h-6zM71 242h2v14h-2zM77 242h5v14h-5zM86 242h2v14h-2zM91 242h7v14h-7zM102 242h2v14h-2zM108 242h4v14h-4zM115 242h2v14h-2zM121 242h6v14h-6zM131 242h3v14h-3zM137 242h6v14h-6z"/>
     </svg>
+      <div class="gate-card c1">{% include "partials/icon.html" with n="cal" %}<p><strong>নমুনা নেওয়া হবে</strong>সকাল ৮টা থেকে ১০টা</p></div>
+      <div class="gate-card c2">{% include "partials/icon.html" with n="tube" %}<p><strong>ল্যাবে পরীক্ষা চলছে</strong><i></i></p></div>
+      <div class="gate-card c3">{% include "partials/icon.html" with n="report" %}<p><strong>রিপোর্ট প্রস্তুত</strong>নামিয়ে নিন</p></div>
+    </div>
     <div class="gate-say">{% block side %}{% endblock %}</div>
-  </div></div>
-  <div class="gate-main"><div>
-    {% block steps %}{% endblock %}
-    <h1>{% block heading %}{% endblock %}</h1>
-    {% block intro %}{% endblock %}
-    <form method="post" novalidate data-smart data-gate>
-      {% csrf_token %}
-      {% include "partials/form_fields.html" %}
-      {% block extra %}{% endblock %}
-      <button class="btn btn-primary btn-block" type="submit" data-busy="একটু অপেক্ষা করুন">{% block button %}{% endblock %}</button>
-    </form>
-    {% block links %}{% endblock %}
-  </div></div>
+  </div>
+  <div class="gate-main">
+    <a class="gate-back" href="{% url 'core:home' %}">{% include "partials/icon.html" with n="prev" %}হোমে ফিরুন</a>
+    <div class="gate-form">
+      {% block steps %}{% endblock %}
+      <h1>{% block heading %}{% endblock %}</h1>
+      {% block intro %}{% endblock %}
+      {% block social %}{% endblock %}
+      <form method="post" novalidate data-smart data-gate>
+        {% csrf_token %}
+        {% include "partials/form_fields.html" %}
+        {% block extra %}{% endblock %}
+        <button class="btn btn-primary btn-block" type="submit" data-busy="একটু অপেক্ষা করুন">{% block button %}{% endblock %}</button>
+      </form>
+      {% block links %}{% endblock %}
+    </div>
+    <p class="gate-foot"><a href="{% url 'core:terms' %}">শর্তাবলি</a><a href="{% url 'core:privacy' %}">গোপনীয়তা নীতি</a><a href="tel:{{ site_phone|cut:'-' }}">সাহায্য: {{ site_phone }}</a></p>
+  </div>
 </div>
 {% endblock %}
 {% block scripts %}<script src="{% static 'js/forms.js' %}" defer></script>{% endblock %}

@@ -154,6 +154,9 @@ BULK_SMS_API_KEY = os.getenv("BULK_SMS_API_KEY", "")
 BULK_SMS_SENDER_ID = os.getenv("BULK_SMS_SENDER_ID", "")
 SMS_ENABLED = env_bool("SMS_ENABLED", False)  # False হলে SMS পাঠানোর বদলে লগে লেখে
 
+# লগইন পেজে Google ও Facebook বাটন। এখন শুধু ডিজাইন আছে, তাই পেছনের কাজ শেষ না হওয়া পর্যন্ত বন্ধ থাকবে
+SOCIAL_LOGIN = env_bool("SOCIAL_LOGIN", False)
+
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
     SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", True)

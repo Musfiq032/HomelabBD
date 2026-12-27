@@ -11,6 +11,7 @@ def site(request):
         "brand_name": settings.SITE_NAME,
         "site_name_en": settings.SITE_NAME_EN,
         "site_phone": settings.SITE_PHONE,
+        "social_login": settings.SOCIAL_LOGIN,
         "can_finance": _has(request, "FINANCE_ROLES"),
         "can_reports": _has(request, "ORDER_REPORT_ROLES"),
         "can_hr": _has(request, "HR_ROLES"),

@@ -1,12 +1,10 @@
 {% extends "accounts/_gate.html" %}
 {% block title %}লগইন{% endblock %}
-{% block side %}
-<h2>আপনার সব টেস্ট এক জায়গায়</h2>
-<ul><li>আগের সব অর্ডার ও রিপোর্ট</li><li>অর্ডার এখন কোন ধাপে আছে</li><li>বুকিংয়ে নাম-ঠিকানা আগে থেকেই বসানো</li></ul>
-{% endblock %}
+{% block side %}<h2>আপনার সব টেস্ট এক জায়গায়</h2><p>আগের অর্ডার, এখন কোন ধাপে আছে আর রিপোর্ট, সব একসাথে।</p>{% endblock %}
 {% block heading %}লগইন করুন{% endblock %}
 {% block extra %}<input type="hidden" name="next" value="{{ next }}">
 <p class="gate-forgot"><a href="{% url 'accounts:password_reset' %}">পাসওয়ার্ড ভুলে গেছেন?</a></p>{% endblock %}
+{% block social %}{% include "accounts/_social.html" %}{% endblock %}
 {% block button %}লগইন{% endblock %}
 {% block links %}
 <p class="gate-new">নতুন এসেছেন? <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">নতুন অ্যাকাউন্ট খুলুন</a></p>

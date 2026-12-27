@@ -17,14 +17,14 @@
 </head>
 <body class="{% block body_class %}{% endblock %}" data-suggest="{% url 'catalog:service_suggest' %}">
   <a class="skip" href="#main">মূল অংশে যান</a>
-  {% include "partials/header.html" %}
+  {% block header %}{% include "partials/header.html" %}{% endblock %}
   <main id="main">
     {% if messages %}
       <ul class="messages" role="status">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
     {% endif %}
     {% block content %}{% endblock %}
   </main>
-  {% include "partials/footer.html" %}
+  {% block footer %}{% include "partials/footer.html" %}{% endblock %}
   <script src="{% static 'js/site.js' %}" defer></script>
   {% block scripts %}{% endblock %}
 </body>

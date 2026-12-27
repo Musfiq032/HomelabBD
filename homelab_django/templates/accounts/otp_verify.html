@@ -1,9 +1,6 @@
 {% extends "accounts/_gate.html" %}
 {% block title %}{{ title }}{% endblock %}
-{% block side %}
-<h2>আর একটি ধাপ বাকি</h2>
-<ul><li>SMS আসতে এক মিনিট লাগতে পারে</li><li>কোডটি কাউকে বলবেন না, আমরাও চাইব না</li></ul>
-{% endblock %}
+{% block side %}<h2>আর একটি ধাপ বাকি</h2><p>SMS আসতে এক মিনিট লাগতে পারে। কোডটি কাউকে বলবেন না, আমরাও চাইব না।</p>{% endblock %}
 {% block steps %}<ol class="gate-steps"><li class="done">মোবাইল নম্বর</li><li class="on" aria-current="step">কোড ও পাসওয়ার্ড</li></ol>{% endblock %}
 {% block heading %}{{ title }}{% endblock %}
 {% block intro %}<p class="muted"><strong class="nowrap">{{ phone }}</strong> নম্বরে ৬ অঙ্কের কোড পাঠানো হয়েছে।</p>
