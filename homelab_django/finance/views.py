@@ -12,10 +12,11 @@ from django.core.exceptions import PermissionDenied
 from django.core.paginator import Paginator
 from django.db.models import Q, Sum
 from django.http import Http404, HttpResponse
-from django.shortcuts import get_object_or_404, redirect, render
+from django.shortcuts import redirect, render
 from django.utils import timezone
 
 from accounts.permissions import FINANCE_ROLES, HR_ROLES, ORDER_REPORT_ROLES, has_role
+from core.http import get_by_id
 from orders.workflow import WorkflowError
 from staff.decorators import roles_required
 
@@ -49,12 +50,12 @@ def _bill_page(request, kind):
         action = request.POST.get("action")
         if action == "undo":
             model = LabBill if lab_bill else CommissionReceived
-            obj = get_object_or_404(model, pk=request.POST.get("id"))
+            obj = get_by_id(model, request.POST.get("id"))
             (undo_lab_bill if lab_bill else undo_commission)(obj)
             messages.success(request, f"#{obj.order.order_id}: আবার বাকির তালিকায় ফেরত গেছে।")
         else:
             orders = unpaid_lab_bill_orders() if lab_bill else unpaid_commission_orders()
-            order = get_object_or_404(orders, pk=request.POST.get("order"))
+            order = get_by_id(orders, request.POST.get("order"))
             amount_form = AmountForm(request.POST)
             if amount_form.is_valid():
                 d = amount_form.cleaned_data
@@ -106,7 +107,7 @@ def expenses(request):
     form = ExpenseForm(request.POST or None, initial={"expense_date": timezone.localdate()})
     if request.method == "POST":
         if request.POST.get("action") == "delete":
-            e = get_object_or_404(Expense, pk=request.POST.get("id"))
+            e = get_by_id(Expense, request.POST.get("id"))
             e.delete()
             messages.success(request, "খরচটি মুছে ফেলা হয়েছে।")
             return redirect(request.get_full_path())
@@ -155,7 +156,9 @@ def report_view(request, slug):
 
 
 def _plain(cell):
-    return cell[0] if isinstance(cell, tuple) else cell
+    """= + - @ দিয়ে শুরু লেখা Excel ফর্মুলা ভেবে চালায় (যেমন কেউ রোগীর নামে =HYPERLINK(...) লিখলে), তাই আগে ' বসে।"""
+    cell = cell[0] if isinstance(cell, tuple) else cell
+    return "'" + cell if isinstance(cell, str) and cell.startswith(("=", "+", "-", "@", "\t", "\r")) else cell
 
 
 def _csv(table, filename):

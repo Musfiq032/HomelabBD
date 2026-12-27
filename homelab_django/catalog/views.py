@@ -29,7 +29,7 @@ def service_list(request):
 
 def service_suggest(request):
     """সার্চ বক্সে লিখতে লিখতে ৬টি পর্যন্ত মিল দেখায় (static/js/site.js থেকে ডাকা হয়)।"""
-    q = request.GET.get("q", "").strip()
+    q = request.GET.get("q", "")[:100].strip()
     if len(q) < 2:
         return JsonResponse({"results": []})
     rows = list(Service.objects.active().filter(search_q(q)).annotate(min_price=Min("prices__price"))

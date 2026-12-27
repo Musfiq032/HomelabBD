@@ -2,6 +2,7 @@ from django import forms
 from django.core.validators import FileExtensionValidator
 
 from catalog.models import Service
+from core.uploads import validate_upload
 from orders.models import OrderItem
 
 from .models import ReportDispatch
@@ -11,7 +12,7 @@ MAX_REPORT_MB = 10
 
 class ReportUploadForm(forms.Form):
     file = forms.FileField(label="রিপোর্ট ফাইল (PDF বা ছবি)",
-                           validators=[FileExtensionValidator(["pdf", "jpg", "jpeg", "png", "webp"])],
+                           validators=[FileExtensionValidator(["pdf", "jpg", "jpeg", "png", "webp"]), validate_upload],
                            widget=forms.ClearableFileInput(attrs={"accept": "application/pdf,image/*"}))
     services = forms.ModelMultipleChoiceField(label="এই ফাইলে কোন টেস্টের রিপোর্ট", queryset=Service.objects.none(),
                                               widget=forms.CheckboxSelectMultiple)

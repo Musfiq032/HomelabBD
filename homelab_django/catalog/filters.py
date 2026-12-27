@@ -65,7 +65,7 @@ class ListFilter:
     SORTS = []
 
     def __init__(self, params):
-        self.q = params.get("q", "").strip()
+        self.q = params.get("q", "")[:100].strip()
         self.sort = params.get("sort", "") if params.get("sort") in dict(self.SORTS) else ""
         self.items = self.load()
         self.choices = self.load_choices()

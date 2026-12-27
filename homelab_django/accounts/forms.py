@@ -5,6 +5,7 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.password_validation import validate_password
 from django.utils import timezone
 
+from core.http import client_ip
 from core.mail import email_ready
 
 from . import throttle
@@ -88,9 +89,10 @@ class PhoneLoginForm(AuthenticationForm):
         phone = self.cleaned_data.get("username")
         if not phone:
             return super().clean()
+        ip = client_ip(self.request)
         here = f"login:{phone}:{self.request.META.get('REMOTE_ADDR', '')}"
-        # একই জায়গা থেকে ৫ বার, আর সব জায়গা মিলিয়ে এক অ্যাকাউন্টে ২০ বার ভুল করা যায়
-        limits = {here: 5, f"login:{phone}": 20}
+        # একই জায়গা থেকে ৫ বার, সব জায়গা মিলিয়ে এক অ্যাকাউন্টে ২০ বার, আর এক জায়গা থেকে সব অ্যাকাউন্ট মিলিয়ে ৫০ বার
+        limits = {here: 5, f"login:{phone}": 20, **throttle.per_ip("login", ip, 50)}
         if throttle.is_blocked(limits):
             raise forms.ValidationError(throttle.MESSAGE)
         try:
@@ -195,7 +197,11 @@ class ChangePasswordForm(NewPasswordForm):
 
     def clean_old_password(self):
         old = self.cleaned_data["old_password"]
+        limits = {f"password:{self.user.pk}": 5}
+        if throttle.is_blocked(limits):
+            raise forms.ValidationError(throttle.MESSAGE)
         if not self.user.check_password(old):
+            throttle.record_failure(limits)
             raise forms.ValidationError("এখনকার পাসওয়ার্ড মিলছে না।")
         return old
 

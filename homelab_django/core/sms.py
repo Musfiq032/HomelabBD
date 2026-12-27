@@ -38,6 +38,7 @@ def send_sms(numbers, message):
         if not ok:
             logger.warning("SMS failed: %s", data)
         return ok
-    except (requests.RequestException, ValueError):
-        logger.exception("SMS request failed")
+    except (requests.RequestException, ValueError) as e:
+        # এররের লেখায় পুরো লিংক থাকে, অর্থাৎ API key ও OTP; তাই লগে শুধু এররের ধরন
+        logger.error("SMS request failed: %s", type(e).__name__)
         return False

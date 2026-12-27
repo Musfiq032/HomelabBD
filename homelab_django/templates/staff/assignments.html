@@ -11,7 +11,7 @@
   <a href="?tab=all{% if selected_provider %}&provider={{ selected_provider }}{% endif %}" class="{% if tab == 'all' %}active{% endif %}">সব</a>
 </div>
 <form class="toolbar" method="get"><input type="hidden" name="tab" value="{{ tab }}">
-  <select name="provider" aria-label="সংগ্রহকারী" onchange="this.form.submit()"><option value="">সব সংগ্রহকারী</option>{% for p in providers %}<option value="{{ p.pk }}" {% if p.pk == selected_provider %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select>
+  <select name="provider" aria-label="সংগ্রহকারী" data-autosubmit><option value="">সব সংগ্রহকারী</option>{% for p in providers %}<option value="{{ p.pk }}" {% if p.pk == selected_provider %}selected{% endif %}>{{ p.name }}</option>{% endfor %}</select>
 </form>
 <form method="post">{% csrf_token %}
 <table class="table compact stack">

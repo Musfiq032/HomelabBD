@@ -22,6 +22,7 @@ from accounts.permissions import (FINANCE_ROLES, HR_ROLES, MONEY_ROLES, ORDER_VI
                                   REPORT_WORK_ROLES, has_role)
 from catalog.models import LabPrice, Package, Service
 from core.dates import day_start, in_days
+from core.http import clean_id, get_by_id, safe_url
 from core.models import Notification
 from orders.cart import setting_amount
 from orders.models import Order, OrderStatus, Payment, Prescription, ProviderAssignment, TimeSlot
@@ -253,7 +254,7 @@ def order_detail(request, order_id):
     forms["payment"] = PaymentForm(prefix="payment", initial={"amount": order.due})
 
     if request.method == "POST" and action == "report_delete":
-        report = get_object_or_404(Report, pk=request.POST.get("report"), order=order)
+        report = get_by_id(order.reports, request.POST.get("report"))
         delete_report(report, request.user)
         messages.success(request, "রিপোর্ট ফাইল মুছে ফেলা হয়েছে।")
         return redirect("staff:order_detail", order_id=order.order_id)
@@ -382,9 +383,9 @@ def reports(request):
 def assignments(request):
     """সব সংগ্রহকারীর কাজ ও বিল (পুরনো assigned-provider, paid/unpaid-provider-bill)।"""
     qs = ProviderAssignment.objects.select_related("order", "provider")
-    provider = request.GET.get("provider")
+    provider = clean_id(request.GET.get("provider"))
     tab = request.GET.get("tab", "active")
-    if provider and provider.isdigit():
+    if provider:
         qs = qs.filter(provider_id=provider)
     if tab == "active":
         qs = qs.filter(status__in=[ProviderAssignment.Status.PENDING, ProviderAssignment.Status.CONFIRMED])
@@ -394,13 +395,13 @@ def assignments(request):
         qs = qs.filter(is_paid=True)
     if request.method == "POST" and request.POST.get("action") == "pay":
         require_role(request.user, FINANCE_ROLES)
-        ids = request.POST.getlist("ids")
+        ids = [i for i in map(clean_id, request.POST.getlist("ids")) if i]
         n = pay_provider(ProviderAssignment.objects.filter(pk__in=ids), request.user)
         messages.success(request, f"{n}টি কাজের পারিশ্রমিক পরিশোধিত হিসেবে চিহ্নিত হয়েছে।")
         return redirect(request.get_full_path())
     return render(request, "staff/assignments.html", {
         "assignments": qs[:200], "tab": tab, "providers": User.objects.filter(role=User.Role.PROVIDER),
-        "selected_provider": int(provider) if provider and provider.isdigit() else None,
+        "selected_provider": provider,
         "unpaid_total": qs.filter(is_paid=False).aggregate(t=Sum("amount"))["t"] if tab == "unpaid" else None,
     })
 
@@ -434,14 +435,14 @@ def assignment_update(request, pk):
             messages.success(request, f"#{a.order.order_id}: স্যাম্পল সংগ্রহ সম্পন্ন।")
     except WorkflowError as e:
         messages.error(request, str(e))
-    return redirect(request.POST.get("next") or "staff:my_collections")
+    return redirect(safe_url(request, request.POST.get("next"), "staff:my_collections"))
 
 
 # ---------------------------------------------------------------- প্রেসক্রিপশন
 @roles_required(ORDER_VIEW_ROLES)
 def prescriptions(request):
     if request.method == "POST":
-        p = get_object_or_404(Prescription, pk=request.POST.get("id"))
+        p = get_by_id(Prescription, request.POST.get("id"))
         p.status = Prescription.Status.RESOLVED
         p.resolved_by = request.user
         p.save(update_fields=["status", "resolved_by", "updated_at"])
@@ -467,8 +468,8 @@ def notifications_poll(request):
     """প্রতি ৩০ সেকেন্ডে পেজের জাভাস্ক্রিপ্ট এখানে জিজ্ঞেস করে নতুন কিছু এসেছে কি না
     (cPanel-এ WebSocket চলে না, তাই পুরনো Socket.IO-র বদলে এই পদ্ধতি)।"""
     qs = staff_notifications(request.user)
-    since = request.GET.get("since", "0")
-    new = qs.filter(pk__gt=int(since) if since.isdigit() else 0).order_by("pk")[:10]
+    since = clean_id(request.GET.get("since")) or 0
+    new = qs.filter(pk__gt=since).order_by("pk")[:10]
     return JsonResponse({
         "unread": qs.filter(is_read=False).count(),
         "latest_id": qs.order_by("-pk").values_list("pk", flat=True).first() or 0,
