@@ -3,7 +3,7 @@
 {# স্টাফ প্যানেলের খোলস: পাশের মেনু, ওপরের বার, খোঁজা ও পাশের প্যানেল। গ্রাহকের সাইটের মেনু ও ফুটার এখানে নেই #}
 {% block head %}<meta name="robots" content="noindex">
   <link rel="stylesheet" href="{% static 'css/staff.css' %}">
-  <script>try { document.documentElement.dataset.theme = localStorage.staffTheme || "light"; document.documentElement.dataset.side = localStorage.staffSide || "full"; } catch (e) {}</script>{% endblock %}
+  <script nonce="{{ request.csp_nonce }}">try { document.documentElement.dataset.theme = localStorage.staffTheme || "light"; document.documentElement.dataset.side = localStorage.staffSide || "full"; } catch (e) {}</script>{% endblock %}
 {% block body_class %}is-panel{% endblock %}
 {% block header %}{% endblock %}
 {% block footer %}{% endblock %}
@@ -54,4 +54,4 @@
   <div class="toast" data-toast hidden></div>
 </div>
 {% endblock %}
-{% block scripts %}<script src="{% static 'js/staff.js' %}" defer></script>{% endblock %}
+{% block scripts %}<script src="{% static 'js/staff.js' %}" defer></script><script src="{% static 'js/print.js' %}" defer></script>{% endblock %}

@@ -66,6 +66,14 @@ python manage.py runserver
 - **2FA:** `/staff/` ও `/office/`-এ ঢুকতে পাসওয়ার্ডের পর Authenticator অ্যাপের কোড লাগে (`accounts/two_factor.py`)।
 - **টেস্ট:** `accounts/tests/test_security.py` প্রতিটি `/staff/` ও `/office/` ঠিকানা নিজে খুঁজে দেখে বন্ধ আছে কি না, আর রোলের ছক মেলায়।
 
+## নিরাপদ কোড লেখার নিয়ম
+
+- ফর্ম বা ঠিকানা থেকে আসা আইডি, ফেরার ঠিকানা (`next`, `back`) আর IP সরাসরি ব্যবহার করবেন না, `core/http.py`-র ফাংশন দিয়ে নিন।
+- কুয়েরি সবসময় Django ORM দিয়ে। `raw()`, `extra()` বা হাতে জোড়া SQL নেই, দরকারও হয় না।
+- টেমপ্লেটে `|safe`, `onclick=` বা সরাসরি `<script>` লিখবেন না। কোড যাবে `static/js`-এ (`core/middleware.py`-র নিয়মে ব্রাউজার বাকিগুলো চালায় না)।
+- আপলোডের নতুন ঘরে `core/uploads.py`-র `validate_upload` দিন। বারবার চেষ্টার সীমা: `accounts/throttle.py`।
+- এসব নিয়মের টেস্ট: `core/tests/test_code_security.py`।
+
 ## Django-র কয়েকটি মূল ধারণা (Node থেকে আসলে)
 
 - **মডেল** (`models.py`): একটি Python ক্লাস = একটি টেবিল। ফিল্ড বদলালে `python manage.py makemigrations` তারপর `migrate` চালান, Django নিজেই টেবিল বদলে দেয়।

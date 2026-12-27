@@ -20,6 +20,8 @@ class DateRangeForm(forms.Form):
 
     def clean(self):
         d = super().clean()
+        if any(d.get(k) and not 2000 <= d[k].year <= 2100 for k in ("start", "end")):
+            raise forms.ValidationError("তারিখের বছরটি ঠিক নেই।")
         if d.get("start") and d.get("end") and d["start"] > d["end"]:
             raise forms.ValidationError("শুরুর তারিখ শেষের তারিখের পরে হতে পারে না।")
         return d
@@ -44,7 +46,7 @@ class LabFilterForm(forms.Form):
 
 
 class AmountForm(forms.Form):
-    amount = forms.DecimalField(label="টাকা", min_value=0, decimal_places=2)
+    amount = forms.DecimalField(label="টাকা", min_value=0, max_digits=10, decimal_places=2)
     note = forms.CharField(label="নোট", required=False, max_length=255)
 
 

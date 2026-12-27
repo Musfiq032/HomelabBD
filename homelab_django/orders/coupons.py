@@ -1,6 +1,9 @@
 from django.db.models import Q
 from django.utils import timezone
 
+from accounts import throttle
+from core.http import client_ip
+
 from .models import Coupon
 
 
@@ -28,3 +31,16 @@ def check_coupon(code, user, amount):
         if used >= coupon.user_limit:
             raise CouponError("আপনি এই কুপন আগেই ব্যবহার করেছেন।")
     return coupon, coupon.discount_for(amount)
+
+
+def try_coupon(request, code, amount):
+    """গ্রাহক কোড লিখলে এটি: check_coupon, সাথে ভুল কোডের সীমা, যাতে আন্দাজে কুপন বের করা না যায়।"""
+    who = f"user:{request.user.pk}" if request.user.is_authenticated else client_ip(request)
+    limits = throttle.per_ip("coupon", who, 20)
+    if throttle.is_blocked(limits):
+        raise CouponError(throttle.MESSAGE)
+    try:
+        return check_coupon(code, request.user, amount)
+    except CouponError:
+        throttle.record_failure(limits)
+        raise

@@ -11,8 +11,10 @@ from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
+from core.http import client_ip
 from core.mail import email_ready
 
+from . import throttle
 from .forms import (ChangePasswordForm, EmailSignupForm, OTPPasswordForm, ProfileForm, ResetStartForm, SignupStartForm,
                     find_user)
 from .models import OTP, User
@@ -25,6 +27,15 @@ def safe_next(request, fallback="core:home"):
     if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}):
         return nxt
     return fallback
+
+
+def _may_ask(request, form):
+    """এই দুটি পেজ বলে দেয় কোন নম্বরে অ্যাকাউন্ট আছে; তাই একে একে হাজার নম্বর মিলিয়ে দেখা আটকানো হয়।"""
+    if throttle.allow("ask", client_ip(request), 60):
+        return True
+    form.errors.clear()  # নইলে "এই নম্বরে অ্যাকাউন্ট আছে/নেই" লেখাটি থেকে যেত
+    form.add_error(None, "এই ইন্টারনেট সংযোগ থেকে অনেকবার চেষ্টা হয়েছে। এক ঘণ্টা পরে আবার চেষ্টা করুন।")
+    return False
 
 
 def _verify_context(contact, purpose, **extra):
@@ -41,10 +52,10 @@ def signup(request):
     form_class, field = (EmailSignupForm, "email") if by_email else (SignupStartForm, "phone")
     old = request.session.get("signup") or {}  # কোড আবার চাইলে আগের লেখা থাকে
     form = form_class(request.POST or None, initial={"name": old.get("name"), field: old.get(field)})
-    if request.method == "POST" and form.is_valid():
+    if request.method == "POST" and _may_ask(request, form) and form.is_valid():
         contact = form.cleaned_data[field]
         try:
-            send_otp(contact, OTP.Purpose.SIGNUP)
+            send_otp(contact, OTP.Purpose.SIGNUP, client_ip(request))
         except OTPError as e:
             form.add_error(None, str(e))
         else:
@@ -88,10 +99,10 @@ def signup_verify(request):
 
 def password_reset(request):
     form = ResetStartForm(request.POST or None, initial={"contact": request.session.get("reset_contact", "")})
-    if request.method == "POST" and form.is_valid():
+    if request.method == "POST" and _may_ask(request, form) and form.is_valid():
         contact = form.cleaned_data["contact"]
         try:
-            send_otp(contact, OTP.Purpose.RESET)
+            send_otp(contact, OTP.Purpose.RESET, client_ip(request))
         except OTPError as e:
             form.add_error(None, str(e))
         else:

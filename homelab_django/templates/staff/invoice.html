@@ -23,9 +23,9 @@
   .stamp { display: inline-block; border: 2px solid #0B6A47; color: #0B6A47; padding: 2px 10px; border-radius: 6px; font-weight: 700; }
   .stamp.due { border-color: #B52A38; color: #B52A38; }
   @media print { .no-print { display: none; } body { padding: 0; } }
-</style></head>
+</style><script src="{% static 'js/print.js' %}" defer></script></head>
 <body><div class="inv">
-  <p class="no-print"><button onclick="window.print()">প্রিন্ট করুন</button></p>
+  <p class="no-print"><button type="button" data-print>প্রিন্ট করুন</button></p>
   <header>
     <div class="brand"><img src="{% static 'img/logo.svg' %}" alt="{{ brand_name }}"></div>
     <div style="text-align:right"><div class="oid">#{{ order.order_id }}</div><small>{{ order.created_at|date:"d M Y" }}</small></div>

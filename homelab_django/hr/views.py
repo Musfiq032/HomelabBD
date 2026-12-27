@@ -8,6 +8,7 @@ from django.db.models import Q, Sum
 from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.permissions import HR_ROLES
+from core.http import clean_id, get_by_id
 from core.models import Status
 from orders.workflow import WorkflowError
 from staff.decorators import roles_required
@@ -23,12 +24,12 @@ def employees(request):
     qs = Employee.objects.select_related("department", "designation")
     q = request.GET.get("q", "").strip()
     status = request.GET.get("status", Status.ACTIVE)
-    dept = request.GET.get("department", "")
+    dept = str(clean_id(request.GET.get("department")) or "")
     if q:
         qs = qs.filter(Q(name__icontains=q) | Q(employee_id__icontains=q) | Q(contact_no__icontains=q))
     if status in (Status.ACTIVE, Status.INACTIVE):
         qs = qs.filter(status=status)
-    if dept.isdigit():
+    if dept:
         qs = qs.filter(department_id=dept)
     return render(request, "hr/employees.html", {
         "items": qs, "q": q, "status": status, "department": dept, "departments": Department.objects.all(),
@@ -70,11 +71,11 @@ def salaries(request):
             d = row.cleaned_data
             try:
                 if request.POST.get("action") == "due":
-                    sal = get_object_or_404(Salary, pk=request.POST.get("salary"))
+                    sal = get_by_id(Salary, request.POST.get("salary"))
                     pay_salary_due(sal, request.user, d["amount"], d["method"], d["note"])
                     messages.success(request, f"{sal.employee.name}: বকেয়া ৳{d['amount']:.0f} দেওয়া হলো।")
                 else:
-                    emp = get_object_or_404(Employee, pk=request.POST.get("employee"))
+                    emp = get_by_id(Employee, request.POST.get("employee"))
                     sal = create_salary(emp, request.user, month, year, d["deduction"], d["amount"], d["method"],
                                         d["note"])
                     messages.success(request, f"{emp.name}: {MONTH_NAMES[month]} {year}-এর বেতন তৈরি হলো"
@@ -105,7 +106,7 @@ def bonuses(request):
     tab = request.GET.get("tab", "unpaid")
     if request.method == "POST" and bonus_type:
         row = PayRowForm(request.POST)
-        emp = get_object_or_404(Employee, pk=request.POST.get("employee"))
+        emp = get_by_id(Employee, request.POST.get("employee"))
         if row.is_valid():
             d = row.cleaned_data
             try:

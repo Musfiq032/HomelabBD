@@ -413,6 +413,9 @@
     form.requestSubmit();
   });
 
+  // ---- তালিকা বাছলেই ফর্ম জমা হয়
+  all("[data-autosubmit]").forEach(function (s) { s.addEventListener("change", function () { s.form.submit(); }); });
+
   // ---- SMS: খসড়া বাছলে বার্তায় বসে, আর কয়টি SMS লাগবে দেখায়
   var sms = $("[data-sms-counter]");
   if (sms) {

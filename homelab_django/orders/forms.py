@@ -5,6 +5,7 @@ from django.core.validators import FileExtensionValidator
 from django.utils import timezone
 
 from accounts.forms import PhoneField, latin_digits
+from core.uploads import validate_upload
 from locations.models import Thana
 
 from .models import Order, Prescription, TimeSlot
@@ -76,7 +77,8 @@ class PrescriptionForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["image"].validators.append(FileExtensionValidator(["jpg", "jpeg", "png", "webp", "pdf"]))
+        self.fields["image"].validators += [
+            FileExtensionValidator(["jpg", "jpeg", "png", "webp", "pdf"]), validate_upload]
         self.fields["image"].widget.attrs["accept"] = "image/*,application/pdf"
 
     def clean_image(self):

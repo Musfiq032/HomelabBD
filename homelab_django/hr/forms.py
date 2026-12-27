@@ -28,7 +28,7 @@ class MonthForm(forms.Form):
 
 
 class SalaryChangeForm(forms.Form):
-    new_salary = forms.DecimalField(label="নতুন বেতন (৳)", min_value=0, decimal_places=2)
+    new_salary = forms.DecimalField(label="নতুন বেতন (৳)", min_value=0, max_digits=10, decimal_places=2)
     reason = forms.CharField(label="কারণ", required=False, max_length=255)
 
 
@@ -39,7 +39,7 @@ class BonusPickForm(forms.Form):
 
 class PayRowForm(forms.Form):
     """তালিকার প্রতিটি সারিতে থাকা ছোট ফর্ম।"""
-    amount = forms.DecimalField(min_value=0, decimal_places=2, required=False)
-    deduction = forms.DecimalField(min_value=0, decimal_places=2, required=False)
+    amount = forms.DecimalField(min_value=0, max_digits=10, decimal_places=2, required=False)
+    deduction = forms.DecimalField(min_value=0, max_digits=10, decimal_places=2, required=False)
     method = forms.ChoiceField(choices=PaymentMethod.choices, initial=PaymentMethod.CASH)
     note = forms.CharField(required=False, max_length=255)

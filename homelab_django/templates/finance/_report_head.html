@@ -1,7 +1,7 @@
 <div class="section-head no-print">
   <div><a class="back" href="{% url 'finance:report_index' %}?start={{ start|date:'Y-m-d' }}&end={{ end|date:'Y-m-d' }}">সব রিপোর্ট</a><h1>{{ title }}</h1></div>
   <div class="btn-row">
-    <button class="btn btn-outline btn-sm" type="button" onclick="window.print()">প্রিন্ট</button>
+    <button class="btn btn-outline btn-sm" type="button" data-print>প্রিন্ট</button>
     {% if table %}<a class="btn btn-outline btn-sm" href="?{{ query }}&format=csv">CSV (Excel)</a>{% endif %}
   </div>
 </div>

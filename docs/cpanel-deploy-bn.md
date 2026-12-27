@@ -106,7 +106,7 @@ tail -50 ~/homelabbd/homelab_django/logs/homelab.log
 ```
 
 ## সমস্যা হলে
-- সাইট খুললে "Incomplete response" বা 500: `homelab_django/stderr.log` দেখুন, অথবা সাময়িকভাবে `.env`-এ `DEBUG=True` দিয়ে Restart করুন (কাজ শেষে আবার False)।
+- সাইট খুললে "Incomplete response" বা 500: `homelab_django/stderr.log` দেখুন। তাতে কিছু না থাকলে `homelab_django/logs/homelab.log` দেখুন। আসল ডোমেইনে `DEBUG=True` লিখলেও কাজ করে না, যাতে ভেতরের তথ্য বাইরে না যায়।
 - `mysqlclient` ইনস্টল নিয়ে ভাববেন না: আমরা PyMySQL ব্যবহার করি, কম্পাইল লাগে না।
 
 

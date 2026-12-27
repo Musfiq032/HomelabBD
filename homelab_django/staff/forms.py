@@ -19,7 +19,7 @@ class OrderFilterForm(forms.Form):
 
 class StatusForm(forms.Form):
     status = forms.ChoiceField(label="নতুন অবস্থা", choices=[c for c in OrderStatus.choices if c[0] != "canceled"])
-    note = forms.CharField(label="নোট", required=False)
+    note = forms.CharField(label="নোট", required=False, max_length=255)
 
 
 class CancelForm(forms.Form):
@@ -27,24 +27,24 @@ class CancelForm(forms.Form):
 
 
 class PaymentForm(forms.Form):
-    amount = forms.DecimalField(label="টাকা", min_value=0, decimal_places=2, initial=0)
+    amount = forms.DecimalField(label="টাকা", min_value=0, max_digits=10, decimal_places=2, initial=0)
     method = forms.ChoiceField(label="মাধ্যম", choices=PaymentMethod.choices)
-    extra_discount = forms.DecimalField(label="অতিরিক্ত ছাড় (থাকলে)", min_value=0, decimal_places=2,
+    extra_discount = forms.DecimalField(label="অতিরিক্ত ছাড় (থাকলে)", min_value=0, max_digits=10, decimal_places=2,
                                         required=False, initial=0)
-    note = forms.CharField(label="নোট", required=False, help_text="যেমন বিকাশ ট্রানজেকশন আইডি")
+    note = forms.CharField(label="নোট", required=False, max_length=255, help_text="যেমন বিকাশ ট্রানজেকশন আইডি")
 
 
 class RefundForm(forms.Form):
-    amount = forms.DecimalField(label="টাকা", min_value=1, decimal_places=2)
+    amount = forms.DecimalField(label="টাকা", min_value=1, max_digits=10, decimal_places=2)
     method = forms.ChoiceField(label="মাধ্যম", choices=PaymentMethod.choices)
-    note = forms.CharField(label="কারণ", required=False)
+    note = forms.CharField(label="কারণ", required=False, max_length=255)
 
 
 class AssignForm(forms.Form):
     provider = forms.ModelChoiceField(label="সংগ্রহকারী", queryset=User.objects.none())
     date = forms.DateField(label="তারিখ", widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
     time_slot = forms.ChoiceField(label="সময়", choices=TimeSlot.choices)
-    amount = forms.DecimalField(label="সংগ্রহকারীর পারিশ্রমিক (৳)", min_value=0, decimal_places=2, initial=0,
+    amount = forms.DecimalField(label="সংগ্রহকারীর পারিশ্রমিক (৳)", min_value=0, max_digits=10, decimal_places=2, initial=0,
                                 required=False)
 
     def __init__(self, *args, **kwargs):
@@ -60,9 +60,9 @@ class StaffOrderForm(CheckoutForm):
         label="টেস্টসমূহ", required=False, queryset=Service.objects.active().order_by("name"),
         widget=forms.SelectMultiple(attrs={"size": 12, "data-filterable": "1"}))
     package = forms.ModelChoiceField(label="প্যাকেজ (থাকলে)", required=False, queryset=Package.objects.active())
-    collection_charge = forms.DecimalField(label="কালেকশন চার্জ", min_value=0, decimal_places=2)
-    material_cost = forms.DecimalField(label="ম্যাটেরিয়াল খরচ", min_value=0, decimal_places=2)
-    extra_discount = forms.DecimalField(label="ছাড় (৳)", min_value=0, decimal_places=2, initial=0, required=False)
+    collection_charge = forms.DecimalField(label="কালেকশন চার্জ", min_value=0, max_digits=10, decimal_places=2)
+    material_cost = forms.DecimalField(label="ম্যাটেরিয়াল খরচ", min_value=0, max_digits=10, decimal_places=2)
+    extra_discount = forms.DecimalField(label="ছাড় (৳)", min_value=0, max_digits=10, decimal_places=2, initial=0, required=False)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

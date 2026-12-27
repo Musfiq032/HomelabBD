@@ -19,10 +19,10 @@ def env_bool(name, default=False):
 
 SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-insecure-key-change-me")
 ALLOWED_HOSTS = [h.strip() for h in os.getenv("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
-# .env-এ DEBUG না থাকলে: লোকাল কম্পিউটারে চালু, আসল ডোমেইনে (সার্ভারে) বন্ধ।
-# সার্ভারে DEBUG=True থাকলে ভুল URL বা এররে সাইটের ভেতরের তথ্য সবাই দেখতে পায়।
+# DEBUG চালু হয় শুধু লোকাল কম্পিউটারে। আসল ডোমেইনে .env-এ DEBUG=True লিখলেও চালু হয় না, কারণ তাতে
+# কোনো এরর হলে কোড ও ডাটাবেসের তথ্য সবাই দেখতে পেত। সার্ভারের এরর দেখুন logs/homelab.log-এ।
 _LOCAL_HOSTS = {"localhost", "127.0.0.1", "[::1]", "testserver"}
-DEBUG = env_bool("DEBUG", all(h in _LOCAL_HOSTS for h in ALLOWED_HOSTS))
+DEBUG = all(h in _LOCAL_HOSTS for h in ALLOWED_HOSTS) and env_bool("DEBUG", True)
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
 
 INSTALLED_APPS = [
@@ -53,6 +53,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
+    "core.middleware.SecurityHeadersMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",

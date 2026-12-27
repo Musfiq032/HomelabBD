@@ -8,12 +8,13 @@ from django.views.decorators.http import require_POST
 
 from accounts import throttle
 from accounts.permissions import ORDER_VIEW_ROLES, has_role
-from catalog.models import LabPrice, Package, Service
-from core.models import Notification
+from catalog.models import Lab, LabPrice, Package, Service
+from core.http import clean_id, client_ip, safe_url
+from core.models import Notification, Status
 from core.templatetags.brand import bn
 
 from .cart import Cart
-from .coupons import CouponError, check_coupon
+from .coupons import CouponError, check_coupon, try_coupon
 from .forms import MAX_UPLOAD_MB, CheckoutForm, PrescriptionForm, TrackOrderForm
 from .models import Order
 from .services import create_order_from_cart
@@ -41,11 +42,11 @@ def cart_add_service(request, service_id):
     if service.call_only:
         messages.info(request, f"{service.name}-এর নমুনা বাসায় নেওয়া যায় কি না আগে জানতে হবে। বুক করতে কল করুন: {settings.SITE_PHONE}")
         return redirect(service.get_absolute_url())
-    lab_id = request.POST.get("lab")
+    lab_id = clean_id(request.POST.get("lab"))
     if lab_id and not LabPrice.objects.filter(service=service, lab_id=lab_id).exists():
         lab_id = None
     cart = Cart(request)
-    result = cart.add_service(service.pk, int(lab_id) if lab_id else None)
+    result = cart.add_service(service.pk, lab_id)
     if request.POST.get("day"):
         cart.set_day(request.POST["day"][:10])
     if result == "in_package":
@@ -53,12 +54,12 @@ def cart_add_service(request, service_id):
     else:
         messages.success(request, f"{service.name} কার্টে যোগ হয়েছে।")
         package = cart.summary()["package"]
-        if lab_id and package and int(lab_id) != package.lab_id:
+        if lab_id and package and lab_id != package.lab_id:
             messages.info(request, f"কার্টে {package.lab.name}-এর প্যাকেজ আছে, তাই এই টেস্টও "
                                    f"{package.lab.name}-এ হবে।")
     if request.POST.get("then") == "checkout":
         return redirect("orders:cart")
-    return redirect(request.POST.get("back") or service.get_absolute_url())
+    return redirect(safe_url(request, request.POST.get("back"), service.get_absolute_url()))
 
 
 @require_POST
@@ -95,9 +96,9 @@ def cart_remove_package(request):
 
 @require_POST
 def cart_set_lab(request):
-    lab = request.POST.get("lab")
-    if lab and lab.isdigit():
-        Cart(request).set_lab(int(lab))
+    lab = Lab.objects.filter(pk=clean_id(request.POST.get("lab")), status=Status.ACTIVE).first()
+    if lab:
+        Cart(request).set_lab(lab.pk)
     return redirect("orders:cart")
 
 
@@ -109,7 +110,7 @@ def cart_coupon(request):
         cart.set_coupon(None)
         return redirect("orders:cart")
     try:
-        check_coupon(code, request.user, cart.summary()["subtotal"])
+        try_coupon(request, code, cart.summary()["subtotal"])
     except CouponError as e:
         messages.error(request, str(e))
     else:
@@ -142,7 +143,7 @@ def checkout(request):
         code = form.cleaned_data.get("coupon_code")
         if code:
             try:
-                coupon, coupon_discount = check_coupon(code, user, summary["subtotal"])
+                coupon, coupon_discount = try_coupon(request, code, summary["subtotal"])
             except CouponError as e:
                 form.add_error("coupon_code", str(e))
         if not form.errors:
@@ -247,7 +248,8 @@ def track_order(request):
     if form.is_bound and form.is_valid():
         order_id, contact_no = form.cleaned_data["order_id"], form.cleaned_data["contact_no"]
         # অর্ডার আইডি ক্রমিক, তাই কারো ফোন নম্বর জানলে আইডি একে একে বসিয়ে রিপোর্ট বের করা যেত
-        limits = {f"track:phone:{contact_no}": 5, f"track:order:{order_id}": 10}
+        limits = {f"track:phone:{contact_no}": 5, f"track:order:{order_id}": 10,
+                  **throttle.per_ip("track", client_ip(request), 50)}
         blocked = throttle.is_blocked(limits)
         order = None if blocked else Order.objects.filter(order_id=order_id, contact_no=contact_no).first()
         if order:
@@ -276,7 +278,9 @@ def upload_prescription(request):
     if request.user.is_authenticated:
         initial = {"name": request.user.name, "contact_no": request.user.phone}
     form = PrescriptionForm(request.POST or None, request.FILES or None, initial=initial)
-    if request.method == "POST" and form.is_valid():
+    if request.method == "POST" and form.is_valid() and not throttle.allow("rx", client_ip(request), 20):
+        form.add_error(None, "এই ইন্টারনেট সংযোগ থেকে অনেকগুলো ফাইল এসেছে। এক ঘণ্টা পরে আবার চেষ্টা করুন, বা কল করুন।")
+    elif request.method == "POST" and form.is_valid():
         p = form.save(commit=False)
         if request.user.is_authenticated:
             p.customer = p.created_by = request.user
