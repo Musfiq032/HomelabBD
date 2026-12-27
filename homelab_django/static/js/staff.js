@@ -95,7 +95,7 @@
       group("পেজ", pages.filter(function (p) { return p.text.toLowerCase().indexOf(q) > -1; }).map(function (p) {
         var a = el("a"); a.href = p.url; a.append(p.icon.cloneNode(true), el("span", "", p.text)); return a;
       }));
-      if (!$("a", out)) out.append(el("p", "", note || "কিছু পাওয়া যায়নি। অর্ডার আইডি বা পুরো মোবাইল নম্বর দিয়ে দেখুন।"));
+      if (!$("a", out)) out.append(el("p", "", note || (panel.dataset.search ? "কিছু পাওয়া যায়নি। অর্ডার আইডি বা পুরো মোবাইল নম্বর দিয়ে দেখুন।" : "এই নামে কোনো পেজ নেই।")));
       mark($("a", out));
     };
     var open = function () { if (find.open) return; input.value = ""; draw([]); find.showModal(); input.focus(); };
@@ -108,7 +108,7 @@
     input.addEventListener("input", function () {
       clearTimeout(wait);
       var q = input.value.trim(), me = ++asked;
-      if (q.length < 2) return draw([]);
+      if (q.length < 2 || !panel.dataset.search) return draw([]);
       draw([], "খোঁজা হচ্ছে...");
       wait = setTimeout(function () {
         getJSON(panel.dataset.search + "?q=" + encodeURIComponent(q)).then(function (d) { if (me === asked) draw(d.results); })

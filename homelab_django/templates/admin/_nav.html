@@ -1,0 +1,13 @@
+{# অফিস প্যানেলের পাশের মেনু। available_apps-এ শুধু সেই তালিকাগুলোই থাকে যেগুলো এই ব্যবহারকারী দেখতে পারেন #}
+<div class="sb-group">
+  <a href="{% url 'admin:index' %}" class="{% if request.resolver_match.url_name == 'index' %}active{% endif %}">{% include "partials/icon.html" with n="grid" %}<span>অফিস ড্যাশবোর্ড</span></a>
+  <a href="{% url 'staff:home' %}">{% include "partials/icon.html" with n="prev" %}<span>স্টাফ প্যানেলে ফিরুন</span></a>
+</div>
+<div class="sb-group"><p>সব তথ্য</p>
+{% for app in available_apps %}
+  <details class="sb-app"{% if app.app_url in request.path %} open{% endif %}>
+    <summary title="{{ app.name }}">{% include "partials/icon.html" with n=app.icon %}<span>{{ app.name }}</span></summary>
+    {% for model in app.models %}{% if model.admin_url %}<a href="{{ model.admin_url }}" class="{% if model.admin_url in request.path %}active{% endif %}"{% if model.admin_url in request.path %} aria-current="page"{% endif %}>{% include "partials/icon.html" with n=app.icon %}<span>{{ model.name|capfirst }}</span></a>{% endif %}{% endfor %}
+  </details>
+{% endfor %}
+</div>

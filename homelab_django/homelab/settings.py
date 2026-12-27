@@ -144,6 +144,7 @@ OTP_TOTP_ISSUER = "Homelab BD"  # Authenticator অ্যাপে এই না
 LANGUAGE_CODE = "bn"
 TIME_ZONE = "Asia/Dhaka"
 USE_I18N = True
+LOCALE_PATHS = [BASE_DIR / "locale"]  # অফিস প্যানেলের যে লেখাগুলো Django ইংরেজিতে দেখায়, তার বাংলা
 USE_TZ = True
 
 STATIC_URL = "static/"

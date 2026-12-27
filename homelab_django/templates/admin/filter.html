@@ -1,0 +1,5 @@
+{# একটি ফিল্টার, বোতামে চাপলে নিচে তালিকা খোলে। কিছু বাছা থাকলে তার নাম বোতামেই দেখা যায় #}
+<details class="drop filter" data-drop-menu>
+  <summary class="{% for choice in choices %}{% if choice.selected and not forloop.first %}on{% endif %}{% endfor %}">{{ title|capfirst }}{% for choice in choices %}{% if choice.selected and not forloop.first %}: <b>{{ choice.display }}</b>{% endif %}{% endfor %}{% include "partials/icon.html" with n="down" %}</summary>
+  <div class="drop-box">{% for choice in choices %}<a href="{{ choice.query_string|iriencode }}"{% if choice.selected %} class="on" aria-current="true"{% endif %}>{{ choice.display }}</a>{% endfor %}</div>
+</details>

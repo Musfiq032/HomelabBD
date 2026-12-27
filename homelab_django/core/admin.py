@@ -10,7 +10,7 @@ admin.site.index_title = "সব তথ্য এক জায়গায়"
 
 @admin.register(SiteSetting)
 class SiteSettingAdmin(AuditAdmin):
-    list_display = ("name", "value", "status", "updated_at")
+    list_display = ("name", "value", "status_tag", "updated_at")
     search_fields = ("name",)
 
 

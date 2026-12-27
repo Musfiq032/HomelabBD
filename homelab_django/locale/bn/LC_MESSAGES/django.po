@@ -1,0 +1,441 @@
+# Django-র নিজের বাংলা অনুবাদে যেগুলো নেই বা অস্বাভাবিক, শুধু সেগুলো এখানে।
+# বদলালে .mo ফাইলও নতুন করে বানাতে হবে: python manage.py compilemessages
+msgid ""
+msgstr ""
+"Project-Id-Version: Homelab BD VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-12-27 17:07+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: bn\n"
+"Language-Team: bn <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+msgid "Home"
+msgstr "অফিস"
+
+msgid "Go"
+msgstr "চালান"
+
+msgid "Action:"
+msgstr "কাজ:"
+
+msgid "All"
+msgstr "সব"
+
+msgid "Any date"
+msgstr "যেকোনো তারিখ"
+
+msgid "Today"
+msgstr "আজ"
+
+msgid "Past 7 days"
+msgstr "গত ৭ দিন"
+
+msgid "This month"
+msgstr "এ মাস"
+
+msgid "This year"
+msgstr "এ বছর"
+
+msgid "No date"
+msgstr "তারিখ নেই"
+
+msgid "Unknown"
+msgstr "অজানা"
+
+msgid "No action selected."
+msgstr "কোনো কাজ বাছা হয়নি।"
+
+msgid "Items must be selected in order to perform actions on them. No items have been changed."
+msgstr "আগে তালিকা থেকে বেছে নিন। কিছু বদলানো হয়নি।"
+
+#, python-format
+msgid "Delete selected %(verbose_name_plural)s"
+msgstr "বাছাই করা %(verbose_name_plural)s মুছুন"
+
+#, python-format
+msgid "Successfully deleted %(count)d %(items)s."
+msgstr "%(count)dটি %(items)s মুছে ফেলা হয়েছে।"
+
+#, python-format
+msgid "Cannot delete %(name)s"
+msgstr "%(name)s মোছা যাবে না"
+
+msgid "Remove"
+msgstr "সরান"
+
+msgid "Addition"
+msgstr "যোগ"
+
+msgid "Deletion"
+msgstr "মুছে ফেলা"
+
+msgid "content type"
+msgstr "তথ্যের ধরন"
+
+msgid "Added."
+msgstr "যোগ করা হয়েছে।"
+
+#, python-brace-format
+msgid "Added {name} “{object}”."
+msgstr "{name} “{object}” যোগ করা হয়েছে।"
+
+#, python-brace-format
+msgid "Changed {fields}."
+msgstr "{fields} বদলানো হয়েছে।"
+
+#, python-brace-format
+msgid "Changed {fields} for {name} “{object}”."
+msgstr "{name} “{object}”: {fields} বদলানো হয়েছে।"
+
+#, python-brace-format
+msgid "Deleted {name} “{object}”."
+msgstr "{name} “{object}” মুছে ফেলা হয়েছে।"
+
+msgid "No fields changed."
+msgstr "কিছু বদলানো হয়নি।"
+
+msgid "Hold down “Control”, or “Command” on a Mac, to select more than one."
+msgstr "একের বেশি বাছতে Ctrl (Mac-এ Command) চেপে ধরে রাখুন।"
+
+#, python-brace-format
+msgid "The {name} “{obj}” was added successfully."
+msgstr "{name} “{obj}” যোগ হয়েছে।"
+
+#, python-brace-format
+msgid "The {name} “{obj}” was changed successfully."
+msgstr "{name} “{obj}” সংরক্ষণ হয়েছে।"
+
+#, python-brace-format
+msgid "The {name} “{obj}” was added successfully. You may add another {name} below."
+msgstr "{name} “{obj}” যোগ হয়েছে। নিচে আরেকটি যোগ করতে পারেন।"
+
+#, python-brace-format
+msgid "The {name} “{obj}” was changed successfully. You may edit it again below."
+msgstr "{name} “{obj}” সংরক্ষণ হয়েছে। চাইলে নিচে আবার বদলান।"
+
+#, python-brace-format
+msgid "The {name} “{obj}” was added successfully. You may edit it again below."
+msgstr "{name} “{obj}” যোগ হয়েছে। চাইলে নিচে আবার বদলান।"
+
+#, python-brace-format
+msgid "The {name} “{obj}” was changed successfully. You may add another {name} below."
+msgstr "{name} “{obj}” সংরক্ষণ হয়েছে। নিচে আরেকটি যোগ করতে পারেন।"
+
+#, python-format
+msgid "The %(name)s “%(obj)s” was deleted successfully."
+msgstr "%(name)s “%(obj)s” মুছে ফেলা হয়েছে।"
+
+#, python-format
+msgid "%(name)s with ID “%(key)s” doesn’t exist. Perhaps it was deleted?"
+msgstr "“%(key)s” আইডির কোনো %(name)s নেই। হয়তো মুছে ফেলা হয়েছে।"
+
+#, python-format
+msgid "Add %s"
+msgstr "নতুন %s"
+
+#, python-format
+msgid "Change %s"
+msgstr "%s বদলান"
+
+#, python-format
+msgid "View %s"
+msgstr "%s দেখুন"
+
+#, python-format
+msgid "Change history: %s"
+msgstr "বদলের ইতিহাস: %s"
+
+#, python-format
+msgid "0 of %(cnt)s selected"
+msgstr "%(cnt)sটির মধ্যে ০টি বাছা হয়েছে"
+
+#, python-format
+msgid "%(class_name)s %(instance)s"
+msgstr "%(class_name)s %(instance)s"
+
+#, python-format
+msgid "Deleting %(class_name)s %(instance)s would require deleting the following protected related objects: %(related_objects)s"
+msgstr "%(class_name)s %(instance)s মোছা যাবে না, কারণ এগুলো এর সঙ্গে যুক্ত: %(related_objects)s"
+
+#, python-format
+msgid "%(app)s administration"
+msgstr "%(app)s"
+
+msgid "Run the selected action"
+msgstr "বাছাই করা কাজটি চালান"
+
+msgid "Click here to select the objects across all pages"
+msgstr "সব পেজের সবগুলো বাছতে এখানে চাপুন"
+
+#, python-format
+msgid "Select all %(total_count)s %(module_name)s"
+msgstr "সব %(total_count)sটি %(module_name)s বাছুন"
+
+msgid "Clear selection"
+msgstr "বাছাই মুছুন"
+
+msgid "Add"
+msgstr "যোগ করুন"
+
+msgid "Change"
+msgstr "বদলান"
+
+#, python-format
+msgid "Add %(name)s"
+msgstr "নতুন %(name)s"
+
+#, python-format
+msgid "Deleting the %(object_name)s '%(escaped_object)s' would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "%(object_name)s “%(escaped_object)s” মুছলে এর সঙ্গে যুক্ত আরও তথ্য মুছে যাবে, কিন্তু এগুলো মোছার অনুমতি আপনার নেই:"
+
+#, python-format
+msgid "Deleting the %(object_name)s '%(escaped_object)s' would require deleting the following protected related objects:"
+msgstr "%(object_name)s “%(escaped_object)s” মোছা যাবে না, কারণ নিচের তথ্যগুলো এর সঙ্গে যুক্ত:"
+
+#, python-format
+msgid "Are you sure you want to delete the %(object_name)s \"%(escaped_object)s\"? All of the following related items will be deleted:"
+msgstr "%(object_name)s “%(escaped_object)s” মুছে ফেলবেন? এর সঙ্গে নিচের সব তথ্যও মুছে যাবে, আর ফেরানো যাবে না।"
+
+msgid "Objects"
+msgstr "যা যা মুছবে"
+
+msgid "Summary"
+msgstr "মোট"
+
+msgid "Yes, I’m sure"
+msgstr "হ্যাঁ, মুছে ফেলুন"
+
+msgid "No, take me back"
+msgstr "না, ফিরে যান"
+
+msgid "Are you sure?"
+msgstr "মুছে ফেলবেন?"
+
+msgid "Delete multiple objects"
+msgstr "একসঙ্গে কয়েকটি মুছুন"
+
+msgid "Delete?"
+msgstr "মুছবেন?"
+
+#, python-format
+msgid "Deleting the selected %(objects_name)s would result in deleting related objects, but your account doesn't have permission to delete the following types of objects:"
+msgstr "বাছাই করা %(objects_name)s মুছলে এর সঙ্গে যুক্ত আরও তথ্য মুছে যাবে, কিন্তু এগুলো মোছার অনুমতি আপনার নেই:"
+
+#, python-format
+msgid "Deleting the selected %(objects_name)s would require deleting the following protected related objects:"
+msgstr "বাছাই করা %(objects_name)s মোছা যাবে না, কারণ নিচের তথ্যগুলো এর সঙ্গে যুক্ত:"
+
+#, python-format
+msgid "Are you sure you want to delete the selected %(objects_name)s? All of the following objects and their related items will be deleted:"
+msgstr "বাছাই করা %(objects_name)s মুছে ফেলবেন? নিচের সব তথ্য মুছে যাবে, আর ফেরানো যাবে না।"
+
+msgid "Date/time"
+msgstr "কখন"
+
+msgid "User"
+msgstr "কে"
+
+msgid "Action"
+msgstr "কী বদলেছে"
+
+msgid "This object doesn’t have a change history. It probably wasn’t added via this admin site."
+msgstr "অফিস প্যানেল থেকে এখনো এটি বদলানো হয়নি।"
+
+msgid "Show all"
+msgstr "সব দেখান"
+
+msgid "Save"
+msgstr "সংরক্ষণ করুন"
+
+msgid "Popup closing…"
+msgstr "জানালা বন্ধ হচ্ছে…"
+
+msgid "Search"
+msgstr "খুঁজুন"
+
+msgid "Save as new"
+msgstr "নতুন হিসেবে রাখুন"
+
+msgid "Save and add another"
+msgstr "সংরক্ষণ করে আরেকটি যোগ"
+
+msgid "Save and continue editing"
+msgstr "সংরক্ষণ করে এখানেই থাকুন"
+
+msgid "Save and view"
+msgstr "সংরক্ষণ করে দেখুন"
+
+#, python-format
+msgid "Change selected %(model)s"
+msgstr "বাছাই করা %(model)s বদলান"
+
+#, python-format
+msgid "Add another %(verbose_name)s"
+msgstr "আরেকটি %(verbose_name)s যোগ করুন"
+
+#, python-format
+msgid "Add another %(model)s"
+msgstr "নতুন %(model)s যোগ করুন"
+
+#, python-format
+msgid "Delete selected %(model)s"
+msgstr "বাছাই করা %(model)s মুছুন"
+
+#, python-format
+msgid "View selected %(model)s"
+msgstr "বাছাই করা %(model)s দেখুন"
+
+msgid "Date:"
+msgstr "তারিখ"
+
+msgid "Time:"
+msgstr "সময়"
+
+msgid "Currently:"
+msgstr "এখন আছে:"
+
+msgid "Change:"
+msgstr "বদলান:"
+
+msgid "Lookup"
+msgstr "খুঁজুন"
+
+msgid "Password change"
+msgstr "পাসওয়ার্ড বদলান"
+
+#, python-format
+msgid "Enter a new password for the user <strong>%(username)s</strong>."
+msgstr "<strong>%(username)s</strong> অ্যাকাউন্টের নতুন পাসওয়ার্ড দিন।"
+
+msgid "Authentication and Authorization"
+msgstr "অনুমতি"
+
+msgid "The groups this user belongs to. A user will get all permissions granted to each of their groups."
+msgstr "গ্রুপে যে অনুমতি দেওয়া আছে, এই ব্যবহারকারী তার সব পাবেন।"
+
+msgid "Enter the same password as before, for verification."
+msgstr "ঠিক লেখা হয়েছে কি না দেখতে একই পাসওয়ার্ড আবার দিন।"
+
+#, python-brace-format
+msgid "Raw passwords are not stored, so there is no way to see this user’s password, but you can change the password using <a href=\"{}\">this form</a>."
+msgstr "পাসওয়ার্ড দেখা যায় না, শুধু <a href=\"{}\">বদলানো যায়</a>।"
+
+msgid "variety"
+msgstr "প্রকার"
+
+msgid "version"
+msgstr "সংস্করণ"
+
+msgid "memory cost"
+msgstr "মেমরি"
+
+msgid "time cost"
+msgstr "সময়"
+
+msgid "parallelism"
+msgstr "সমান্তরাল"
+
+msgid "work factor"
+msgstr "ধাপ"
+
+#, python-format
+msgid "The password is too similar to the %(verbose_name)s."
+msgstr "পাসওয়ার্ডটি %(verbose_name)s-এর সঙ্গে বেশি মিলে যায়।"
+
+msgid "Your password can’t be too similar to your other personal information."
+msgstr "নাম বা মোবাইল নম্বরের মতো পাসওয়ার্ড দেওয়া যাবে না।"
+
+msgid "This password is too common."
+msgstr "এই পাসওয়ার্ড অনেকেই ব্যবহার করেন, সহজে অনুমান করা যায়।"
+
+msgid "Your password can’t be a commonly used password."
+msgstr "সবাই ব্যবহার করে এমন সহজ পাসওয়ার্ড দেওয়া যাবে না।"
+
+msgid "This password is entirely numeric."
+msgstr "পাসওয়ার্ডে শুধু সংখ্যা আছে, অক্ষরও দিন।"
+
+msgid "Your password can’t be entirely numeric."
+msgstr "শুধু সংখ্যা দিয়ে পাসওয়ার্ড হবে না।"
+
+#, python-format
+msgid "%(num)d year"
+msgid_plural "%(num)d years"
+msgstr[0] "%(num)d বছর"
+msgstr[1] "%(num)d বছর"
+
+#, python-format
+msgid "%(num)d month"
+msgid_plural "%(num)d months"
+msgstr[0] "%(num)d মাস"
+msgstr[1] "%(num)d মাস"
+
+#, python-format
+msgid "%(num)d week"
+msgid_plural "%(num)d weeks"
+msgstr[0] "%(num)d সপ্তাহ"
+msgstr[1] "%(num)d সপ্তাহ"
+
+#, python-format
+msgid "%(num)d day"
+msgid_plural "%(num)d days"
+msgstr[0] "%(num)d দিন"
+msgstr[1] "%(num)d দিন"
+
+#, python-format
+msgid "%(num)d hour"
+msgid_plural "%(num)d hours"
+msgstr[0] "%(num)d ঘণ্টা"
+msgstr[1] "%(num)d ঘণ্টা"
+
+#, python-format
+msgid "%(num)d minute"
+msgid_plural "%(num)d minutes"
+msgstr[0] "%(num)d মিনিট"
+msgstr[1] "%(num)d মিনিট"
+
+msgid "Please correct the error below."
+msgid_plural "Please correct the errors below."
+msgstr[0] "নিচের লাল লেখা দেখে ভুল ঠিক করুন।"
+msgstr[1] "নিচের লাল লেখা দেখে ভুল ঠিক করুন।"
+
+msgid "entry"
+msgid_plural "entries"
+msgstr[0] "টি বদল"
+msgstr[1] "টি বদল"
+
+#, python-format
+msgid "%(count)s %(name)s was changed successfully."
+msgid_plural "%(count)s %(name)s were changed successfully."
+msgstr[0] "%(count)sটি %(name)s সংরক্ষণ হয়েছে।"
+msgstr[1] "%(count)sটি %(name)s সংরক্ষণ হয়েছে।"
+
+#, python-format
+msgid "%(total_count)s selected"
+msgid_plural "All %(total_count)s selected"
+msgstr[0] "সব %(total_count)sটি বাছা হয়েছে"
+msgstr[1] "সব %(total_count)sটি বাছা হয়েছে"
+
+#, python-format
+msgid "%(counter)s result"
+msgid_plural "%(counter)s results"
+msgstr[0] "%(counter)sটি পাওয়া গেছে"
+msgstr[1] "%(counter)sটি পাওয়া গেছে"
+
+#, python-format
+msgid "This password is too short. It must contain at least %(min_length)d character."
+msgid_plural "This password is too short. It must contain at least %(min_length)d characters."
+msgstr[0] "পাসওয়ার্ড ছোট হয়ে গেছে। অন্তত %(min_length)dটি অক্ষর দিন।"
+msgstr[1] "পাসওয়ার্ড ছোট হয়ে গেছে। অন্তত %(min_length)dটি অক্ষর দিন।"
+
+#, python-format
+msgid "Your password must contain at least %(min_length)d character."
+msgid_plural "Your password must contain at least %(min_length)d characters."
+msgstr[0] "পাসওয়ার্ডে অন্তত %(min_length)dটি অক্ষর থাকতে হবে।"
+msgstr[1] "পাসওয়ার্ডে অন্তত %(min_length)dটি অক্ষর থাকতে হবে।"
+

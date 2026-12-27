@@ -1,0 +1,21 @@
+{# স্টাফ প্যানেল ও অফিস প্যানেল দুটোরই: অফিস থেকে এলে office চালু থাকে #}
+<header class="tb no-print">
+  <button class="tb-btn" type="button" data-side aria-controls="sb" aria-label="মেনু ছোট বা বড় করুন">{% include "partials/icon.html" with n="menu" %}</button>
+  {% if can_orders or office %}<button class="tb-search" type="button" data-find-open>{% include "partials/icon.html" with n="search" %}<span>{% if can_orders %}অর্ডার, নাম, মোবাইল বা পেজ খুঁজুন{% else %}পেজ খুঁজুন{% endif %}</span><kbd>Ctrl K</kbd></button>{% endif %}
+  <div class="tb-right">
+    {% if can_order_work %}<a class="btn btn-primary tb-new" href="{% url 'staff:order_create' %}">{% include "partials/icon.html" with n="plus" %}<span>ফোনের অর্ডার</span></a>{% endif %}
+    <button class="tb-btn tb-theme" type="button" data-theme-btn aria-label="দিন বা রাতের রঙ">{% include "partials/icon.html" with n="moon" %}{% include "partials/icon.html" with n="sun" %}</button>
+    <details class="drop" data-drop-menu>
+      <summary class="tb-btn" aria-label="নোটিফিকেশন">{% include "partials/icon.html" with n="bell" %}<b data-unread hidden></b></summary>
+      <div class="drop-box bell"><p class="drop-head">নোটিফিকেশন</p><ul data-bell><li class="muted">নতুন কিছু নেই।</li></ul><a class="drop-all" href="{% url 'staff:notifications' %}">সব দেখুন</a></div>
+    </details>
+    <details class="drop" data-drop-menu>
+      <summary class="tb-me"><i aria-hidden="true">{{ user.name|slice:":1" }}</i><span>{{ user.name }}</span>{% include "partials/icon.html" with n="down" %}</summary>
+      <div class="drop-box me"><p class="drop-head">{{ user.name }}<small>{{ user.get_role_display }}, {{ user.login_id }}</small></p>
+        <a href="{% url 'accounts:profile' %}">{% include "partials/icon.html" with n="user" %}আমার প্রোফাইল</a>
+        {% if user.is_staff %}<a href="{% url 'accounts:two_factor_manage' %}">{% include "partials/icon.html" with n="gear" %}লগইনের নিরাপত্তা (2FA)</a>{% endif %}
+        <a href="{% url 'core:home' %}">{% include "partials/icon.html" with n="globe" %}গ্রাহকের সাইট দেখুন</a>
+        <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">{% include "partials/icon.html" with n="out" %}লগআউট</button></form></div>
+    </details>
+  </div>
+</header>

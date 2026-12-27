@@ -7,7 +7,7 @@ from .models import SMSDraft, SMSLog
 
 @admin.register(SMSDraft)
 class SMSDraftAdmin(AuditAdmin):
-    list_display = ("title", "status", "updated_at")
+    list_display = ("title", "status_tag", "updated_at")
 
 
 @admin.register(SMSLog)

@@ -301,6 +301,9 @@ class ProviderAssignment(TimeStampedModel):
         verbose_name = "সংগ্রহকারী নির্ধারণ"
         verbose_name_plural = "সংগ্রহকারী নির্ধারণ"
 
+    def __str__(self):
+        return f"{self.order.order_id}: {self.provider.name}"
+
 
 class Prescription(TimeStampedModel):
     """গ্রাহক প্রেসক্রিপশনের ছবি দেন, টিম ফোন করে অর্ডার নেয়। ৯০ দিন পর মুছে যায়।"""

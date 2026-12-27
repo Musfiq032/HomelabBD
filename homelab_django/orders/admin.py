@@ -1,6 +1,7 @@
 from django.contrib import admin
+from django.utils import dateformat, timezone
 
-from core.admin_mixins import AuditAdmin
+from core.admin_mixins import AuditAdmin, tag
 
 from .models import (Coupon, CouponUsage, Order, OrderItem, Payment, Prescription, ProviderAssignment, Rating,
                      Refund)
@@ -29,8 +30,9 @@ class AssignmentInline(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(AuditAdmin):
-    list_display = ("order_id", "patient_name", "contact_no", "lab", "total", "due", "status", "payment_status",
-                    "sample_collection_date", "created_at")
+    list_display = ("order_id", "patient_name", "contact_no", "lab", "total", "due", "status_tag", "payment_tag",
+                    "collect_on", "made_at")
+    payment_tag = tag("payment_status", "পেমেন্ট", "pay")
     list_filter = ("status", "payment_status", "source", "lab", "report_dispatch_status", "sample_collection_date",
                    "created_at")
     search_fields = ("order_id", "patient_name", "contact_no")
@@ -52,6 +54,15 @@ class OrderAdmin(AuditAdmin):
                               "report_dispatch_status")}),
         ("সিস্টেম", {"classes": ("collapse",), "fields": AuditAdmin.readonly_fields}),
     )
+
+    # তালিকাটি যাতে পাশে না বাড়ে, তাই তারিখ ছোট করে
+    @admin.display(description="সংগ্রহ", ordering="sample_collection_date")
+    def collect_on(self, obj):
+        return dateformat.format(obj.sample_collection_date, "j M") if obj.sample_collection_date else "-"
+
+    @admin.display(description="তৈরি", ordering="created_at")
+    def made_at(self, obj):
+        return dateformat.format(timezone.localtime(obj.created_at), "j M, H:i")
 
     def save_related(self, request, form, formsets, change):
         """আইটেম/পেমেন্ট সেভের পর টাকার হিসাব আবার করি।"""
@@ -89,14 +100,14 @@ class RefundAdmin(AuditAdmin):
 
 @admin.register(ProviderAssignment)
 class ProviderAssignmentAdmin(AuditAdmin):
-    list_display = ("order", "provider", "scheduled_date", "time_slot", "status", "amount", "is_paid")
+    list_display = ("order", "provider", "scheduled_date", "time_slot", "status_tag", "amount", "is_paid")
     list_filter = ("status", "is_paid", "provider")
     search_fields = ("order__order_id", "provider__name")
 
 
 @admin.register(Prescription)
 class PrescriptionAdmin(AuditAdmin):
-    list_display = ("name", "contact_no", "status", "created_at")
+    list_display = ("name", "contact_no", "status_tag", "created_at")
     list_filter = ("status",)
     search_fields = ("name", "contact_no")
 

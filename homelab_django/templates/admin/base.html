@@ -1,0 +1,47 @@
+{% load i18n static %}<!DOCTYPE html>
+{# অফিস প্যানেলের খোলস। Django 4.2-এর admin/base.html-এর জায়গায় বসে, ব্লকের নামগুলো একই। মেনু ও ওপরের বার স্টাফ প্যানেল থেকে আসে #}
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %}</title>
+  {% block blockbots %}<meta name="robots" content="noindex">{% endblock %}
+  <link rel="icon" href="{% static 'img/favicon.ico' %}" sizes="32x32">
+  <link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+  <script nonce="{{ request.csp_nonce }}">try { document.documentElement.dataset.theme = localStorage.staffTheme || "light"; document.documentElement.dataset.side = localStorage.staffSide || "full"; } catch (e) {}</script>
+  <link rel="stylesheet" href="{% static 'css/homelab.css' %}">
+  {% block extrastyle %}{% endblock %}
+  {% block extrahead %}{% endblock %}
+  {% block responsive %}{% endblock %}
+  {# Django-র নিজের CSS office.css-এর ভেতরে আলাদা স্তরে (layer) আসে, তাই আমাদের নিয়মই সব সময় জেতে #}
+  <link rel="stylesheet" href="{% static 'css/staff.css' %}">
+  <link rel="stylesheet" href="{% static 'css/office.css' %}">
+</head>
+<body class="is-panel office {% if is_popup %}popup {% endif %}{% block bodyclass %}{% endblock %}" data-admin-utc-offset="{% now "Z" %}">
+<a class="skip" href="#content-start">মূল অংশে যান</a>
+{% if not is_popup and has_permission %}
+<div class="panel" data-panel data-poll="{% url 'staff:notifications_poll' %}" data-sound="{% static 'audio/notification.mp3' %}"{% if can_orders %} data-search="{% url 'staff:order_search' %}"{% endif %}>
+  {% include "staff/_side.html" %}
+{% else %}<div>{% endif %}
+  <div class="pn">
+    {% if not is_popup and has_permission %}{% include "staff/_topbar.html" %}{% endif %}
+    <div class="staff-main" id="content-start" tabindex="-1">
+      {% if not is_popup %}{% block nav-breadcrumbs %}<nav aria-label="কোথায় আছেন">{% block breadcrumbs %}<div class="breadcrumbs"><a href="{% url 'admin:index' %}">{% translate 'Home' %}</a>{% if title %} &rsaquo; {{ title }}{% endif %}</div>{% endblock %}</nav>{% endblock %}{% endif %}
+      {% block messages %}{% if messages %}<ul class="notes" role="status">{% for m in messages %}<li class="{{ m.tags }}">{{ m|capfirst }}</li>{% endfor %}</ul>{% endif %}{% endblock messages %}
+      <div id="content" class="{% block coltype %}colM{% endblock %}">
+        <div class="office-head">
+          {% block pretitle %}{% endblock %}
+          {% block content_title %}{% if title %}<h1>{{ title }}</h1>{% endif %}{% endblock %}
+          {% block content_subtitle %}{% if subtitle %}<p class="muted">{{ subtitle }}</p>{% endif %}{% endblock %}
+        </div>
+        {% block content %}{% block object-tools %}{% endblock %}{{ content }}{% endblock %}
+      </div>
+      {% block footer %}{% endblock %}
+    </div>
+  </div>
+{% if not is_popup and has_permission %}  {% include "staff/_dialogs.html" %}{% endif %}
+</div>
+<script src="{% static 'js/staff.js' %}" defer></script>
+<script src="{% static 'js/office.js' %}" defer></script>
+</body>
+</html>

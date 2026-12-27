@@ -10,48 +10,15 @@
 {% block messages %}{% endblock %}
 {% block content %}
 <div class="panel" data-panel data-poll="{% url 'staff:notifications_poll' %}" data-sound="{% static 'audio/notification.mp3' %}"{% if can_orders %} data-search="{% url 'staff:order_search' %}"{% endif %}>
-  <aside class="sb no-print" id="sb">
-    <a class="sb-logo" href="{% if user.is_staff %}{% url 'staff:home' %}{% else %}{% url 'staff:my_collections' %}{% endif %}" aria-label="{{ brand_name }}, স্টাফ প্যানেল">
-      <img class="on-light" src="{% static 'img/logo.svg' %}" alt="" width="166" height="38"><img class="on-dark" src="{% static 'img/logo-reverse.svg' %}" alt="" width="166" height="38"><img class="on-mini" src="{% static 'img/favicon.svg' %}" alt="" width="36" height="36">
-    </a>
-    <nav aria-label="স্টাফ মেনু">{% include "staff/_nav.html" %}</nav>
-  </aside>
-  <div class="sb-shade" data-side-close></div>
+  {% include "staff/_side.html" %}
   <div class="pn">
-    <header class="tb no-print">
-      <button class="tb-btn" type="button" data-side aria-controls="sb" aria-label="মেনু ছোট বা বড় করুন">{% include "partials/icon.html" with n="menu" %}</button>
-      {% if can_orders %}<button class="tb-search" type="button" data-find-open>{% include "partials/icon.html" with n="search" %}<span>অর্ডার, নাম, মোবাইল বা পেজ খুঁজুন</span><kbd>Ctrl K</kbd></button>{% endif %}
-      <div class="tb-right">
-        {% if can_order_work %}<a class="btn btn-primary tb-new" href="{% url 'staff:order_create' %}">{% include "partials/icon.html" with n="plus" %}<span>ফোনের অর্ডার</span></a>{% endif %}
-        <button class="tb-btn tb-theme" type="button" data-theme-btn aria-label="দিন বা রাতের রঙ">{% include "partials/icon.html" with n="moon" %}{% include "partials/icon.html" with n="sun" %}</button>
-        <details class="drop" data-drop-menu>
-          <summary class="tb-btn" aria-label="নোটিফিকেশন">{% include "partials/icon.html" with n="bell" %}<b data-unread hidden></b></summary>
-          <div class="drop-box bell"><p class="drop-head">নোটিফিকেশন</p><ul data-bell><li class="muted">নতুন কিছু নেই।</li></ul><a class="drop-all" href="{% url 'staff:notifications' %}">সব দেখুন</a></div>
-        </details>
-        <details class="drop" data-drop-menu>
-          <summary class="tb-me"><i aria-hidden="true">{{ user.name|slice:":1" }}</i><span>{{ user.name }}</span>{% include "partials/icon.html" with n="down" %}</summary>
-          <div class="drop-box me"><p class="drop-head">{{ user.name }}<small>{{ user.get_role_display }}, {{ user.login_id }}</small></p>
-            <a href="{% url 'accounts:profile' %}">{% include "partials/icon.html" with n="user" %}আমার প্রোফাইল</a>
-            {% if user.is_staff %}<a href="{% url 'accounts:two_factor_manage' %}">{% include "partials/icon.html" with n="gear" %}লগইনের নিরাপত্তা (2FA)</a>{% endif %}
-            <a href="{% url 'core:home' %}">{% include "partials/icon.html" with n="globe" %}গ্রাহকের সাইট দেখুন</a>
-            <form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button type="submit">{% include "partials/icon.html" with n="out" %}লগআউট</button></form></div>
-        </details>
-      </div>
-    </header>
+    {% include "staff/_topbar.html" %}
     <div class="staff-main">
       {% if messages %}<ul class="notes" role="status">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>{% endif %}
       {% block staff_content %}{% endblock %}
     </div>
   </div>
-  {% if can_orders %}
-  <dialog class="find-box" data-find aria-label="খুঁজুন">
-    <div class="find-in">{% include "partials/icon.html" with n="search" %}<input type="search" placeholder="অর্ডার আইডি, নাম, মোবাইল বা পেজের নাম" autocomplete="off" aria-label="খুঁজুন"><button type="button" data-find-close>বন্ধ</button></div>
-    <div class="find-out" data-find-out></div>
-  </dialog>
-  <dialog class="peek-box" data-peek aria-label="অর্ডারের সারাংশ"></dialog>
-  {% endif %}
-  <dialog class="ask-box" data-ask><p></p><div class="btn-row"><button class="btn btn-danger btn-sm" type="button" value="yes">হ্যাঁ, করুন</button><button class="btn btn-outline btn-sm" type="button" value="no">না</button></div></dialog>
-  <div class="toast" data-toast hidden></div>
+  {% include "staff/_dialogs.html" %}
 </div>
 {% endblock %}
 {% block scripts %}<script src="{% static 'js/staff.js' %}" defer></script><script src="{% static 'js/print.js' %}" defer></script>{% endblock %}
