@@ -1,0 +1,12 @@
+{% autoescape off %}{{ heading }}
+
+{{ intro }}
+
+{{ code }}
+
+কোডটি {{ minutes_bn }} মিনিট কাজ করবে। কাউকে বলবেন না, আমাদের টিমের কেউ কখনো এই কোড চাইবে না।
+{{ not_you }}
+
+সাহায্য: {{ phone }}
+{{ brand }}, {{ site_url }}
+{% endautoescape %}

@@ -1,0 +1,51 @@
+{# কোডের মেইল। মেইল অ্যাপগুলো <style> ও ওয়েব ফন্ট ঠিকমতো মানে না, তাই টেবিল আর প্রতিটি ট্যাগে style। #}
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>{{ heading }}</title>
+<style>
+@media (max-width: 480px) {
+  .pad { padding-left: 24px !important; padding-right: 24px !important; }
+  .code { font-size: 34px !important; letter-spacing: 8px !important; padding-left: 8px !important; }
+}
+</style>
+</head>
+<body style="margin:0;padding:0;background-color:#EFF7F7;-webkit-text-size-adjust:100%;">
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;">কোডটি {{ minutes_bn }} মিনিট কাজ করবে। কাউকে বলবেন না।</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#EFF7F7;">
+<tr><td align="center" style="padding:32px 12px;">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;background-color:#FFFFFF;border-radius:16px;overflow:hidden;font-family:'Hind Siliguri','Noto Sans Bengali','Nirmala UI',Vrinda,Arial,sans-serif;color:#131E3C;">
+    <tr><td class="pad" style="background-color:#131E3C;padding:26px 40px;">
+      <img src="{{ logo_src }}" width="172" alt="{{ brand }}" style="display:block;width:172px;height:auto;border:0;color:#FFFFFF;font-size:20px;font-weight:bold;">
+    </td></tr>
+    <tr><td style="background-color:#06A998;height:4px;line-height:4px;font-size:0;">&nbsp;</td></tr>
+    <tr><td class="pad" style="padding:40px 40px 0;">
+      <h1 style="margin:0 0 10px;font-size:25px;line-height:1.35;font-weight:700;color:#131E3C;">{{ heading }}</h1>
+      <p style="margin:0;font-size:16px;line-height:1.65;color:#53607A;">{{ intro }}</p>
+    </td></tr>
+    <tr><td class="pad" style="padding:28px 40px 0;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#EFF7F7;border:1px solid #D6E1E4;border-radius:12px;">
+        <tr><td class="code" align="center" style="padding:24px 0 6px 12px;font-family:Poppins,'Segoe UI',Arial,sans-serif;font-size:42px;line-height:1.2;font-weight:700;letter-spacing:12px;color:#04756A;white-space:nowrap;">{{ code }}</td></tr>
+        <tr><td align="center" style="padding:0 16px 22px;font-size:15px;line-height:1.5;color:#53607A;">{{ minutes_bn }} মিনিট কাজ করবে</td></tr>
+      </table>
+    </td></tr>
+    <tr><td class="pad" style="padding:28px 40px 0;">
+      <p style="margin:0 0 12px;font-size:15px;line-height:1.65;color:#131E3C;"><strong>কোডটি কাউকে বলবেন না।</strong> আমাদের টিমের কেউ কখনো ফোন বা মেসেজে এই কোড চাইবে না।</p>
+      <p style="margin:0;font-size:15px;line-height:1.65;color:#53607A;">{{ not_you }}</p>
+    </td></tr>
+    <tr><td class="pad" style="padding:32px 40px 34px;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-top:1px solid #D6E1E4;padding-top:20px;font-size:14px;line-height:1.7;color:#53607A;">
+        সাহায্য লাগলে কল করুন <a href="tel:{{ phone_link }}" style="color:#04756A;font-weight:600;text-decoration:none;white-space:nowrap;">{{ phone }}</a><br>
+        <a href="{{ site_url }}" style="color:#04756A;text-decoration:none;">{{ site_host }}</a>
+      </td></tr></table>
+    </td></tr>
+  </table>
+  <p style="margin:18px 0 0;font-family:'Hind Siliguri','Noto Sans Bengali','Nirmala UI',Vrinda,Arial,sans-serif;font-size:13px;line-height:1.6;color:#53607A;">{{ brand }}। এটি নিজে থেকে পাঠানো মেইল, তাই এখানে উত্তর দিলে আমরা পাব না।</p>
+</td></tr>
+</table>
+</body>
+</html>

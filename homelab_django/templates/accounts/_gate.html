@@ -17,7 +17,7 @@
       <rect x="32" y="14" width="136" height="50" rx="8" fill="#06A998"/><path stroke="#04756A" stroke-width="4" stroke-linecap="round" d="M56 28v22M78 28v22M100 28v22M122 28v22M144 28v22"/>
       <path fill="#fff" d="M46 150h108v112H46Z"/>
       <text x="56" y="176" class="gate-k">নাম</text><text x="56" y="194" class="gate-v" data-tag="name">{{ tag_name|default:"" }}</text>
-      <text x="56" y="216" class="gate-k">মোবাইল</text><text x="56" y="233" class="gate-v" data-tag="phone">{{ phone|default:"" }}</text>
+      <text x="56" y="216" class="gate-k" data-tag-label>{% if by_email %}ইমেইল{% else %}মোবাইল{% endif %}</text><text x="56" y="233" class="gate-v" data-tag="contact">{{ contact|default:""|truncatechars:11 }}</text>
       <path fill="#131E3C" d="M56 242h3v14h-3zM62 242h6v14h-6zM71 242h2v14h-2zM77 242h5v14h-5zM86 242h2v14h-2zM91 242h7v14h-7zM102 242h2v14h-2zM108 242h4v14h-4zM115 242h2v14h-2zM121 242h6v14h-6zM131 242h3v14h-3zM137 242h6v14h-6z"/>
     </svg>
       <div class="gate-card c1">{% include "partials/icon.html" with n="cal" %}<p><strong>নমুনা নেওয়া হবে</strong>সকাল ৮টা থেকে ১০টা</p></div>

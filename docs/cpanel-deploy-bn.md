@@ -123,6 +123,7 @@ tail -50 ~/homelabbd/homelab_django/logs/homelab.log
    - নতুন `SECRET_KEY`
    - `SITE_URL=https://homelabbd.com` (SMS-এর লিংকে এটাই বসে)
    - `SMS_ENABLED=True`, সাথে `BULK_SMS_API_KEY` ও `BULK_SMS_SENDER_ID`
+   - ইমেইলে কোড পাঠাতে: cPanel > Email Accounts-এ `no-reply@আপনার-ডোমেইন` খুলুন, তারপর Connect Devices থেকে Outgoing Server দেখে `EMAIL_ENABLED=True`, `EMAIL_HOST`, `EMAIL_PORT=465`, `EMAIL_HOST_USER` ও `EMAIL_HOST_PASSWORD` দিন। যাচাই: `python manage.py sendtestemail নিজের@ইমেইল`। মেইল স্প্যামে গেলে cPanel > Email Deliverability-তে SPF ও DKIM ঠিক করুন।
 3. **নিরাপত্তা যাচাই:** Terminal-এ `python manage.py check --deploy` চালান। শুধু `SECURE_HSTS_*` নিয়ে সতর্কবার্তা থাকলে ঠিক আছে (নিচে ঘ দেখুন)।
 4. **অফিস প্যানেল (`/office/`)-এ প্রাথমিক তথ্য:**
    - **স্টাফ অ্যাকাউন্ট:** প্রত্যেকের জন্য আলাদা অ্যাকাউন্ট খুলুন, ঠিক রোল দিন (admin, account_admin, hr_admin, provider ইত্যাদি) আর "Staff status" টিক দিন। সংগ্রহকারীর রোল `provider` (তাঁদের Staff status লাগবে না)।

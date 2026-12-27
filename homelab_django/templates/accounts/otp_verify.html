@@ -1,10 +1,10 @@
 {% extends "accounts/_gate.html" %}
 {% block title %}{{ title }}{% endblock %}
-{% block side %}<h2>আর একটি ধাপ বাকি</h2><p>SMS আসতে এক মিনিট লাগতে পারে। কোডটি কাউকে বলবেন না, আমরাও চাইব না।</p>{% endblock %}
-{% block steps %}<ol class="gate-steps"><li class="done">মোবাইল নম্বর</li><li class="on" aria-current="step">কোড ও পাসওয়ার্ড</li></ol>{% endblock %}
+{% block side %}<h2>আর একটি ধাপ বাকি</h2><p>{% if by_email %}মেইল{% else %}SMS{% endif %} আসতে এক মিনিট লাগতে পারে। কোডটি কাউকে বলবেন না, আমরাও চাইব না।</p>{% endblock %}
+{% block steps %}<ol class="gate-steps"><li class="done">{% if by_email %}ইমেইল{% else %}মোবাইল নম্বর{% endif %}</li><li class="on" aria-current="step">কোড ও পাসওয়ার্ড</li></ol>{% endblock %}
 {% block heading %}{{ title }}{% endblock %}
-{% block intro %}<p class="muted"><strong class="nowrap">{{ phone }}</strong> নম্বরে ৬ অঙ্কের কোড পাঠানো হয়েছে।</p>
+{% block intro %}<p class="muted">{% if by_email %}<strong class="gate-mail">{{ contact }}</strong> ঠিকানায় ৬ অঙ্কের কোড পাঠানো হয়েছে। ইনবক্সে না পেলে স্প্যাম ফোল্ডার দেখুন।{% else %}<strong class="nowrap">{{ contact }}</strong> নম্বরে ৬ অঙ্কের কোড পাঠানো হয়েছে।{% endif %}</p>
 <p class="gate-clock" data-left="{{ seconds_left }}" hidden></p>{% endblock %}
 {% block extra %}<ul class="gate-rules" data-rules hidden><li data-rule="len">কমপক্ষে ৮ অক্ষর, শুধু সংখ্যা নয়</li><li data-rule="same">দুটি পাসওয়ার্ড একই</li></ul>{% endblock %}
 {% block button %}{{ button }}{% endblock %}
-{% block links %}<p class="gate-new">কোড পাননি? <a href="{% url resend_url %}">আবার পাঠান</a></p>{% endblock %}
+{% block links %}<p class="gate-new">কোড পাননি? <a href="{{ resend_url }}">আবার পাঠান</a></p>{% endblock %}

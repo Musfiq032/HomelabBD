@@ -104,7 +104,7 @@ def assign_provider(order, user, provider, date, time_slot, amount=0):
     Notification.objects.create(
         message=f"আপনাকে অর্ডার #{order.order_id} দেওয়া হয়েছে: {date:%d-%m-%Y}, {a.get_time_slot_display()}",
         link="/staff/my-collections/", audience=Notification.Audience.USER, user=provider)
-    transaction.on_commit(lambda: send_sms(
+    transaction.on_commit(lambda: provider.phone and send_sms(
         provider.phone, f"Homelab BD: New collection #{order.order_id}, {order.patient_name}, {order.contact_no}, "
                         f"{date:%d-%m-%Y} {time_slot}. {order.address}"))
     return a

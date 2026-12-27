@@ -5,6 +5,8 @@ from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.password_validation import validate_password
 from django.utils import timezone
 
+from core.mail import email_ready
+
 from . import throttle
 from .models import User
 
@@ -39,16 +41,46 @@ class PhoneField(forms.CharField):
         return value
 
 
-class PhoneLoginForm(AuthenticationForm):
-    """Django-র লগইন ফর্ম, শুধু লেবেলগুলো বাংলায় আর username ঘরে ফোন নম্বর।"""
+class LoginEmailField(forms.EmailField):
+    def __init__(self, **kwargs):
+        kwargs.setdefault("label", "ইমেইল")
+        kwargs.setdefault("max_length", 190)
+        kwargs.setdefault("widget", forms.EmailInput(attrs={"placeholder": "name@example.com",
+                                                            "autocomplete": "email"}))
+        kwargs.setdefault("error_messages", {"invalid": "সঠিক ইমেইল দিন, যেমন name@example.com"})
+        super().__init__(**kwargs)
 
-    username = PhoneField(widget=forms.TextInput(attrs={"autofocus": True, "inputmode": "tel",
-                                                        "placeholder": "01XXXXXXXXX", "autocomplete": "username"}))
+    def clean(self, value):
+        return super().clean(value).lower()
+
+
+class ContactField(forms.CharField):
+    """এক ঘরেই মোবাইল নম্বর বা ইমেইল। ইমেইল চালু না থাকলে শুধু মোবাইল নম্বরের ঘর।"""
+
+    def __init__(self, **kwargs):
+        super().__init__(max_length=190, **kwargs)
+
+    def clean(self, value):
+        value = super().clean(value)
+        return LoginEmailField().clean(value) if "@" in value else PhoneField().clean(value)
+
+    def get_bound_field(self, form, field_name):
+        both = email_ready()
+        self.label = "মোবাইল নম্বর বা ইমেইল" if both else "মোবাইল নম্বর"
+        self.widget.attrs.update({"placeholder": "01XXXXXXXXX বা name@example.com", "inputmode": "email", "data-contact": ""}
+                                 if both else {"placeholder": "01XXXXXXXXX", "inputmode": "tel"})
+        return super().get_bound_field(form, field_name)
+
+
+class PhoneLoginForm(AuthenticationForm):
+    """Django-র লগইন ফর্ম, শুধু লেবেলগুলো বাংলায় আর username ঘরে ফোন নম্বর বা ইমেইল।"""
+
+    username = ContactField(widget=forms.TextInput(attrs={"autofocus": True, "autocomplete": "username"}))
     password = forms.CharField(label="পাসওয়ার্ড", strip=False,
                                widget=forms.PasswordInput(attrs={"autocomplete": "current-password"}))
 
     error_messages = {
-        "invalid_login": "মোবাইল নম্বর বা পাসওয়ার্ড সঠিক নয়।",
+        "invalid_login": "মোবাইল নম্বর, ইমেইল বা পাসওয়ার্ড সঠিক নয়।",
         "inactive": "এই অ্যাকাউন্টটি নিষ্ক্রিয়।",
     }
 
@@ -70,6 +102,14 @@ class PhoneLoginForm(AuthenticationForm):
         return data
 
 
+def find_user(contact):
+    """ফোন নম্বর বা লগইনের ইমেইল দিয়ে অ্যাকাউন্ট; না থাকলে None।"""
+    try:
+        return User.objects.get_by_natural_key(contact)
+    except User.DoesNotExist:
+        return None
+
+
 class SignupStartForm(forms.Form):
     name = forms.CharField(label="আপনার নাম", max_length=150,
                            widget=forms.TextInput(attrs={"autocomplete": "name"}))
@@ -82,14 +122,26 @@ class SignupStartForm(forms.Form):
         return phone
 
 
-class ResetStartForm(forms.Form):
-    phone = PhoneField()
+class EmailSignupForm(forms.Form):
+    name = forms.CharField(label="আপনার নাম", max_length=150,
+                           widget=forms.TextInput(attrs={"autocomplete": "name"}))
+    email = LoginEmailField()
 
-    def clean_phone(self):
-        phone = self.cleaned_data["phone"]
-        if not User.objects.filter(phone=phone).exists():
-            raise forms.ValidationError("এই নম্বরে কোনো অ্যাকাউন্ট পাওয়া যায়নি।")
-        return phone
+    def clean_email(self):
+        email = self.cleaned_data["email"]
+        if User.objects.filter(login_email=email).exists():
+            raise forms.ValidationError("এই ইমেইলে আগেই অ্যাকাউন্ট আছে। লগইন করুন বা পাসওয়ার্ড রিসেট করুন।")
+        return email
+
+
+class ResetStartForm(forms.Form):
+    contact = ContactField(widget=forms.TextInput(attrs={"autocomplete": "username"}))
+
+    def clean_contact(self):
+        contact = self.cleaned_data["contact"]
+        if not find_user(contact):
+            raise forms.ValidationError("এই নম্বর বা ইমেইলে কোনো অ্যাকাউন্ট পাওয়া যায়নি।")
+        return contact
 
 
 class NewPasswordForm(forms.Form):
@@ -120,7 +172,7 @@ class NewPasswordForm(forms.Form):
 class OTPPasswordForm(NewPasswordForm):
     """OTP কোড + নতুন পাসওয়ার্ড (সাইনআপ ও রিসেট দুই জায়গাতেই)।"""
 
-    code = forms.CharField(label="SMS-এ পাওয়া ৬ অঙ্কের কোড", max_length=6, min_length=6,
+    code = forms.CharField(label="৬ অঙ্কের কোড", max_length=6, min_length=6,
                            widget=forms.TextInput(attrs={"inputmode": "numeric", "autocomplete": "one-time-code",
                                                          "autofocus": True}))
     field_order = ["code", "password1", "password2"]

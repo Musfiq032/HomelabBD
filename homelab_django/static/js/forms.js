@@ -7,10 +7,13 @@
   var phoneOf = function (s) { return latin(s).replace(/\D/g, "").replace(/^880/, "0"); };
   var goodPhone = function (s) { return /^01[3-9]\d{8}$/.test(phoneOf(s)); };
 
+  var goodMail = function (s) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s.trim()); };
+
   if (form) {
     var inputs = Array.prototype.slice.call(form.querySelectorAll(".field input:not([type=file])"));
-    var phone = form.querySelector("[inputmode=tel]"), code = form.querySelector("[name=code][maxlength='6']");
+    var phone = form.querySelector("[inputmode=tel], [data-contact]"), code = form.querySelector("[name=code][maxlength='6']");
     var good = function (i) {
+      if (i.type === "email" || (i.hasAttribute("data-contact") && i.value.indexOf("@") > -1)) return goodMail(i.value);
       if (i === phone) return goodPhone(i.value);
       if (i === code) return /^\d{6}$/.test(latin(i.value));
       if (i.name === "order_id") return /^\d{8}$/.test(latin(i.value).replace(/[#\s]/g, ""));
@@ -47,7 +50,7 @@
 
     // ---- ঠিক হলে টিক, টিউব ভরা, লেবেলে লেখা ওঠা
     var tube = $(".gate"), rules = $("[data-rules]");
-    var tag = function (key, text) { var t = $('[data-tag="' + key + '"]'); if (t) t.textContent = text.length > 13 ? text.slice(0, 12) + "…" : text; };
+    var tag = function (key, text) { var max = text.indexOf("@") > -1 ? 11 : 13, t = $('[data-tag="' + key + '"]'); if (t) t.textContent = text.length > max ? text.slice(0, max - 1) + "…" : text; };
     if (rules) { rules.hidden = false; form.password2.closest(".field").after(rules); }
     function look() {
       var done = 0;
@@ -58,7 +61,8 @@
       });
       if (tube) {
         tube.style.setProperty("--fill", done / inputs.length);
-        if (phone) tag("phone", phoneOf(phone.value));
+        var mail = form.querySelector("[type=email]"), who = mail || phone, isMail = who && (mail || who.value.indexOf("@") > -1);
+        if (who) { tag("contact", isMail ? who.value.trim() : phoneOf(who.value)); $("[data-tag-label]").textContent = isMail ? "ইমেইল" : "মোবাইল"; }
         if (form.elements.name) tag("name", form.elements.name.value.trim());
       }
       if (cells) {
@@ -82,12 +86,20 @@
     // ---- ঘর ছাড়ার সময় ভুল নম্বর ধরিয়ে দেওয়া
     if (phone) phone.addEventListener("blur", function () {
       var f = phone.closest(".field");
-      if (!phone.value || goodPhone(phone.value) || f.querySelector(".errorlist")) return;
+      if (!phone.value || good(phone) || f.querySelector(".errorlist")) return;
       var e = document.createElement("p");
       e.className = "errorlist"; e.setAttribute("role", "alert");
-      e.textContent = "নম্বরটি ১১ সংখ্যার হবে, যেমন 01712345678";
+      e.textContent = phone.value.indexOf("@") > -1 ? "ইমেইলটি ঠিক নেই, যেমন name@example.com" : "নম্বরটি ১১ সংখ্যার হবে, যেমন 01712345678";
       f.append(e);
     });
+
+    // ---- মোবাইল থেকে ইমেইলে গেলে লেখা নামটা যেন থেকে যায়
+    var by = $("[data-by]"), nameBox = form.elements.name;
+    if (by) {
+      by.addEventListener("click", function () { sessionStorage.setItem("signup-name", nameBox.value); });
+      if (!nameBox.value) { nameBox.value = sessionStorage.getItem("signup-name") || ""; look(); }
+      sessionStorage.removeItem("signup-name");
+    }
 
     form.addEventListener("submit", function (e) {
       if (e.defaultPrevented) return;

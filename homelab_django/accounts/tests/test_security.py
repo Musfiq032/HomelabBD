@@ -106,13 +106,13 @@ class CodeTests(SentCodes, TestCase):
 
     def test_limit_survives_a_new_browser(self):
         User.objects.create_user(self.phone, secrets.token_urlsafe(12), name="A")
-        self.client.post(reverse("accounts:password_reset"), {"phone": self.phone})
+        self.client.post(reverse("accounts:password_reset"), {"contact": self.phone})
         code, new = self.sent_code(), secrets.token_urlsafe(12)
         wrong = "111111" if code != "111111" else "222222"
         for _ in range(6):
             browser = Client()
             session = browser.session
-            session["reset_phone"] = self.phone
+            session["reset_contact"] = self.phone
             session.save()
             r = browser.post(reverse("accounts:password_reset_verify"),
                              {"code": wrong, "password1": new, "password2": new})

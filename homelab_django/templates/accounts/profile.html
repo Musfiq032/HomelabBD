@@ -12,7 +12,7 @@
 <div class="wrap pf pf-body">
   <aside class="pf-side">
     <div class="auth-shadow"><div class="paper idcard" data-idcard>
-      <div class="id-top"><span class="id-face" data-id="face" aria-hidden="true">{{ saved.name|slice:":1" }}</span><p><strong data-id="name">{{ saved.name }}</strong>{{ saved.phone }}</p></div>
+      <div class="id-top"><span class="id-face" data-id="face" aria-hidden="true">{{ saved.name|slice:":1" }}</span><p><strong data-id="name">{{ saved.name }}</strong>{{ saved.login_id }}</p></div>
       <dl>
         <div><dt>বয়স</dt><dd data-id="age" data-empty="দেওয়া নেই">দেওয়া নেই</dd></div>
         <div><dt>লিঙ্গ</dt><dd data-id="gender" data-empty="দেওয়া নেই">{{ saved.get_gender_display|default:"দেওয়া নেই" }}</dd></div>
@@ -88,7 +88,7 @@
       <form method="post" action="{% url 'accounts:profile' %}#me" novalidate data-me>
         {% csrf_token %}<input type="hidden" name="form" value="me">
         {% include "partials/field.html" with field=form.name %}
-        <div class="field"><label for="pf-phone">মোবাইল নম্বর</label><input id="pf-phone" type="text" value="{{ user.phone }}" readonly aria-describedby="pf-phone-why"><small class="muted" id="pf-phone-why">এই নম্বর দিয়েই লগইন হয়। বদলাতে কল করুন <a class="nowrap" href="tel:{{ site_phone|cut:'-' }}">{{ site_phone }}</a></small></div>
+        <div class="field"><label for="pf-phone">{% if user.phone %}মোবাইল নম্বর{% else %}লগইনের ইমেইল{% endif %}</label><input id="pf-phone" type="text" value="{{ user.login_id }}" readonly aria-describedby="pf-phone-why"><small class="muted" id="pf-phone-why">এটি দিয়েই লগইন হয়। বদলাতে কল করুন <a class="nowrap" href="tel:{{ site_phone|cut:'-' }}">{{ site_phone }}</a></small></div>
         <div class="two">{% include "partials/field.html" with field=form.date_of_birth %}{% include "partials/field.html" with field=form.gender %}</div>
         {% include "partials/field.html" with field=form.email %}
         {% include "partials/field.html" with field=form.address %}
