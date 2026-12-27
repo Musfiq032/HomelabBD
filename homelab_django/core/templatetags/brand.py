@@ -13,6 +13,12 @@ def bn(value):
 
 
 @register.filter
+def text_lang(value):
+    """লেখায় বাংলা অক্ষর থাকলে "bn", না থাকলে "en" (lang="" এর জন্য, স্ক্রিন রিডার যেন ঠিক উচ্চারণ করে)।"""
+    return "bn" if any("\u0980" <= ch <= "\u09ff" for ch in str(value)) else "en"
+
+
+@register.filter
 def taka(value):
     """টাকার অঙ্ক দেশি নিয়মে কমা দিয়ে: 115450 হয় 1,15,450।"""
     if value in (None, ""):

@@ -230,6 +230,7 @@ label { display: block; font-weight: 500; margin-bottom: 6px; }
 .td-about { margin: 0; display: grid; gap: 26px; }
 .td-about dt { font-weight: 600; color: var(--deep-teal); margin-bottom: 4px; }
 .td-about dd { margin: 0; font-size: clamp(1.1rem, 1.7vw, 1.3rem); line-height: 1.6; max-width: 38em; text-wrap: pretty; }
+.td-source { margin: 22px 0 0; color: var(--slate); font-size: .95rem; }
 .td-advice { margin: 26px 0 0; padding-left: 16px; border-left: 4px solid var(--teal); color: var(--slate); }
 
 /* কবে রিপোর্ট পাবেন: দিন বাছলে রিপোর্টের তারিখ বদলায় */

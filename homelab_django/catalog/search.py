@@ -15,6 +15,8 @@ BANGLA_TERMS = {
     "ডায়াবেটিস": ["diabet", "glucose", "hba1c", "sugar"],
     "ডেঙ্গু": ["dengue"],
     "ডেঙ্গি": ["dengue"],
+    "জ্বর": ["fever", "dengue"],
+    "fever": ["dengue"],
     "চিকুনগুনিয়া": ["chikungunya"],
     "টাইফয়েড": ["typhoid", "widal"],
     "ম্যালেরিয়া": ["malaria"],
@@ -60,7 +62,7 @@ def search_q(query):
     বাংলা শব্দ থাকলে তার ইংরেজি শব্দগুলো দিয়েও খোঁজে।"""
     terms = [query]
     # "য়" দুইভাবে টাইপ হতে পারে (একটি অক্ষর, বা য + নুকতা); NFC দিয়ে দুটো এক করে নিই
-    normal = unicodedata.normalize("NFC", query)
+    normal = unicodedata.normalize("NFC", query).lower()
     for bangla, english in BANGLA_TERMS.items():
         if unicodedata.normalize("NFC", bangla) in normal:
             terms.extend(english)

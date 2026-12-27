@@ -33,7 +33,7 @@
       <div class="pd-tests faq">
         {% for s, price in items %}
         <details name="pd-test"><summary>{% include "partials/tube.html" with tube=s.sample_tube class="pd-tube" %}<span><strong>{{ s.name }}</strong><small>{{ s.group.label|default:"" }}</small></span>{% if price %}<b>৳{{ price.price|floatformat:0 }}</b>{% endif %}</summary>
-          <div class="pd-more">{% for title, text in s.about %}<p><strong>{{ title }}</strong><span lang="en">{{ text|linebreaksbr }}</span></p>{% endfor %}<a href="{{ s.get_absolute_url }}">এই টেস্টের পেজ দেখুন</a></div>
+          <div class="pd-more">{% for title, text in s.about %}<p><strong>{{ title }}</strong><span lang="{{ text|text_lang }}">{{ text|linebreaksbr }}</span></p>{% endfor %}<a href="{{ s.get_absolute_url }}">এই টেস্টের পেজ দেখুন</a></div>
         </details>
         {% endfor %}
       </div>
