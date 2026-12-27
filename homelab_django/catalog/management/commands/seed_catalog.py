@@ -19,6 +19,7 @@ from django.utils.text import slugify
 
 from catalog.cleanup import PACKAGE_NAMES, clean_service_name, is_call_only, package_text
 from catalog.models import Banner, Lab, LabPrice, Package, Service, ServiceDivision, ServiceGroup
+from catalog.service_texts import service_text
 from core.models import SiteSetting, Status
 from finance.models import ExpenseCategory
 from hr.models import Department, Designation
@@ -124,7 +125,7 @@ class Command(BaseCommand):
                 defaults={
                     "name": name,
                     "slug": slug,
-                    "description": r.get("description") or "",
+                    "description": service_text(r["code"], r.get("description") or ""),
                     "sample_type": sample[:1].upper() + sample[1:] if sample else "",
                     "report_days": r.get("servicePeriod") or 1,
                     "group": groups.get(oid(r.get("serviceGroup"))),

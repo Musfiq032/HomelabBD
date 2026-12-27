@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load brand static %}
 {% block title %}{{ service.name }} টেস্টের দাম{% endblock %}
-{% block description %}{{ service.name }} টেস্ট ঘরে বসে করান। {{ service.description|truncatechars:140 }}{% endblock %}
+{% block description %}{{ service.name }} টেস্ট ঘরে বসে করান। {{ service.summary|truncatechars:140 }}{% endblock %}
 {% block content %}
 {% include "partials/sample_art.html" %}
 {% with tube=service.sample_tube kind=service.sample_kind %}
@@ -23,7 +23,8 @@
   <div class="td-main">
     {% if about %}
     <section id="about">
-      <dl class="td-about">{% for title, text in about %}<div><dt>{{ title }}</dt><dd lang="en">{{ text|linebreaksbr }}</dd></div>{% endfor %}</dl>
+      <dl class="td-about">{% for title, text in about %}<div><dt>{{ title }}</dt><dd lang="{{ text|text_lang }}">{{ text|linebreaksbr }}</dd></div>{% endfor %}</dl>
+      {% if sources %}<p class="td-source">তথ্যসূত্র: {% for name, url in sources %}<a href="{{ url }}" target="_blank" rel="noopener">{{ name }}{% if sources|length > 1 %} ({{ forloop.counter|bn }}){% endif %}</a>{% if not forloop.last %}, {% endif %}{% endfor %}</p>{% endif %}
       <p class="td-advice">রিপোর্টের ফলাফল বুঝতে সবসময় আপনার চিকিৎসকের পরামর্শ নিন।</p>
     </section>
     {% endif %}

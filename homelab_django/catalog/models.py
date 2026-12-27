@@ -9,6 +9,8 @@ from core.models import Status, TimeStampedModel
 
 from .labels import GROUPS, sample_label
 
+SOURCE_HEAD = "উৎস"
+
 
 class Lab(TimeStampedModel):
     """পার্টনার ল্যাব/হাসপাতাল (পুরনো `hospitals`), যেমন Thyrocare, Praava, Popular।"""
@@ -140,12 +142,16 @@ class Service(TimeStampedModel):
         return bool(re.search(r"fasting|\bfbs\b|^lipid profile", f"{self.name}\n{self.sample_type}", re.I | re.M))
 
     def about(self):
-        """বিবরণকে অংশে ভাগ করে: "Indication: ..." ও "Why it's needed: ..." লেখা থাকলে আলাদা শিরোনামে।
+        """বিবরণকে অংশে ভাগ করে: "কী দেখা হয়: ...", "কেন করা হয়: ...", "জেনে রাখুন: ..." (বা ইংরেজিতে "Indication: ...",
+        "Why it's needed: ...") লেখা থাকলে আলাদা শিরোনামে। "উৎস: ..." লাইন এখানে আসে না, সেটি sources()-এ।
         ফল: [(বাংলা শিরোনাম, লেখা), ...]"""
-        titles = {"indication": "এই টেস্টে কী দেখা হয়", "why it's needed": "কেন করা হয়", "why it matters": "কেন করা হয়"}
+        titles = {"indication": "এই টেস্টে কী দেখা হয়", "why it's needed": "কেন করা হয়", "why it matters": "কেন করা হয়",
+                  "কী দেখা হয়": "এই টেস্টে কী দেখা হয়", "কেন করা হয়": "কেন করা হয়", "জেনে রাখুন": "জেনে রাখুন"}
         parts = []
         for line in self.description.replace("’", "'").splitlines():
             head, colon, rest = line.partition(":")
+            if colon and head.strip() == SOURCE_HEAD:
+                continue
             title = titles.get(head.strip().lower()) if colon else None
             if title:
                 parts.append([title, rest.strip()])
@@ -155,6 +161,16 @@ class Service(TimeStampedModel):
                 else:
                     parts.append(["টেস্টটি সম্পর্কে", line.strip()])
         return [(t, text) for t, text in parts if text]
+
+    def sources(self):
+        """বিবরণের "উৎস: নাম https://..." লাইনগুলো। ফল: [(নাম, ঠিকানা), ...]"""
+        return re.findall(rf"^{SOURCE_HEAD}:\s*(.+?)\s+(https://\S+)\s*$", self.description, re.M)
+
+    @property
+    def summary(self):
+        """গুগলে দেখানোর এক লাইনের বিবরণ।"""
+        about = self.about()
+        return about[0][1] if about else ""
 
     def active_prices(self):
         return self.prices.filter(lab__status=Status.ACTIVE).select_related("lab").order_by("price")

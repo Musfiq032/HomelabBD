@@ -53,6 +53,7 @@ def service_detail(request, slug):
     return render(request, "catalog/service_detail.html", {
         "service": service,
         "about": service.about(),
+        "sources": service.sources(),
         "sample": SAMPLE_INFO[service.sample_tube],
         "prices": prices,
         "same_price": len({p.price for p in prices}) < 2,
