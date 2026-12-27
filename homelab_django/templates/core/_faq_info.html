@@ -1,0 +1,50 @@
+{# প্রশ্নোত্তরের পাশের ইনফোগ্রাফিক: যে প্রশ্ন খোলা, তার ছবি দেখায় (হোমে static/js/home.js, প্রশ্নোত্তর পেজে static/js/faq.js)। more=1 দিলে বাকি তিনটি ছবিও আসে #}
+<div class="info" data-info-box>
+  <figure class="on" data-panel="fast">
+    <svg viewBox="0 0 320 320" role="img" aria-label="রাত ৯টায় খাওয়া শেষ করলে সকাল ৮টা পর্যন্ত ১১ ঘণ্টা খালি পেট">
+      <circle cx="160" cy="160" r="112" fill="#fff" stroke="#D6E1E4" stroke-width="26"/>
+      <path class="dial" pathLength="1" fill="none" stroke="#06A998" stroke-width="26" stroke-linecap="round" d="M48.0 160.0A112 112 0 1 1 63.0 216.0"/>
+      <g stroke="#B9C9CE" stroke-width="3" stroke-linecap="round"><path d="M160.0 76.0L160.0 82.0"/><path d="M202.0 87.3L206.0 80.3"/><path d="M232.7 118.0L239.7 114.0"/><path d="M244.0 160.0L238.0 160.0"/><path d="M232.7 202.0L239.7 206.0"/><path d="M202.0 232.7L206.0 239.7"/><path d="M160.0 244.0L160.0 238.0"/><path d="M118.0 232.7L114.0 239.7"/><path d="M87.3 202.0L80.3 206.0"/><path d="M76.0 160.0L82.0 160.0"/><path d="M87.3 118.0L80.3 114.0"/><path d="M118.0 87.3L114.0 80.3"/></g>
+      <text x="160" y="164" text-anchor="middle" font-size="40" font-weight="700" fill="#131E3C">১১ ঘণ্টা</text><text x="160" y="194" text-anchor="middle" font-size="18" font-weight="500" fill="#53607A">খালি পেট</text>
+      <circle cx="48.0" cy="160.0" r="19" fill="#131E3C"/><path fill="#FFC857" d="M52.0 151.0a10 10 0 1 0 5 14 8 8 0 0 1-5-14Z"/>
+      <circle cx="63.0" cy="216.0" r="19" fill="#FFC857"/><path fill="#131E3C" d="M63.0 206.0c4 6 7 9 7 13a7 7 0 0 1-14 0c0-4 3-7 7-13Z"/>
+    </svg>
+    <figcaption><span><i style="background:#131E3C"></i>রাত ৯টা, খাওয়া শেষ</span><span><i style="background:#FFC857"></i>সকাল ৮টা, নমুনা দেওয়া</span><small>উদাহরণ। কিছু টেস্টে ৮ থেকে ১২ ঘণ্টা লাগে।</small></figcaption>
+  </figure>
+  <figure data-panel="slots">
+    <ol class="slots"><li style="--i:0"><b>৮-১০</b>সকাল</li><li style="--i:1"><b>১০-১২</b>সকাল</li><li style="--i:2"><b>১২-২</b>দুপুর</li><li style="--i:3"><b>২-৪</b>বিকাল</li><li style="--i:4"><b>৪-৬</b>বিকাল</li><li style="--i:5"><b>৬-৮</b>সন্ধ্যা</li></ol>
+    <figcaption><small>দিনে ছয়টি সময়, প্রতিটি দুই ঘণ্টার। আজকের জন্য বুক করলে অন্তত দুই ঘণ্টা পরের সময় নিন।</small></figcaption>
+  </figure>
+  <figure data-panel="area">
+    <svg viewBox="0 0 320 250" role="img" aria-label="ঢাকা শহরের বেশিরভাগ এলাকায় সেবা">
+      <g fill="none" stroke="#06A998" stroke-width="3"><ellipse class="ring" cx="160" cy="196" rx="46" ry="14"/><ellipse class="ring r2" cx="160" cy="196" rx="92" ry="28"/><ellipse class="ring r3" cx="160" cy="196" rx="140" ry="43"/></g>
+      <g class="pin"><path fill="#04756A" d="M160 194c-46-52-62-76-62-104a62 62 0 0 1 124 0c0 28-16 52-62 104Z"/><circle cx="160" cy="88" r="42" fill="#fff"/><text x="160" y="97" text-anchor="middle" font-size="26" font-weight="700" fill="#131E3C">ঢাকা</text></g>
+    </svg>
+    <figcaption><small>এলাকা নিয়ে সন্দেহ থাকলে বুক করার আগে কল করুন: <span class="nowrap">{{ site_phone }}</span></small></figcaption>
+  </figure>
+  <figure data-panel="pay">
+    <ul class="pays"><li style="--i:0">নগদ</li><li style="--i:1">বিকাশ</li><li style="--i:2">রকেট</li></ul>
+    <figcaption><small>আগে টাকা দিতে হয় না। নমুনা নেওয়ার সময় যেকোনো একটিতে দিন।</small></figcaption>
+  </figure>
+  {% if more %}
+  <figure data-panel="cost">
+    <ul class="costs"><li style="--i:0"><b style="--w:88%">টেস্টের দাম</b></li><li style="--i:1"><b style="--w:52%">কালেকশন চার্জ</b><small>একবার</small></li><li style="--i:2"><b style="--w:44%">ম্যাটেরিয়াল</b><small>একবার</small></li></ul>
+    <figcaption><small>একসাথে বেশি টেস্ট নিলে শুধু টেস্টের দাম বাড়ে, চার্জ দুটি একই থাকে।</small></figcaption>
+  </figure>
+  <figure data-panel="report">
+    <svg viewBox="0 0 320 250" role="img" aria-label="অর্ডার আইডি আর মোবাইল নম্বর মিললে রিপোর্ট খোলে">
+      <g class="sheet"><path fill="#fff" d="M92 20h136v168l-38 38H92Z"/><path fill="#2CC9B5" d="m228 188-38 38v-38Z"/><g stroke="#C9D6DC" stroke-width="8" stroke-linecap="round"><path d="M114 52h60M114 80h92M114 104h92M114 128h72"/></g></g>
+      <g class="keys"><rect x="14" y="146" width="128" height="40" rx="8" fill="#131E3C"/><text x="78" y="172" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">অর্ডার আইডি</text></g>
+      <g class="keys k2"><rect x="178" y="146" width="128" height="40" rx="8" fill="#04756A"/><text x="242" y="172" text-anchor="middle" font-size="17" font-weight="600" fill="#fff">মোবাইল নম্বর</text></g>
+    </svg>
+    <figcaption><small>দুটি তথ্য মিললেই রিপোর্ট খোলে, তাই অন্য কেউ দেখতে পারে না।</small></figcaption>
+  </figure>
+  <figure data-panel="rx">
+    <svg viewBox="0 0 320 250" role="img" aria-label="প্রেসক্রিপশনের ছবি থেকে টেস্টের তালিকা">
+      <rect x="22" y="24" width="124" height="196" rx="14" fill="#131E3C"/><rect x="32" y="40" width="104" height="156" fill="#fff"/><g fill="none" stroke="#53607A" stroke-width="4" stroke-linecap="round"><path class="pen" pathLength="1" d="M46 70c8-10 12 10 20 0s12 8 20 0 10 6 16 0"/><path class="pen" pathLength="1" d="M46 104c10-12 14 12 24 0s14 10 24 0 12 6 18 0"/><path class="pen" pathLength="1" d="M46 138c8-10 12 10 20 0s12 8 20 0"/></g><circle cx="84" cy="208" r="6" fill="#53607A"/>
+      <g font-size="18" font-weight="600" fill="#131E3C"><g class="keys"><rect x="178" y="48" width="124" height="40" rx="8" fill="#fff"/><text x="214" y="74">CBC</text><path fill="none" stroke="#06A998" stroke-width="4" d="m190 68 6 6 9-12"/></g><g class="keys k2"><rect x="178" y="100" width="124" height="40" rx="8" fill="#fff"/><text x="214" y="126">TSH</text><path fill="none" stroke="#06A998" stroke-width="4" d="m190 120 6 6 9-12"/></g><g class="keys k3"><rect x="178" y="152" width="124" height="40" rx="8" fill="#fff"/><text x="214" y="178">RBS</text><path fill="none" stroke="#06A998" stroke-width="4" d="m190 172 6 6 9-12"/></g></g>
+    </svg>
+    <figcaption><small>প্রেসক্রিপশনের ছবি দিলেই চলে। কোন টেস্ট লাগবে আমরা দেখে জানাই।</small></figcaption>
+  </figure>
+  {% endif %}
+</div>

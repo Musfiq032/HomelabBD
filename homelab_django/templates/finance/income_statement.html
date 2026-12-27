@@ -1,39 +1,39 @@
 {% extends "staff/base_staff.html" %}
-{% load humanize %}
+{% load brand %}
 {% block title %}{{ title }}{% endblock %}
 {% block staff_content %}
 {% include "finance/_report_head.html" %}
-<div class="statement card">
+<div class="statement-grid"><div class="statement box">
   <table class="summary">
     <tr class="head"><td colspan="2">আয়</td></tr>
-    <tr><td>গ্রাহকের কাছ থেকে জমা</td><td class="num">৳{{ s.received|floatformat:0|intcomma }}</td></tr>
-    <tr><td>ল্যাব থেকে পাওয়া কমিশন</td><td class="num">৳{{ s.commission|floatformat:0|intcomma }}</td></tr>
-    <tr class="total"><td>মোট আয়</td><td class="num">৳{{ s.revenue|floatformat:0|intcomma }}</td></tr>
+    <tr><td>গ্রাহকের কাছ থেকে জমা</td><td class="num">৳{{ s.received|taka }}</td></tr>
+    <tr><td>ল্যাব থেকে পাওয়া কমিশন</td><td class="num">৳{{ s.commission|taka }}</td></tr>
+    <tr class="total"><td>মোট আয়</td><td class="num">৳{{ s.revenue|taka }}</td></tr>
 
     <tr class="head"><td colspan="2">সরাসরি খরচ</td></tr>
-    <tr><td>ল্যাব বিল (B2B)</td><td class="num">৳{{ s.lab_bills|floatformat:0|intcomma }}</td></tr>
-    <tr><td>সংগ্রহকারীর পারিশ্রমিক</td><td class="num">৳{{ s.provider|floatformat:0|intcomma }}</td></tr>
-    <tr><td>গ্রাহককে রিফান্ড</td><td class="num">৳{{ s.refunds|floatformat:0|intcomma }}</td></tr>
-    <tr class="total"><td>মোট সরাসরি খরচ</td><td class="num">৳{{ s.direct|floatformat:0|intcomma }}</td></tr>
-    <tr class="subtotal"><td>মোট লাভ (অন্যান্য খরচের আগে)</td><td class="num">৳{{ s.gross|floatformat:0|intcomma }}</td></tr>
+    <tr><td>ল্যাব বিল (B2B)</td><td class="num">৳{{ s.lab_bills|taka }}</td></tr>
+    <tr><td>সংগ্রহকারীর পারিশ্রমিক</td><td class="num">৳{{ s.provider|taka }}</td></tr>
+    <tr><td>গ্রাহককে রিফান্ড</td><td class="num">৳{{ s.refunds|taka }}</td></tr>
+    <tr class="total"><td>মোট সরাসরি খরচ</td><td class="num">৳{{ s.direct|taka }}</td></tr>
+    <tr class="subtotal"><td>মোট লাভ (অন্যান্য খরচের আগে)</td><td class="num">৳{{ s.gross|taka }}</td></tr>
 
     <tr class="head"><td colspan="2">অন্যান্য খরচ</td></tr>
-    <tr><td>কর্মচারীর বেতন</td><td class="num">৳{{ s.salaries|floatformat:0|intcomma }}</td></tr>
-    {% if s.bonuses %}<tr><td>বোনাস</td><td class="num">৳{{ s.bonuses|floatformat:0|intcomma }}</td></tr>{% endif %}
-    {% for e in s.expenses %}<tr><td>{{ e.category__name }}</td><td class="num">৳{{ e.t|floatformat:0|intcomma }}</td></tr>
+    <tr><td>কর্মচারীর বেতন</td><td class="num">৳{{ s.salaries|taka }}</td></tr>
+    {% if s.bonuses %}<tr><td>বোনাস</td><td class="num">৳{{ s.bonuses|taka }}</td></tr>{% endif %}
+    {% for e in s.expenses %}<tr><td>{{ e.category__name }}</td><td class="num">৳{{ e.t|taka }}</td></tr>
     {% endfor %}
-    <tr class="total"><td>মোট অন্যান্য খরচ</td><td class="num">৳{{ s.other|floatformat:0|intcomma }}</td></tr>
+    <tr class="total"><td>মোট অন্যান্য খরচ</td><td class="num">৳{{ s.other|taka }}</td></tr>
 
-    <tr class="net {% if s.net < 0 %}loss{% endif %}"><td>নিট {% if s.net < 0 %}ক্ষতি{% else %}লাভ{% endif %}</td><td class="num">৳{{ s.net_abs|floatformat:0|intcomma }}</td></tr>
+    <tr class="net {% if s.net < 0 %}loss{% endif %}"><td>নিট {% if s.net < 0 %}ক্ষতি{% else %}লাভ{% endif %}</td><td class="num">৳{{ s.net_abs|taka }}</td></tr>
   </table>
 </div>
-<div class="card statement" style="margin-top:16px">
+<div class="statement box">
   <h3>এই সময়ে যেসব অর্ডারে টাকা জমা হয়েছে ({{ s.orders.count }}টি)</h3>
   <table class="summary">
-    <tr><td>টেস্টের দাম</td><td class="num">৳{{ s.orders.subtotal|floatformat:0|intcomma }}</td></tr>
-    <tr><td>দেওয়া ছাড়</td><td class="num">৳{{ s.orders.discount|floatformat:0|intcomma }}</td></tr>
-    <tr><td>এখনো বকেয়া</td><td class="num">৳{{ s.orders.due|floatformat:0|intcomma }}</td></tr>
+    <tr><td>টেস্টের দাম</td><td class="num">৳{{ s.orders.subtotal|taka }}</td></tr>
+    <tr><td>দেওয়া ছাড়</td><td class="num">৳{{ s.orders.discount|taka }}</td></tr>
+    <tr><td>এখনো বকেয়া</td><td class="num">৳{{ s.orders.due|taka }}</td></tr>
   </table>
-</div>
+</div></div>
 <p class="muted small">হিসাব নগদভিত্তিক: এই তারিখগুলোর মধ্যে যত টাকা আসলে এসেছে বা গেছে। ল্যাব বিল ও কমিশন যেদিন লেখা হয়েছে সেই তারিখে, সংগ্রহকারীর পারিশ্রমিক যেদিন পরিশোধিত হয়েছে সেই তারিখে ধরা হয়েছে। কর্মচারীর বেতন HR পেজ থেকে নিজে থেকেই আসে, তাই খরচের খাতে বেতন আবার লিখবেন না।</p>
 {% endblock %}

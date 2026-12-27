@@ -4,7 +4,7 @@ from django import forms
 from django.core.validators import FileExtensionValidator
 from django.utils import timezone
 
-from accounts.forms import PhoneField
+from accounts.forms import PhoneField, latin_digits
 from locations.models import Thana
 
 from .models import Order, Prescription, TimeSlot
@@ -36,7 +36,7 @@ class CheckoutForm(forms.ModelForm):
         fields = ["patient_name", "age_years", "gender", "contact_no", "email", "thana", "address",
                   "sample_collection_date", "time_slot", "report_mode", "referred_by", "note"]
         widgets = {
-            "sample_collection_date": forms.DateInput(attrs={"type": "date"}),
+            "sample_collection_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}),
             "address": forms.Textarea(attrs={"rows": 2, "placeholder": "বাসা/রোড/ফ্ল্যাট নম্বর, কাছাকাছি চেনা জায়গা"}),
             "note": forms.Textarea(attrs={"rows": 2}),
         }
@@ -71,7 +71,8 @@ class PrescriptionForm(forms.ModelForm):
     class Meta:
         model = Prescription
         fields = ["name", "contact_no", "image"]
-        labels = {"image": "প্রেসক্রিপশনের ছবি বা PDF"}
+        labels = {"image": "প্রেসক্রিপশনের ছবি বা PDF", "name": "আপনার নাম"}
+        widgets = {"name": forms.TextInput(attrs={"autocomplete": "name"}), "image": forms.FileInput}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -86,5 +87,9 @@ class PrescriptionForm(forms.ModelForm):
 
 
 class TrackOrderForm(forms.Form):
-    order_id = forms.CharField(label="অর্ডার আইডি", max_length=20)
+    order_id = forms.CharField(label="অর্ডার আইডি", max_length=20, widget=forms.TextInput(
+        attrs={"inputmode": "numeric", "placeholder": "26000123", "autocomplete": "off"}))
     contact_no = PhoneField(label="অর্ডারের মোবাইল নম্বর")
+
+    def clean_order_id(self):
+        return latin_digits(self.cleaned_data["order_id"]).strip(" #")

@@ -1,23 +1,26 @@
 {% extends "staff/base_staff.html" %}
+{% load brand %}
 {% block title %}আমার সংগ্রহ{% endblock %}
 {% block staff_content %}
-<h1>আমার সংগ্রহের কাজ</h1>
-<p class="muted">পরিশোধ বাকি পারিশ্রমিক: <strong>৳{{ earned_unpaid|floatformat:0 }}</strong></p>
+<div class="section-head"><div><h1>আমার সংগ্রহের কাজ</h1><p class="muted">পরিশোধ বাকি পারিশ্রমিক: <strong>৳{{ earned_unpaid|taka }}</strong></p></div></div>
+<div class="jobs">
 {% for a in upcoming %}
-  <div class="card" style="margin-bottom:12px">
-    <div class="actions"><strong>#{{ a.order.order_id }} · {{ a.scheduled_date|date:"d M" }}, {{ a.get_time_slot_display }}</strong><span class="tag">{{ a.get_status_display }}</span></div>
-    <div>{{ a.order.patient_name }}{% if a.order.age_years %}, {{ a.order.age_years }} বছর{% endif %} · <a href="tel:{{ a.order.contact_no }}">{{ a.order.contact_no }}</a></div>
-    <div class="muted">{{ a.order.address }}{% if a.order.thana %}, {{ a.order.thana }}{% endif %}</div>
-    <div class="small">{% for i in a.order.items.all %}{{ i.service.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>
-    <div class="small">আদায় করতে হবে: <strong>৳{{ a.order.due|floatformat:0 }}</strong></div>
-    <form method="post" action="{% url 'staff:assignment_update' a.pk %}" class="btn-row" style="margin-top:8px">{% csrf_token %}
-      {% if a.status == "pending" %}<button class="btn btn-outline btn-sm" name="action" value="confirm">কাজটা নিলাম</button>{% endif %}
-      <button class="btn btn-primary btn-sm" name="action" value="complete">স্যাম্পল নেওয়া হয়েছে</button>
+  <article class="box job">
+    <div class="job-top"><div><strong>{{ a.scheduled_date|date:"d M" }}, {{ a.get_time_slot_display }}</strong><small class="muted">#{{ a.order.order_id }}</small></div><span class="tag">{{ a.get_status_display }}</span></div>
+    <div class="person big"><i class="face" aria-hidden="true">{{ a.order.patient_name|slice:":1" }}</i><span>{{ a.order.patient_name }}{% if a.order.age_years %}<small class="muted">{{ a.order.age_years }} বছর</small>{% endif %}</span></div>
+    <p>{{ a.order.address }}{% if a.order.thana %}, {{ a.order.thana }}{% endif %}</p>
+    <p class="job-tests">{% for i in a.order.items.all %}{{ i.service.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    <div class="job-go"><a class="btn btn-outline" href="tel:{{ a.order.contact_no }}">{% include "partials/icon.html" with n="phone" %}কল করুন</a><a class="btn btn-outline" href="https://www.google.com/maps/search/?api=1&query={{ a.order.address|urlencode }}{% if a.order.thana %}%2C%20{{ a.order.thana|urlencode }}{% endif %}" target="_blank" rel="noopener">{% include "partials/icon.html" with n="pin" %}ম্যাপ</a></div>
+    <p class="job-due">আদায় করতে হবে <strong>৳{{ a.order.due|taka }}</strong></p>
+    <form method="post" action="{% url 'staff:assignment_update' a.pk %}">{% csrf_token %}
+      {% if a.status == "pending" %}<button class="btn btn-outline btn-block" name="action" value="confirm">কাজটা নিলাম</button>{% endif %}
+      <button class="btn btn-primary btn-block" name="action" value="complete">স্যাম্পল নেওয়া হয়েছে</button>
     </form>
-  </div>
-{% empty %}<p class="empty">সামনের ৭ দিনে কোনো কাজ নেই।</p>{% endfor %}
+  </article>
+{% empty %}<div class="box"><p class="empty">সামনের ৭ দিনে কোনো কাজ নেই।</p></div>{% endfor %}
+</div>
 {% if done %}
-<h2 class="h3">সম্প্রতি শেষ করা</h2>
-<table class="table compact"><tbody>{% for a in done %}<tr><td>#{{ a.order.order_id }}</td><td>{{ a.completed_at|date:"d M, h:i A" }}</td><td class="num">৳{{ a.amount|floatformat:0 }}{% if a.is_paid %} ✓{% endif %}</td></tr>{% endfor %}</tbody></table>
+<div class="box box-table"><div class="box-head"><h2>সম্প্রতি শেষ করা</h2></div>
+<table class="table compact"><tbody>{% for a in done %}<tr><td>#{{ a.order.order_id }}</td><td>{{ a.completed_at|date:"d M, h:i A" }}</td><td class="num">৳{{ a.amount|taka }}{% if a.is_paid %} ✓{% endif %}</td></tr>{% endfor %}</tbody></table></div>
 {% endif %}
 {% endblock %}

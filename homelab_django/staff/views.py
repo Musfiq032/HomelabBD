@@ -11,14 +11,18 @@ from django.core.paginator import Paginator
 from django.db.models import Count, Q, Sum
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.views.decorators.http import require_POST
 
+from accounts.forms import latin_digits, normalize_phone
 from accounts.models import User
+from catalog.models import LabPrice, Package, Service
 from core.dates import day_start, in_days
 from core.models import Notification
 from orders.cart import setting_amount
-from orders.models import Order, OrderStatus, Payment, Prescription, ProviderAssignment
+from orders.models import Order, OrderStatus, Payment, Prescription, ProviderAssignment, TimeSlot
 from orders.services import build_summary, create_order_from_cart
 from orders.workflow import (WorkflowError, add_payment, add_refund, assign_provider, cancel_order,
                              complete_assignment, pay_provider, set_status)
@@ -27,6 +31,7 @@ from reports.models import Report
 from reports.services import (awaiting_reports, delete_report, dispatch_report, dispatched, ready_undispatched,
                               upload_report)
 
+from . import stats as charts
 from .decorators import provider_or_staff_required, staff_required
 from .forms import AssignForm, CancelForm, OrderFilterForm, PaymentForm, RefundForm, StaffOrderForm, StatusForm
 
@@ -59,11 +64,21 @@ def dashboard(request):
         "prescriptions": Prescription.objects.filter(status=Prescription.Status.PENDING).count(),
         "reports_ready": ready_undispatched().count(),
     }
+    today_orders = list(live.filter(sample_collection_date=today).select_related("lab", "thana")
+                        .prefetch_related("assignments__provider").order_by("time_slot"))
+    # "8am" আর "10am" বর্ণক্রমে উল্টো আসে, তাই স্লটের আসল ক্রমে সাজানো
+    slots = [s for s, _ in TimeSlot.choices]
+    today_orders.sort(key=lambda o: slots.index(o.time_slot) if o.time_slot in slots else len(slots))
+    for o in today_orders:
+        o.collector = next((a.provider for a in o.assignments.all()
+                            if a.status != ProviderAssignment.Status.CANCELED), None)
+        o.collected = o.status not in (OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.ASSIGNED)
     return render(request, "staff/dashboard.html", {
-        "stats": stats,
-        "today_orders": live.filter(sample_collection_date=today).select_related("lab").order_by("time_slot"),
-        "recent": Order.objects.select_related("lab")[:8],
-        "notifications": staff_notifications(request.user)[:8],
+        "stats": stats, "today": today, "today_orders": today_orders,
+        "collected_today": sum(o.collected for o in today_orders),
+        "recent": Order.objects.select_related("lab", "thana")[:6],
+        "series": charts.series(today), "month": charts.month_so_far(today), "stages": charts.stages(),
+        "popular": charts.popular(today),
     })
 
 
@@ -86,14 +101,110 @@ def order_list(request):
     counts = dict(Order.objects.values_list("status").annotate(n=Count("id")))
     params = request.GET.copy()
     params.pop("page", None)
+    board = request.GET.get("view") == "board"
+    if board:
+        return render(request, "staff/order_board.html", {"form": form, "columns": _board(orders)})
     return render(request, "staff/order_list.html", {
         "form": form, "page_obj": Paginator(orders, 30).get_page(request.GET.get("page")),
         "querystring": (params.urlencode() + "&") if params else "",
         "status_tabs": [(k, v, counts.get(k, 0)) for k, v in OrderStatus.choices],
+        "total_count": sum(counts.values()),
     })
 
 
+# বোর্ডে কার্ড টেনে যেসব ধাপে নেওয়া যায়। বাকি দুটির জন্য বাড়তি তথ্য লাগে, তাই অর্ডারের পেজে সেই ফর্ম খোলে।
+MOVE_TO = [OrderStatus.PENDING, OrderStatus.CONFIRMED, OrderStatus.COLLECTED, OrderStatus.PROCESSING]
+FORM_FOR = {OrderStatus.ASSIGNED: "assign", OrderStatus.REPORT_DELIVERED: "dispatch"}
+BOARD_LIMIT = 40
+
+
+def _board(orders):
+    columns = []
+    for status in charts.OPEN_STAGES + [OrderStatus.REPORT_DELIVERED]:
+        rows = orders.filter(status=status).order_by("sample_collection_date", "pk")
+        columns.append({"key": status.value, "label": status.label, "count": rows.count(),
+                        "orders": rows[:BOARD_LIMIT], "form": FORM_FOR.get(status, "")})
+    return columns
+
+
+@staff_required
+@require_POST
+def order_move(request, order_id):
+    """বোর্ডে কার্ড টানলে অবস্থা বদলায় (JSON)।"""
+    order = get_object_or_404(Order, order_id=order_id)
+    status = request.POST.get("status")
+    if status not in MOVE_TO:
+        return JsonResponse({"error": "এই ধাপে নিতে অর্ডারের পেজ থেকে তথ্য দিন।"}, status=400)
+    before = order.status
+    try:
+        set_status(order, status, request.user)
+    except WorkflowError as e:
+        return JsonResponse({"error": str(e)}, status=400)
+    return JsonResponse({"before": before, "status": order.status, "label": order.get_status_display()})
+
+
+@staff_required
+def order_peek(request, order_id):
+    """তালিকা থেকে না সরে পাশের প্যানেলে অর্ডারের সারাংশ।"""
+    order = get_object_or_404(Order.objects.select_related("lab", "thana", "package"), order_id=order_id)
+    return render(request, "staff/_peek.html", {
+        "order": order, "items": order.items.select_related("service"), "next": next_step(order),
+        "url": reverse("staff:order_detail", args=[order.order_id])})
+
+
+@staff_required
+def order_search(request):
+    """ওপরের খোঁজার ঘর: অর্ডার আইডি, নাম বা মোবাইল (JSON)।"""
+    q = latin_digits(request.GET.get("q", "")).strip().lstrip("#")
+    rows = []
+    if len(q) > 1:
+        found = Order.objects.filter(Q(order_id__icontains=q) | Q(patient_name__icontains=q)
+                                     | Q(contact_no__icontains=q)).order_by("-created_at")[:7]
+        rows = [{"id": o.order_id, "name": o.patient_name, "phone": o.contact_no, "status": o.get_status_display(),
+                 "key": o.status, "url": reverse("staff:order_detail", args=[o.order_id])} for o in found]
+    return JsonResponse({"results": rows})
+
+
+@staff_required
+def customer_lookup(request):
+    """ফোনের অর্ডার: নম্বর লিখলে আগের অর্ডারের তথ্য (JSON)।"""
+    phone = normalize_phone(request.GET.get("phone", ""))
+    orders = Order.objects.filter(contact_no=phone).order_by("-created_at") if len(phone) == 11 else Order.objects.none()
+    last = orders.first()
+    if not last:
+        return JsonResponse({"count": 0})
+    return JsonResponse({"count": orders.count(), "last_id": last.order_id, "values": {
+        "patient_name": last.patient_name, "age_years": last.age_years or "", "gender": last.gender,
+        "email": last.email, "thana": last.thana_id or "", "address": last.address, "referred_by": last.referred_by}})
+
+
+def next_step(order):
+    """এই অর্ডারে এখন কোন কাজটা বাকি: (শিরোনাম, ব্যাখ্যা, কোন ফর্ম খুলবে)। "confirm" হলে এক চাপেই হয়।"""
+    if order.status == OrderStatus.PENDING:
+        return {"title": "ফোন করে নিশ্চিত করুন", "text": "টেস্ট, ঠিকানা ও সময় মিলিয়ে নিন।", "do": "confirm",
+                "button": "নিশ্চিত হয়েছে"}
+    if order.status == OrderStatus.CONFIRMED:
+        return {"title": "সংগ্রহকারী দিন", "text": "কে নমুনা আনতে যাবেন ঠিক করুন।", "do": "assign",
+                "button": "সংগ্রহকারী বাছুন"}
+    if order.status == OrderStatus.ASSIGNED:
+        return {"title": "নমুনা আনার অপেক্ষা", "text": "নমুনা হাতে এলে অবস্থা বদলান।", "do": "collected",
+                "button": "নমুনা এসেছে"}
+    if order.status in (OrderStatus.COLLECTED, OrderStatus.PROCESSING):
+        if order.items.filter(report_status="not-ready").exists():
+            return {"title": "রিপোর্ট আপলোড করুন", "text": "ল্যাব থেকে রিপোর্ট এলে এখানে দিন।", "do": "report",
+                    "button": "রিপোর্ট আপলোড"}
+        return {"title": "গ্রাহককে রিপোর্ট পাঠান", "text": "সব টেস্টের রিপোর্ট তৈরি।", "do": "dispatch",
+                "button": "রিপোর্ট পাঠান"}
+    if order.due and order.status != OrderStatus.CANCELED:
+        return {"title": "বকেয়া আদায় করুন", "text": f"এখনো ৳{order.due:.0f} বাকি।", "do": "payment",
+                "button": "পেমেন্ট নিন"}
+    return None
+
+
 # ---------------------------------------------------------------- অর্ডারের বিস্তারিত ও কাজ
+STAGES = [("pending", "নতুন"), ("confirmed", "নিশ্চিত"), ("assigned-provider", "সংগ্রহকারী"),
+          ("sample-collected", "নমুনা এসেছে"), ("processing", "ল্যাবে"), ("report-delivered", "রিপোর্ট পাঠানো"),
+          ("complete", "সম্পন্ন")]
 ACTIONS = {
     "status": StatusForm, "cancel": CancelForm, "payment": PaymentForm, "refund": RefundForm, "assign": AssignForm,
     "report": ReportUploadForm, "dispatch": DispatchForm,
@@ -158,7 +269,8 @@ def order_detail(request, order_id):
         messages.error(request, "ফর্মে ভুল আছে, নিচে দেখুন।")
 
     return render(request, "staff/order_detail.html", {
-        "order": order, "forms": forms, "open_action": action,
+        "order": order, "forms": forms, "open_action": action or request.GET.get("open"), "next": next_step(order),
+        "stages": STAGES, "stage_at": [k for k, _ in STAGES].index(order.status) + 1 if order.status in dict(STAGES) else 0,
         "items": order.items.select_related("service"),
         "payments": order.payments.select_related("created_by"),
         "refunds": order.refunds.select_related("created_by"),
@@ -182,6 +294,7 @@ def order_invoice(request, order_id):
 def order_create(request):
     """ফোনে পাওয়া অর্ডার (source = on-call)।"""
     form = StaffOrderForm(request.POST or None, initial={
+        "patient_name": request.GET.get("name", ""), "contact_no": request.GET.get("phone", ""),  # প্রেসক্রিপশন থেকে এলে
         "collection_charge": setting_amount("Collection charge", "200"),
         "material_cost": setting_amount("Material cost", "50"), "report_mode": Order.ReportMode.SOFT})
     if request.method == "POST" and form.is_valid():
@@ -201,7 +314,13 @@ def order_create(request):
             order.items.update(status=OrderStatus.CONFIRMED)
             messages.success(request, f"অর্ডার #{order.order_id} তৈরি হয়েছে।")
             return redirect("staff:order_detail", order_id=order.order_id)
-    return render(request, "staff/order_form.html", {"form": form})
+    prices = {}
+    for lab, service, price in LabPrice.objects.filter(service__in=Service.objects.active()).values_list(
+            "lab_id", "service_id", "price"):
+        prices.setdefault(lab, {})[service] = float(price)
+    packages = {p.pk: {"lab": p.lab_id, "price": float(p.price), "tests": p.services.count()}
+                for p in Package.objects.active().prefetch_related("services")}
+    return render(request, "staff/order_form.html", {"form": form, "prices": {"labs": prices, "packages": packages}})
 
 
 # ---------------------------------------------------------------- রিপোর্ট
@@ -325,4 +444,28 @@ def notifications_poll(request):
         "unread": qs.filter(is_read=False).count(),
         "latest_id": qs.order_by("-pk").values_list("pk", flat=True).first() or 0,
         "new": [{"id": n.pk, "message": n.message, "link": n.link} for n in new],
+        "recent": [{"message": n.message, "link": n.link, "unread": not n.is_read, "when": _ago(n.created_at)}
+                   for n in qs.order_by("-pk")[:6]],
+        "todo": _todo() if request.user.is_staff else {},
     })
+
+
+def _ago(moment):
+    """ঘণ্টির তালিকায় সময়: আজকের হলে "১০ মিনিট আগে", পুরনো হলে তারিখ। (Django-র timesince-এর বাংলা অনুবাদ অসম্পূর্ণ।)"""
+    minutes = int((timezone.now() - moment).total_seconds() // 60)
+    if minutes < 1:
+        return "এইমাত্র"
+    if minutes < 60:
+        return f"{minutes} মিনিট আগে"
+    if minutes < 24 * 60:
+        return f"{minutes // 60} ঘণ্টা আগে"
+    return date_format(timezone.localtime(moment), "j M, g:i A")
+
+
+def _todo():
+    """পাশের মেনুর সংখ্যাগুলো: কোথায় কয়টি কাজ জমে আছে।"""
+    return {
+        "orders": Order.objects.filter(status=OrderStatus.PENDING).count(),
+        "reports": ready_undispatched().count(),
+        "prescriptions": Prescription.objects.filter(status=Prescription.Status.PENDING).count(),
+    }

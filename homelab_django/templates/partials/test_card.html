@@ -1,0 +1,12 @@
+{% load brand %}
+<article class="tcard s-{{ s.sample_tube|default:'none' }}" data-morph>
+  <svg class="tcard-art" aria-hidden="true" focusable="false"><use href="#s-{% if s.sample_tube == 'serum' %}serum{% elif s.sample_kind == 'blood' or not s.sample_kind %}tube{% else %}cup{% endif %}"/></svg>
+  {% if s.group %}<p class="tcard-group">{{ s.group.name }}</p>{% endif %}
+  <h3><a href="{{ s.get_absolute_url }}">{{ s.name }}</a></h3>
+  <p class="tcard-facts">{% if s.sample_type %}<span>নমুনা: {{ s.sample_type }}</span>{% endif %}<span>রিপোর্ট {{ s.report_days|bn }} দিনে</span></p>
+  <div class="tcard-foot">
+    <p class="price">{% if s.min_price %}৳{{ s.min_price|floatformat:0 }}{% if s.lab_count > 1 and not lab %} <small>থেকে, {{ s.lab_count|bn }}টি ল্যাবে</small>{% endif %}{% else %}<small>দাম জানতে ফোন করুন</small>{% endif %}</p>
+    {% if s.pk in in_cart %}<a class="tcard-in" href="{% url 'orders:cart' %}">কার্টে আছে</a>
+    {% elif s.min_price %}<form method="post" action="{% url 'orders:cart_add_service' s.pk %}" data-quick-add>{% csrf_token %}<input type="hidden" name="back" value="{% if back %}{{ back }}{% else %}{% url 'catalog:service_list' %}{{ here }}{% endif %}">{% if lab %}<input type="hidden" name="lab" value="{{ lab }}">{% endif %}<button class="btn btn-sm btn-outline" type="submit" aria-label="{{ s.name }} কার্টে যোগ করুন">যোগ করুন</button></form>{% endif %}
+  </div>
+</article>

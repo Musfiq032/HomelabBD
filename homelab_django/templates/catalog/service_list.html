@@ -1,39 +1,27 @@
-{% extends "base.html" %}
-{% block title %}{% if selected_group %}{{ selected_group.name }} টেস্ট{% else %}সব টেস্ট{% endif %}{% endblock %}
-{% block content %}
-<section class="section">
-  <div class="wrap">
-    <h1>{% if selected_group %}{{ selected_group.name }}{% else %}সব ডায়াগনস্টিক টেস্ট{% endif %}</h1>
-    <div class="layout-sidebar">
-      <aside class="sidebar">
-        <h3>টেস্টের গ্রুপ</h3>
-        <ul>
-          <li><a href="{% url 'catalog:service_list' %}{% if q %}?q={{ q|urlencode }}{% endif %}" class="{% if not selected_group %}active{% endif %}">সব</a></li>
-          {% for g in groups %}
-            <li><a href="?group={{ g.pk }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="{% if selected_group.pk == g.pk %}active{% endif %}">{{ g.name }} <span class="muted">{{ g.n }}</span></a></li>
-          {% endfor %}
-        </ul>
-      </aside>
-      <div>
-        <form class="toolbar" method="get" role="search">
-          {% if selected_group %}<input type="hidden" name="group" value="{{ selected_group.pk }}">{% endif %}
-          <input type="search" name="q" value="{{ q }}" placeholder="টেস্টের নাম লিখুন" aria-label="টেস্ট খুঁজুন">
-          <button class="btn btn-primary" type="submit">খুঁজুন</button>
-        </form>
-        <p class="muted small">{{ total }}টি টেস্ট পাওয়া গেছে</p>
-        {% if page_obj.object_list %}
-          <div class="grid grid-4">
-            {% for s in page_obj %}{% include "partials/service_card.html" %}{% endfor %}
-          </div>
-          {% include "partials/pagination.html" %}
-        {% else %}
-          <div class="empty">
-            <p>"{{ q }}" নামে কোনো টেস্ট পাওয়া যায়নি।</p>
-            <p>প্রেসক্রিপশন হাতে থাকলে কল করুন: <a href="tel:{{ site_phone|cut:'-' }}">{{ site_phone }}</a></p>
-          </div>
-        {% endif %}
-      </div>
-    </div>
-  </div>
-</section>
+{% extends "catalog/_list.html" %}
+{% load brand %}
+{% block title %}{{ group_title|default:"সব" }} টেস্ট{% endblock %}
+{% block heading %}{{ group_title|default:"সব ডায়াগনস্টিক টেস্ট" }}{% endblock %}
+{% block suggest %} data-suggest-box{% endblock %}
+{% block placeholder %}টেস্টের নাম, যেমন CBC বা থাইরয়েড{% endblock %}
+{% block unit1 %}টেস্ট{% endblock %}
+{% block unit2 %}টেস্ট{% endblock %}
+{% block facets %}
+          {% include "partials/facet.html" with key="group" title="রোগ বা বিষয়" options=facets.group type="checkbox" %}
+          {% include "partials/facet.html" with key="price" title="দাম" options=facets.price type="checkbox" %}
+          {% include "partials/facet.html" with key="lab" title="ল্যাব" options=facets.lab type="checkbox" %}
+          {% include "partials/facet.html" with key="days" title="রিপোর্টের সময়" options=facets.days type="radio" %}
+          {% include "partials/facet.html" with key="sample" title="নমুনার ধরন" options=facets.sample type="checkbox" %}
+{% endblock %}
+{% block toggle %}
+        <div class="view-toggle" role="group" aria-label="দেখার ধরন">
+          <button type="button" data-view="grid" aria-pressed="true" aria-label="গ্রিড"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></button>
+          <button type="button" data-view="list" aria-pressed="false" aria-label="তালিকা"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M4 5h16v3H4zM4 10.500h16v3H4zM4 16h16v3H4z"/></svg></button>
+        </div>
+{% endblock %}
+{% block cards %}
+        <div class="tests">
+          {% for s in page_obj %}{% include "partials/test_card.html" %}{% endfor %}
+        </div>
+        {% include "partials/pagination.html" %}
 {% endblock %}

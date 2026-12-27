@@ -1,19 +1,35 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}প্রশ্নোত্তর{% endblock %}
 {% block content %}
-<section class="section"><div class="wrap" style="max-width:800px">
-  <h1>সাধারণ প্রশ্নোত্তর</h1>
-  <h3>কোন কোন এলাকায় সেবা দেন?</h3>
-  <p>বর্তমানে ঢাকা শহরের বেশিরভাগ এলাকায়। আপনার এলাকা নিশ্চিত হতে কল করুন: {{ site_phone }}।</p>
-  <h3>স্যাম্পল নিতে কখন আসবেন?</h3>
-  <p>সকাল ৮টা থেকে রাত ৮টার মধ্যে আপনার বেছে নেওয়া দুই ঘণ্টার সময়ে।</p>
-  <h3>খালি পেটে থাকতে হবে কি?</h3>
-  <p>কিছু টেস্টে (যেমন Fasting Blood Sugar, Lipid Profile) ৮ থেকে ১২ ঘণ্টা খালি পেটে থাকতে হয়। বুক করার সময় আমাদের টিম জানিয়ে দেবে।</p>
-  <h3>রিপোর্ট কীভাবে পাব?</h3>
-  <p>অনলাইনে অর্ডার আইডি ও মোবাইল নম্বর দিয়ে, অথবা হার্ড কপি হাতে।</p>
-  <h3>কীভাবে পেমেন্ট করব?</h3>
-  <p>নগদ, বিকাশ বা রকেটে। স্যাম্পল নেওয়ার সময় পরিশোধ করতে পারবেন।</p>
-  <h3>রিপোর্টের ফলাফল কি আপনারা ব্যাখ্যা করেন?</h3>
-  <p>না। রিপোর্টের ফলাফল বুঝতে ও চিকিৎসার জন্য অবশ্যই আপনার চিকিৎসকের পরামর্শ নিন।</p>
+<div class="page-head ask-head"><div class="wrap">
+  <h1>কী জানতে চান?</h1>
+  <div class="search" role="search" data-ask hidden>
+    {% include "partials/icon.html" with n="search" %}
+    <input type="search" placeholder="যেমন খালি পেট, বিকাশ, রিপোর্ট" aria-label="প্রশ্ন খুঁজুন" autocomplete="off">
+  </div>
+  <nav class="topics" aria-label="প্রশ্নের বিষয়">{% for g in groups %}<a href="#{{ g.key }}" data-ask-topic="{{ g.key }}">{% include "partials/icon.html" with n=g.icon %}{{ g.title }}</a>{% endfor %}</nav>
+</div></div>
+<section class="section ask"><div class="wrap ask-grid">
+  <div class="ask-list">
+    <p class="sr" role="status" data-ask-status></p>
+    {% for g in groups %}
+    <section id="{{ g.key }}" data-ask-group>
+      <h2>{{ g.title }}</h2>
+      <div class="faq">
+        {% for i in g.items %}<details name="faq" id="{{ i.key }}" data-info="{{ i.panel }}" data-words="{{ i.words }}"{% if forloop.first and forloop.parentloop.first %} open{% endif %}><summary><span>{{ i.q }}</span></summary><p>{{ i.a }}{% if i.link %} <a href="{{ i.link.url }}">{{ i.link.text }}</a>{% endif %}</p></details>
+        {% endfor %}
+      </div>
+    </section>
+    {% endfor %}
+    <div class="ask-none" data-ask-none hidden><h2>এই প্রশ্নের উত্তর এখানে নেই</h2><p>অন্য শব্দে খুঁজে দেখুন, অথবা সরাসরি কল করুন।</p><a class="btn btn-primary" href="tel:{{ site_phone|cut:'-' }}">{% include "partials/icon.html" with n="phone" %}{{ site_phone }}</a></div>
+  </div>
+  <aside class="ask-side" aria-hidden="true">{% include "core/_faq_info.html" with more=1 %}</aside>
+</div></section>
+<section class="ask-call"><div class="wrap">
+  <h2>উত্তর পেলেন না?</h2>
+  <p>প্রতিদিন সকাল ৮টা থেকে রাত ৮টা, ফোনে কথা বলুন।</p>
+  <a class="btn btn-white" href="tel:{{ site_phone|cut:'-' }}">{% include "partials/icon.html" with n="phone" %}{{ site_phone }}</a>
 </div></section>
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/faq.js' %}" defer></script>{% endblock %}

@@ -1,15 +1,42 @@
 {% extends "base.html" %}
+{% load brand static %}
 {% block title %}অর্ডার ও রিপোর্ট খুঁজুন{% endblock %}
 {% block content %}
+<div class="page-head desk-head"><div class="wrap">
+  <h1>অর্ডার ও রিপোর্ট খুঁজুন</h1>
+  <p>অর্ডার আইডি আর মোবাইল নম্বর দিলেই হবে। লগইন লাগে না।</p>
+</div></div>
 <div class="wrap">
-  <div class="auth-box">
-    <h1 style="font-size:1.6rem">অর্ডার ও রিপোর্ট খুঁজুন</h1>
-    <p class="muted small">অর্ডার আইডি (SMS-এ পেয়েছেন) আর অর্ডারের মোবাইল নম্বর দিন।</p>
-    <form method="post" novalidate>
+  <div class="auth-shadow find"><div class="paper">
+    <form method="post" novalidate data-smart>
       {% csrf_token %}
-      {% include "partials/form_fields.html" %}
-      <button class="btn btn-primary btn-block" type="submit">দেখুন</button>
+      {% if form.non_field_errors %}<ul class="errorlist notice-error">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      <div class="find-row">{% include "partials/field.html" with field=form.order_id %}{% include "partials/field.html" with field=form.contact_no %}<button class="btn btn-primary" type="submit" data-busy="খোঁজা হচ্ছে">{% include "partials/icon.html" with n="search" %}খুঁজুন</button></div>
     </form>
-  </div>
+  </div></div>
 </div>
+{% if recent %}
+<section class="wrap mine"><h2>আপনার অর্ডার</h2><div class="mine-list">
+  {% for o in recent %}<a href="{% url 'orders:order_detail' o.order_id %}"><strong>#{{ o.order_id }}</strong><span>{{ o.patient_name }}, {{ o.sample_collection_date|date:"d M Y" }}</span>{% if o.step %}<i class="mine-bar" style="--n:{{ o.step }}"></i>{% endif %}<b>{{ o.get_status_display }}</b></a>{% endfor %}
+</div></section>
+{% endif %}
+<section class="section"><div class="wrap where">
+  <div class="where-sms">
+    <h2>অর্ডার আইডি কোথায় পাব?</h2>
+    <p class="muted">অর্ডার করার পর যে SMS গেছে, তাতে # চিহ্নের পরের ৮টি সংখ্যা।</p>
+    <div class="sms" data-sms>
+      <p class="sms-from">Homelab BD<small>আপনার অর্ডারের মোবাইলে</small></p>
+      <p class="sms-text" lang="en">Homelab BD: Your order <mark>#<span data-sms-id>26000123</span></mark> is received. Total Tk 1250. We will call you to confirm.</p>
+    </div>
+    <p class="muted small">SMS খুঁজে না পেলে কল করুন: <a class="nowrap" href="tel:{{ site_phone|cut:'-' }}">{{ site_phone }}</a></p>
+  </div>
+  <div class="where-steps">
+    <h2>অর্ডারের কোন ধাপের কী মানে</h2>
+    <ol class="stages" data-stages>
+      {% for key, label, note in steps %}<li style="--i:{{ forloop.counter0 }}"{% if forloop.last %} class="last"{% endif %}><button type="button" aria-expanded="{% if forloop.first %}true{% else %}false{% endif %}"><i>{{ forloop.counter|bn }}</i>{{ label }}</button><p>{{ note }}</p></li>{% endfor %}
+    </ol>
+    <p class="muted small">অনলাইন রিপোর্ট {{ retention_days|bn }} দিন থাকে, তাই পাওয়ার পর নামিয়ে রাখুন।</p>
+  </div>
+</div></section>
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/forms.js' %}" defer></script>{% endblock %}

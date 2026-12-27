@@ -1,3 +1,4 @@
+import re
 from decimal import Decimal
 
 from django.db import models
@@ -101,6 +102,47 @@ class Service(TimeStampedModel):
     def get_absolute_url(self):
         return reverse("catalog:service_detail", args=[self.slug])
 
+    @property
+    def sample_tube(self):
+        """কার্ডে কোন পাত্রের ছবি বসবে। রক্তের টিউবের ঢাকনার রঙ ল্যাবের প্রচলিত নিয়মে (EDTA বেগুনি ইত্যাদি)।"""
+        text = self.sample_type.lower()
+        if "sputum" in text or "body fluid" in text:
+            return "other"
+        for word, tube in (("edta", "edta"), ("serum", "serum"), ("citrat", "citrate"), ("fluoride", "fluoride"),
+                           ("heparin", "heparin"), ("blood", "blood"), ("urine", "urine"),
+                           ("stool", "stool")):
+            if word in text:
+                return tube
+        return "other" if text else ""
+
+    @property
+    def sample_kind(self):
+        """ফিল্টারের জন্য নমুনার ধরন: blood, urine, stool, other; জানা না থাকলে খালি।"""
+        tube = self.sample_tube
+        return tube if tube in ("", "urine", "stool", "other") else "blood"
+
+    @property
+    def needs_fasting(self):
+        """নাম বা নমুনা দেখে নিশ্চিত বোঝা গেলে True। বাকিগুলোতে টিম ফোনে জানায়, তাই অনুমান করি না।"""
+        return bool(re.search(r"fasting|\bfbs\b|^lipid profile", f"{self.name}\n{self.sample_type}", re.I | re.M))
+
+    def about(self):
+        """বিবরণকে অংশে ভাগ করে: "Indication: ..." ও "Why it's needed: ..." লেখা থাকলে আলাদা শিরোনামে।
+        ফল: [(বাংলা শিরোনাম, লেখা), ...]"""
+        titles = {"indication": "এই টেস্টে কী দেখা হয়", "why it's needed": "কেন করা হয়", "why it matters": "কেন করা হয়"}
+        parts = []
+        for line in self.description.replace("’", "'").splitlines():
+            head, colon, rest = line.partition(":")
+            title = titles.get(head.strip().lower()) if colon else None
+            if title:
+                parts.append([title, rest.strip()])
+            elif line.strip():
+                if parts:
+                    parts[-1][1] += "\n" + line.strip()
+                else:
+                    parts.append(["টেস্টটি সম্পর্কে", line.strip()])
+        return [(t, text) for t, text in parts if text]
+
     def active_prices(self):
         return self.prices.filter(lab__status=Status.ACTIVE).select_related("lab").order_by("price")
 
@@ -176,6 +218,15 @@ class Package(TimeStampedModel):
         """প্রতিটি টেস্ট ও এই প্যাকেজের ল্যাবে তার দাম।"""
         prices = {p.service_id: p for p in LabPrice.objects.filter(lab=self.lab, service__in=self.services.all())}
         return [(s, prices.get(s.id)) for s in self.services.all()]
+
+    def for_card(self):
+        """কার্ডের জন্য একবারে হিসাব করে রাখে: tests, tubes, regular, now, saving, days।"""
+        self.tests = list(self.services.all())
+        self.tubes = list(dict.fromkeys(s.sample_tube for s in self.tests if s.sample_tube))
+        self.regular, self.now = self.regular_price, self.price
+        self.saving = self.regular - self.now
+        self.days = max([s.report_days for s in self.tests], default=1)
+        return self
 
     @property
     def regular_price(self):

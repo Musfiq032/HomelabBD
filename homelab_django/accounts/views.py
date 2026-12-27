@@ -4,14 +4,16 @@
 মাঝের তথ্য (নাম, ফোন) সেশনে রাখি, যাতে দ্বিতীয় পেজে আবার জিজ্ঞেস করতে না হয়।
 """
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import login, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
+from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from .forms import OTPPasswordForm, ProfileForm, ResetStartForm, SignupStartForm
+from .forms import ChangePasswordForm, OTPPasswordForm, ProfileForm, ResetStartForm, SignupStartForm
 from .models import OTP, User
 from .otp import OTPError, send_otp, verify_otp
+from .overview import profile_overview
 
 
 def _safe_next(request, fallback="core:home"):
@@ -21,10 +23,16 @@ def _safe_next(request, fallback="core:home"):
     return fallback
 
 
+def _seconds_left(phone, purpose):
+    """শেষ পাঠানো কোডটি আর কত সেকেন্ড কাজ করবে (পেজের ঘড়িতে দেখায়)।"""
+    otp = OTP.objects.filter(phone=phone, purpose=purpose, is_verified=False).order_by("-created_at").first()
+    return max(0, int((otp.expires_at - timezone.now()).total_seconds())) if otp else 0
+
+
 def signup(request):
     if request.user.is_authenticated:
         return redirect("core:home")
-    form = SignupStartForm(request.POST or None)
+    form = SignupStartForm(request.POST or None, initial=request.session.get("signup"))  # কোড আবার চাইলে নম্বর লেখা থাকে
     if request.method == "POST" and form.is_valid():
         try:
             send_otp(form.cleaned_data["phone"], OTP.Purpose.SIGNUP)
@@ -59,13 +67,13 @@ def signup_verify(request):
             messages.success(request, "অ্যাকাউন্ট তৈরি হয়েছে। স্বাগতম!")
             return redirect(nxt)
     return render(request, "accounts/otp_verify.html", {
-        "form": form, "phone": data["phone"], "title": "ফোন নম্বর যাচাই",
-        "resend_url": "accounts:signup", "button": "অ্যাকাউন্ট তৈরি করুন",
+        "form": form, "phone": data["phone"], "tag_name": data["name"], "title": "ফোন নম্বর যাচাই",
+        "seconds_left": _seconds_left(data["phone"], OTP.Purpose.SIGNUP), "resend_url": "accounts:signup", "button": "অ্যাকাউন্ট তৈরি করুন",
     })
 
 
 def password_reset(request):
-    form = ResetStartForm(request.POST or None)
+    form = ResetStartForm(request.POST or None, initial={"phone": request.session.get("reset_phone", "")})
     if request.method == "POST" and form.is_valid():
         try:
             send_otp(form.cleaned_data["phone"], OTP.Purpose.RESET)
@@ -96,15 +104,29 @@ def password_reset_verify(request):
             return redirect("accounts:login")
     return render(request, "accounts/otp_verify.html", {
         "form": form, "phone": phone, "title": "নতুন পাসওয়ার্ড দিন",
-        "resend_url": "accounts:password_reset", "button": "পাসওয়ার্ড বদলান",
+        "seconds_left": _seconds_left(phone, OTP.Purpose.RESET), "resend_url": "accounts:password_reset", "button": "পাসওয়ার্ড বদলান",
     })
 
 
 @login_required
 def profile(request):
-    form = ProfileForm(request.POST or None, instance=request.user)
-    if request.method == "POST" and form.is_valid():
+    """অর্ডার, রিপোর্ট, নিজের তথ্য ও পাসওয়ার্ড এক পেজে। দুটি ফর্ম আছে: name="form"-এর মান দেখে বোঝা যায় কোনটি।"""
+    user = request.user
+    change = request.method == "POST" and request.POST.get("form") == "password"
+    form = ProfileForm(None if change else request.POST or None, instance=user)
+    password_form = ChangePasswordForm(user, request.POST if change else None)
+    if change:
+        if password_form.is_valid():
+            user.set_password(password_form.cleaned_data["password1"])
+            user.save(update_fields=["password"])
+            update_session_auth_hash(request, user)  # এই ডিভাইসে লগইন থাকে, বাকিগুলো থেকে বেরিয়ে যায়
+            messages.success(request, "পাসওয়ার্ড বদলানো হয়েছে।")
+            return redirect("accounts:profile")
+    elif request.method == "POST" and form.is_valid():
         form.save()
-        messages.success(request, "প্রোফাইল আপডেট হয়েছে।")
+        messages.success(request, "প্রোফাইল সেভ হয়েছে।")
         return redirect("accounts:profile")
-    return render(request, "accounts/profile.html", {"form": form})
+    # ভুল মান দিলেও ওপরের কার্ডে সেভ করা তথ্যই থাকে
+    saved = User.objects.get(pk=user.pk) if form.is_bound else user
+    return render(request, "accounts/profile.html", {
+        "form": form, "password_form": password_form, "saved": saved, **profile_overview(user)})

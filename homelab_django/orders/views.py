@@ -1,16 +1,18 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from catalog.models import LabPrice, Package, Service
 from core.models import Notification
+from core.templatetags.brand import bn
 
 from .cart import Cart
 from .coupons import CouponError, check_coupon
-from .forms import CheckoutForm, PrescriptionForm, TrackOrderForm
+from .forms import MAX_UPLOAD_MB, CheckoutForm, PrescriptionForm, TrackOrderForm
 from .models import Order
 from .services import create_order_from_cart
 
@@ -39,6 +41,8 @@ def cart_add_service(request, service_id):
         lab_id = None
     cart = Cart(request)
     result = cart.add_service(service.pk, int(lab_id) if lab_id else None)
+    if request.POST.get("day"):
+        cart.set_day(request.POST["day"][:10])
     if result == "in_package":
         messages.info(request, f"{service.name} আপনার কার্টের প্যাকেজেই আছে, তাই আলাদা করে যোগ করা হয়নি।")
     else:
@@ -61,8 +65,14 @@ def cart_remove_service(request, service_id):
 @require_POST
 def cart_add_package(request, package_id):
     package = get_object_or_404(Package.objects.active(), pk=package_id)
-    removed, lab_changed = Cart(request).set_package(package)
+    cart = Cart(request)
+    before = Package.objects.filter(pk=cart.data["package"]).exclude(pk=package.pk).first()
+    removed, lab_changed = cart.set_package(package)
+    if request.POST.get("day"):
+        cart.set_day(request.POST["day"][:10])
     messages.success(request, f"{package.name} কার্টে যোগ হয়েছে।")
+    if before:
+        messages.info(request, f"এক অর্ডারে একটি প্যাকেজ নেওয়া যায়, তাই আগের {before.name} সরিয়ে দেওয়া হয়েছে।")
     if removed:
         names = ", ".join(Service.objects.filter(pk__in=removed).order_by("name").values_list("name", flat=True))
         messages.info(request, f"{names} প্যাকেজেই আছে, তাই আলাদা লিস্ট থেকে সরিয়ে দেওয়া হয়েছে।")
@@ -113,7 +123,8 @@ def checkout(request):
 
     user = request.user
     initial = {"patient_name": user.name, "contact_no": user.phone, "email": user.email,
-               "address": user.address, "gender": user.gender, "coupon_code": cart.data.get("coupon") or ""}
+               "address": user.address, "gender": user.gender, "coupon_code": cart.data.get("coupon") or "",
+               "sample_collection_date": cart.day}
     form = CheckoutForm(request.POST or None, initial=initial)
     report_mode = request.POST.get("report_mode", Order.ReportMode.SOFT)
     summary = cart.summary(report_mode=report_mode)
@@ -150,8 +161,34 @@ def checkout(request):
 # ---------------------------------------------------------------- আমার অর্ডার
 @login_required
 def my_orders(request):
-    orders = Order.objects.filter(customer=request.user).select_related("lab")
-    return render(request, "orders/my_orders.html", {"orders": orders})
+    from accounts.overview import patients, user_orders  # ওই ফাইল এখান থেকে ধাপের তালিকা নেয়
+
+    orders = user_orders(request.user)
+    return render(request, "orders/my_orders.html", {"orders": orders, "patients": patients(orders)})
+
+
+@login_required
+@require_POST
+def order_again(request, order_id):
+    """পুরনো অর্ডারের টেস্ট ও প্যাকেজ আজকের দামে কার্টে তোলে। যেগুলো এখন আর নেওয়া হয় না সেগুলো বাদ যায়।"""
+    order = get_object_or_404(Order, order_id=order_id, customer=request.user)
+    cart = Cart(request)
+    package = Package.objects.active().filter(pk=order.package_id).first()
+    if package:
+        cart.set_package(package)
+    wanted = list(order.items.values_list("service_id", flat=True))
+    active = set(Service.objects.active().filter(pk__in=wanted).values_list("pk", flat=True))
+    for pk in wanted:
+        if pk in active:
+            cart.add_service(pk, order.lab_id if order.lab.status == "active" else None)
+    if not active and not package:
+        messages.error(request, "এই অর্ডারের টেস্টগুলো এখন আর নেওয়া হয় না। তালিকা থেকে নতুন করে বেছে নিন।")
+        return redirect("catalog:service_list")
+    messages.success(request, "আগের অর্ডারের টেস্টগুলো কার্টে যোগ হয়েছে। দাম আজকের হিসাবে।")
+    missing = len(set(wanted) - active)
+    if missing:
+        messages.info(request, f"{bn(missing)}টি টেস্ট এখন আর নেওয়া হয় না, তাই সেগুলো বাদ গেছে।")
+    return redirect("orders:cart")
 
 
 def _can_view(request, order):
@@ -173,8 +210,19 @@ def order_detail(request, order_id):
 
 ORDER_STEPS = [
     ("pending", "অর্ডার গ্রহণ"), ("confirmed", "নিশ্চিত"), ("assigned-provider", "সংগ্রহকারী নির্ধারিত"),
-    ("sample-collected", "স্যাম্পল সংগৃহীত"), ("processing", "ল্যাবে"), ("report-delivered", "রিপোর্ট প্রস্তুত"),
+    ("sample-collected", "নমুনা সংগৃহীত"), ("processing", "ল্যাবে"), ("report-delivered", "রিপোর্ট প্রস্তুত"),
 ]
+
+
+# "রিপোর্ট খুঁজুন" পেজে প্রতিটি ধাপের মানে
+STEP_NOTES = {
+    "pending": "আপনার অর্ডার আমরা পেয়েছি। টিম সেটি দেখছে।",
+    "confirmed": "ফোনে কথা বলে টেস্ট, ঠিকানা ও সময় ঠিক হয়েছে।",
+    "assigned-provider": "কে নমুনা নিতে যাবেন তা ঠিক হয়েছে।",
+    "sample-collected": "আপনার বাসা থেকে নমুনা নেওয়া হয়েছে।",
+    "processing": "আপনার বেছে নেওয়া ল্যাবে পরীক্ষা চলছে।",
+    "report-delivered": "রিপোর্ট নামানোর বাটন অর্ডারের পেজে এসে গেছে।",
+}
 
 
 def _step_index(status):
@@ -190,7 +238,7 @@ def track_order(request):
     # SMS-এর লিংকে শুধু ?order_id= থাকে; তখন ফর্মে আইডি বসিয়ে মোবাইল নম্বর চাওয়া হয়
     form = TrackOrderForm(data, initial={"order_id": request.GET.get("order_id", "")})
     if form.is_bound and form.is_valid():
-        order = Order.objects.filter(order_id=form.cleaned_data["order_id"].strip(),
+        order = Order.objects.filter(order_id=form.cleaned_data["order_id"],
                                      contact_no=form.cleaned_data["contact_no"]).first()
         if order:
             tracked = request.session.get("tracked_orders", [])
@@ -198,7 +246,16 @@ def track_order(request):
                 request.session["tracked_orders"] = (tracked + [order.order_id])[-20:]
             return redirect("orders:order_detail", order_id=order.order_id)
         form.add_error(None, "এই আইডি ও মোবাইল নম্বরে কোনো অর্ডার পাওয়া যায়নি।")
-    return render(request, "orders/track.html", {"form": form})
+    # আগে যেগুলো খুলেছেন বা নিজের অ্যাকাউন্টের অর্ডার: আবার আইডি লিখতে হয় না
+    mine = Q(order_id__in=request.session.get("tracked_orders", []))
+    if request.user.is_authenticated:
+        mine |= Q(customer=request.user)
+    recent = list(Order.objects.filter(mine).order_by("-created_at")[:3])
+    for o in recent:
+        o.step = _step_index(o.status) + 1
+    return render(request, "orders/track.html", {
+        "form": form, "recent": recent, "steps": [(k, label, STEP_NOTES[k]) for k, label in ORDER_STEPS],
+        "retention_days": settings.REPORT_RETENTION_DAYS})
 
 
 # ---------------------------------------------------------------- প্রেসক্রিপশন
@@ -215,6 +272,8 @@ def upload_prescription(request):
         Notification.objects.create(message=f"নতুন প্রেসক্রিপশন: {p.name} ({p.contact_no})",
                                     link="/staff/prescriptions/",
                                     audience=Notification.Audience.ADMIN)
-        messages.success(request, "প্রেসক্রিপশন পেয়েছি। আমাদের টিম শিগগিরই আপনাকে ফোন করবে।")
+        request.session["rx_sent"] = {"name": p.name, "phone": p.contact_no}
         return redirect("orders:upload_prescription")
-    return render(request, "orders/upload_prescription.html", {"form": form})
+    return render(request, "orders/upload_prescription.html", {
+        "form": form, "sent": request.session.pop("rx_sent", None) if request.method == "GET" else None,
+        "retention_days": settings.PRESCRIPTION_RETENTION_DAYS, "max_mb": MAX_UPLOAD_MB})

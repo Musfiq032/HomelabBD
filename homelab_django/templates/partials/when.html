@@ -1,0 +1,11 @@
+{% load brand %}{# দিন বাছলে রিপোর্টের সম্ভাব্য তারিখ: static/js/test-detail.js #}
+    <section id="when" data-when data-days="{{ days }}">
+      <h2>কবে রিপোর্ট পাবেন</h2>
+      <fieldset class="td-days" data-day-list hidden><legend>কবে নমুনা দিতে চান? একটি দিন বাছুন।</legend></fieldset>
+      <ol class="td-track" data-track>
+        <li style="--i:0"><i>{% include "partials/icon.html" with n="drop" %}</i><strong>নমুনা দেওয়া</strong><span data-from>আপনার বাসায়</span></li>
+        <li style="--i:1"><i>{% include "partials/icon.html" with n="tube" %}</i><strong>ল্যাবে পরীক্ষা</strong><span>{{ days|bn }} দিন</span></li>
+        <li style="--i:2"><i>{% include "partials/icon.html" with n="report" %}</i><strong>রিপোর্ট</strong><span data-to aria-live="polite">অনলাইনে</span></li>
+      </ol>
+      <p class="td-note">তারিখটি সম্ভাব্য। অর্ডার করার সময় তারিখ ও সময় চূড়ান্ত করবেন।</p>
+    </section>

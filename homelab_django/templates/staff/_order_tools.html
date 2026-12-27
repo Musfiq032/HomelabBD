@@ -1,0 +1,3 @@
+<div class="section-head"><h1>অর্ডার</h1>
+  <div class="seg" aria-label="কীভাবে দেখবেন"><a href="{% url 'staff:order_list' %}" class="{% if not columns %}on{% endif %}">{% include "partials/icon.html" with n="list" %}তালিকা</a><a href="{% url 'staff:order_list' %}?view=board" class="{% if columns %}on{% endif %}">{% include "partials/icon.html" with n="board" %}বোর্ড</a></div>
+</div>

@@ -1,80 +1,126 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static brand %}
+{% block body_class %}home{% endblock %}
+{% block head %}<link rel="stylesheet" href="{% static 'css/home.css' %}">{% endblock %}
 {% block content %}
-<section class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <h1>ঘরে বসেই ল্যাব টেস্ট, রিপোর্ট আসবে আপনার ফোনে</h1>
-      <p class="lead">প্রশিক্ষিত কর্মী আপনার বাসায় এসে স্যাম্পল নেবেন। পরীক্ষা হবে দেশের বিশ্বস্ত ল্যাবে, আর রিপোর্ট পাবেন অনলাইনে বা হাতে।</p>
-      <form class="hero-search" action="{% url 'catalog:service_list' %}" method="get" role="search">
-        <input type="search" name="q" placeholder="টেস্টের নাম লিখুন, যেমন CBC" aria-label="টেস্ট খুঁজুন">
+<section class="hero" data-hero>
+  {% include "core/_hero_scene.html" %}
+  <div class="hero-in">
+    <div class="hero-text">
+      <h1>ঘরে বসে নমুনা দিন, রিপোর্ট পান হাতে</h1>
+      <p class="lead">আমাদের সংগ্রাহক আপনার বাসায় গিয়ে নমুনা নেবেন। পরীক্ষা হবে আপনার বেছে নেওয়া ল্যাবে।</p>
+      <form class="search" action="{% url 'catalog:service_list' %}" method="get" role="search" data-suggest-box>
+        {% include "partials/icon.html" with n="search" %}
+        <input type="search" name="q" placeholder="টেস্টের নাম, যেমন CBC" aria-label="টেস্ট খুঁজুন" autocomplete="off">
         <button class="btn btn-primary" type="submit">খুঁজুন</button>
       </form>
-      <p class="small" style="margin-top:12px;opacity:.9">{{ service_count }}টি টেস্ট · {{ labs|length }}টি পার্টনার ল্যাব</p>
+      <p class="hero-more">{{ service_count|bn }}টি টেস্ট থেকে খুঁজুন, অথবা <a href="{% url 'orders:upload_prescription' %}">প্রেসক্রিপশনের ছবি পাঠান</a></p>
     </div>
-    <div class="hero-card">
-      <h3 style="color:#fff">কীভাবে কাজ করে</h3>
-      <ol>
-        <li>টেস্ট বা প্যাকেজ বেছে নিন, অথবা ফোন করুন</li>
-        <li>সুবিধামতো দিন ও সময় ঠিক করুন</li>
-        <li>আমাদের কর্মী বাসায় এসে স্যাম্পল নেবেন</li>
-        <li>রিপোর্ট পাবেন অনলাইনে বা হাতে</li>
-      </ol>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
-        <a class="btn btn-white" href="{% url 'orders:upload_prescription' %}">প্রেসক্রিপশন দিন</a>
-        <a class="btn btn-white" href="tel:{{ site_phone|cut:'-' }}">কল করুন: {{ site_phone }}</a>
-      </div>
-    </div>
+    {% include "core/_hero_info.html" %}
   </div>
 </section>
 
-{% if banners %}
-<section class="section" style="padding-bottom:0">
+{% include "core/_journey.html" %}
+
+{% if compare %}
+<section class="section compare" aria-labelledby="compare-title">
   <div class="wrap">
-    <div class="banners">
-      {% for b in banners %}{% if b.image %}
-        <a href="{{ b.link|default:'#' }}" target="{{ b.target }}"><img src="{{ b.image.url }}" alt="{{ b.title }}"></a>
-      {% endif %}{% endfor %}
+    <h2 id="compare-title">একই টেস্ট, কোন ল্যাবে কত দাম</h2>
+    <p class="muted compare-lead">টেস্ট বেছে নিন, তারপর পছন্দের ল্যাব।</p>
+    <div class="compare-grid">
+      <div class="compare-list" data-compare-list>
+        {% for s in popular_services %}
+        <a href="{{ s.get_absolute_url }}" data-index="{{ forloop.counter0 }}"{% if forloop.first %} class="on"{% endif %}>{{ s.name }}<span>৳{{ s.min_price|floatformat:0 }} থেকে</span></a>
+        {% endfor %}
+      </div>
+      {% with first=compare.0 %}
+      <form class="compare-panel" method="post" action="{{ first.add }}" data-compare-panel>
+        {% csrf_token %}
+        <h3 data-name>{{ first.name }}</h3>
+        <p class="muted" data-meta>{% if first.sample %}নমুনা: {{ first.sample }}। {% endif %}রিপোর্ট {{ first.days|bn }} দিনে।</p>
+        <div class="lab-bars" role="radiogroup" aria-label="ল্যাব" data-bars>
+          {% for p in first.prices %}
+          <label class="lab-bar"><span><input type="radio" name="lab" value="{{ p.id }}"{% if forloop.first %} checked{% endif %}>{{ p.lab }}</span><strong>৳{{ p.price }}</strong></label>
+          {% endfor %}
+        </div>
+        <div class="compare-foot">
+          <button class="btn btn-primary" type="submit" name="then" value="checkout">বুক করুন</button>
+          <a href="{{ first.url }}" data-link>টেস্টের বিস্তারিত</a>
+        </div>
+        <p class="muted small">প্রতি অর্ডারে কালেকশন চার্জ ৳{{ collection_charge|floatformat:0 }} ও ম্যাটেরিয়াল খরচ ৳{{ material_cost|floatformat:0 }} যোগ হয়।</p>
+      </form>
+      {% endwith %}
     </div>
+    <p class="compare-all"><a class="btn btn-outline" href="{% url 'catalog:service_list' %}">সব টেস্ট দেখুন</a></p>
   </div>
 </section>
+{{ compare|json_script:"compare-data" }}
 {% endif %}
 
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>জনপ্রিয় টেস্ট</h2>
-      <a href="{% url 'catalog:service_list' %}">সব টেস্ট দেখুন →</a>
-    </div>
-    <div class="grid grid-4">
-      {% for s in popular_services %}{% include "partials/service_card.html" %}{% endfor %}
-    </div>
-  </div>
-</section>
+{% if banners %}{% for b in banners %}{% if b.image %}
+<section class="banner"><div class="wrap"><a href="{{ b.link|default:'#' }}" target="{{ b.target }}"><img src="{{ b.image.url }}" alt="{{ b.title }}" loading="lazy"></a></div></section>
+{% endif %}{% endfor %}{% endif %}
 
 {% if packages %}
-<section class="section section-alt">
-  <div class="wrap">
-    <div class="section-head">
-      <h2>হেলথ চেকআপ প্যাকেজ</h2>
-      <a href="{% url 'catalog:package_list' %}">সব প্যাকেজ →</a>
+<section class="section section-mist packages" aria-labelledby="pack-title">
+  <div class="wrap section-head">
+    <h2 id="pack-title">হেলথ চেকআপ প্যাকেজ</h2>
+    <div class="rail-nav">
+      <a href="{% url 'catalog:package_list' %}">সব প্যাকেজ</a>
+      <button type="button" data-rail="-1" aria-label="আগের প্যাকেজ">{% include "partials/icon.html" with n="prev" %}</button>
+      <button type="button" data-rail="1" aria-label="পরের প্যাকেজ">{% include "partials/icon.html" with n="next" %}</button>
     </div>
-    <div class="grid grid-3">
-      {% for p in packages %}{% include "partials/package_card.html" %}{% endfor %}
-    </div>
+  </div>
+  <div class="rail" data-rail-track tabindex="0" aria-label="প্যাকেজের তালিকা">
+    {% for p in packages %}{% include "partials/package_card.html" %}{% endfor %}
   </div>
 </section>
 {% endif %}
 
-<section class="section">
-  <div class="wrap">
-    <h2 style="text-align:center">কেন হোমল্যাব বিডি</h2>
-    <div class="grid grid-4" style="margin-top:24px">
-      <div class="step"><div class="num">১</div><h3>বাসায় স্যাম্পল সংগ্রহ</h3><p class="muted small">লাইনে দাঁড়ানো বা যানজটের ঝামেলা নেই।</p></div>
-      <div class="step"><div class="num">২</div><h3>বিশ্বস্ত ল্যাব</h3><p class="muted small">{% for l in labs|slice:":3" %}{{ l.name }}{% if not forloop.last %}, {% endif %}{% endfor %} সহ পার্টনার ল্যাব।</p></div>
-      <div class="step"><div class="num">৩</div><h3>স্বচ্ছ দাম</h3><p class="muted small">প্রতিটি ল্যাবের দাম পাশাপাশি দেখে বেছে নিন।</p></div>
-      <div class="step"><div class="num">৪</div><h3>অনলাইনে রিপোর্ট</h3><p class="muted small"><a href="{% url 'orders:track' %}">অর্ডার আইডি দিয়ে</a> যেকোনো সময় অর্ডার ও রিপোর্ট দেখুন।</p></div>
+<section class="rx" data-seen>
+  <div class="wrap rx-in">
+    <div>
+      <h2>কোন টেস্ট লাগবে বুঝতে পারছেন না?</h2>
+      <p>ডাক্তারের প্রেসক্রিপশনের ছবি পাঠান। আমরা দেখে ফোনে টেস্টের নাম ও মোট খরচ জানাব।</p>
+      <div class="btn-row">
+        <a class="btn btn-navy" href="{% url 'orders:upload_prescription' %}">প্রেসক্রিপশন দিন</a>
+        <a class="btn rx-call" href="tel:{{ site_phone|cut:'-' }}">{% include "partials/icon.html" with n="phone" %}{{ site_phone }}</a>
+      </div>
+    </div>
+    <svg class="rx-art" viewBox="0 0 520 380" aria-hidden="true">
+      <g class="rx-paper">
+        <path fill="#fff" d="M40 30H290V330L246 374H40Z"/><path fill="#BFE6E0" d="M290 330H246V374Z"/>
+        <text x="66" y="88" font-size="44" font-weight="700" fill="#131E3C" font-family="Poppins">Rx</text>
+        <path stroke="#D6E1E4" stroke-width="8" stroke-linecap="round" d="M150 62H262M150 84H226"/>
+        <g class="rx-lines" fill="none" stroke="#131E3C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+          <path pathLength="1" d="M70 146c12-16 18 14 30 0s18 12 30 0 20 10 34 0 24 4 38-2"/>
+          <path pathLength="1" d="M70 204c14-14 20 12 32 0s22 12 36 0 18 8 30 0"/>
+          <path pathLength="1" d="M70 262c10-16 20 14 32 0s20 12 34 0 22 12 36 0 24 6 44-2"/>
+        </g>
+      </g>
+      <g class="rx-items" font-family="Poppins" font-weight="600" font-size="22" fill="#131E3C">
+        <g><rect x="250" y="112" width="236" height="60" rx="8" fill="#fff"/><circle cx="284" cy="142" r="15" fill="#17B47C"/><path d="m277 142 5 6 10-11" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/><text x="314" y="150">CBC</text></g>
+        <g><rect x="232" y="184" width="254" height="60" rx="8" fill="#fff"/><circle cx="266" cy="214" r="15" fill="#17B47C"/><path d="m259 214 5 6 10-11" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/><text x="296" y="222">Lipid Profile</text></g>
+        <g><rect x="250" y="256" width="236" height="60" rx="8" fill="#fff"/><circle cx="284" cy="286" r="15" fill="#17B47C"/><path d="m277 286 5 6 10-11" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round"/><text x="314" y="294">TSH</text></g>
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="faq-title">
+  <div class="wrap faq-split">
+    <div class="faq-side">
+      <h2 id="faq-title">বুক করার আগে জেনে নিন</h2>
+      {% include "core/_faq_info.html" %}
+    </div>
+    <div class="faq" data-faq>
+      <details open data-info="fast"><summary>খালি পেটে থাকতে হবে কি?</summary><p>কিছু টেস্টে (যেমন Fasting Blood Sugar, Lipid Profile) ৮ থেকে ১২ ঘণ্টা খালি পেটে থাকতে হয়। বুক করার সময় আমাদের টিম জানিয়ে দেবে।</p></details>
+      <details data-info="slots"><summary>নমুনা নিতে কখন আসবেন?</summary><p>সকাল ৮টা থেকে রাত ৮টার মধ্যে আপনার বেছে নেওয়া দুই ঘণ্টার সময়ে।</p></details>
+      <details data-info="area"><summary>কোন কোন এলাকায় সেবা দেন?</summary><p>বর্তমানে ঢাকা শহরের বেশিরভাগ এলাকায়। আপনার এলাকা নিশ্চিত হতে কল করুন: {{ site_phone }}।</p></details>
+      <details data-info="pay"><summary>কীভাবে পেমেন্ট করব?</summary><p>নগদ, বিকাশ বা রকেটে। নমুনা নেওয়ার সময় পরিশোধ করতে পারবেন।</p></details>
+      <p class="faq-all"><a href="{% url 'core:faq' %}">সব প্রশ্ন ও উত্তর</a></p>
     </div>
   </div>
 </section>
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/home.js' %}" defer></script>{% endblock %}

@@ -1,14 +1,14 @@
 {% extends "base.html" %}
 {% block title %}অর্ডার #{{ order.order_id }}{% endblock %}
 {% block content %}
+<div class="page-head"><div class="wrap"><h1>অর্ডার #{{ order.order_id }}</h1><p>{{ order.sample_collection_date|date:"d M Y" }}, {{ order.get_time_slot_display }}</p></div></div>
 <section class="section"><div class="wrap">
-  <h1>অর্ডার #{{ order.order_id }}</h1>
   {% if order.status == "canceled" %}
     <p class="notice">এই অর্ডারটি বাতিল করা হয়েছে।</p>
   {% else %}
   <ol class="progress">
     {% for key, label in steps %}
-      <li class="{% if forloop.counter0 < step_index %}done{% elif forloop.counter0 == step_index %}current{% endif %}">{{ label }}</li>
+      <li class="{% if forloop.counter0 < step_index %}done{% elif forloop.counter0 == step_index %}current{% endif %}" style="--i:{{ forloop.counter0 }}">{{ label }}</li>
     {% endfor %}
   </ol>
   {% endif %}
@@ -37,7 +37,7 @@
         {% endif %}
       </div>
       <div class="card" style="margin-top:20px">
-        <h3>স্যাম্পল সংগ্রহ</h3>
+        <h3>নমুনা সংগ্রহ</h3>
         <p>{{ order.patient_name }}{% if order.age_years %}, {{ order.age_years }} বছর{% endif %} · {{ order.contact_no }}<br>
            {{ order.address }}{% if order.thana %}, {{ order.thana }}{% endif %}<br>
            {{ order.sample_collection_date|date:"d M Y" }}, {{ order.get_time_slot_display }}<br>
@@ -45,7 +45,7 @@
       </div>
     </div>
     <aside class="card">
-      <h3>হিসাব</h3>
+      <h2 class="h3">হিসাব</h2>
       <table class="summary">
         <tr><td>টেস্টের দাম</td><td class="num">৳{{ order.subtotal|floatformat:0 }}</td></tr>
         {% if order.discount_amount %}<tr><td>ছাড়</td><td class="num">- ৳{{ order.discount_amount|floatformat:0 }}</td></tr>{% endif %}

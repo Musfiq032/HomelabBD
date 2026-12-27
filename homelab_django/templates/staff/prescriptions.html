@@ -1,19 +1,20 @@
 {% extends "staff/base_staff.html" %}
 {% block title %}প্রেসক্রিপশন{% endblock %}
 {% block staff_content %}
-<h1>প্রেসক্রিপশন</h1>
+<div class="section-head"><div><h1>প্রেসক্রিপশন</h1><p class="muted">ছবি দেখে ফোন করুন, তারপর অর্ডার তৈরি করে "সমাধান হয়েছে" দিন।</p></div></div>
 <div class="tabs">
   <a href="?tab=pending" class="{% if tab == 'pending' %}active{% endif %}">অপেক্ষমাণ</a>
   <a href="?tab=resolved" class="{% if tab == 'resolved' %}active{% endif %}">সমাধান হয়েছে</a>
 </div>
-<table class="table compact">
-  <thead><tr><th>সময়</th><th>নাম</th><th>মোবাইল</th><th>ফাইল</th><th></th></tr></thead>
-  <tbody>
+{% if items %}<div class="rx-grid">
   {% for p in items %}
-    <tr><td>{{ p.created_at|date:"d M, h:i A" }}</td><td>{{ p.name }}</td><td><a href="tel:{{ p.contact_no }}">{{ p.contact_no }}</a></td>
-      <td><a href="{% url 'reports:prescription_file' p.pk %}" target="_blank">দেখুন</a></td>
-      <td>{% if p.status == "pending" %}<form method="post">{% csrf_token %}<input type="hidden" name="id" value="{{ p.pk }}"><a class="btn btn-sm btn-outline" href="{% url 'staff:order_create' %}">অর্ডার তৈরি</a> <button class="btn btn-sm btn-primary">সমাধান হয়েছে</button></form>{% else %}{{ p.resolved_by.name|default:"" }}{% endif %}</td></tr>
-  {% empty %}<tr><td colspan="5" class="muted">কিছু নেই।</td></tr>{% endfor %}
-  </tbody>
-</table>
+  <article class="box rx-item">
+    <a class="rx-thumb" href="{% url 'reports:prescription_file' p.pk %}" target="_blank" rel="noopener">{% include "partials/icon.html" with n="report" %}<span>ছবি বা PDF খুলুন</span></a>
+    <div><h2>{{ p.name }}</h2><p class="muted">{{ p.created_at|date:"d M, h:i A" }}</p></div>
+    <a class="btn btn-outline btn-sm" href="tel:{{ p.contact_no }}">{% include "partials/icon.html" with n="phone" %}{{ p.contact_no }}</a>
+    {% if p.status == "pending" %}<form method="post" class="btn-row">{% csrf_token %}<input type="hidden" name="id" value="{{ p.pk }}"><a class="btn btn-sm btn-primary" href="{% url 'staff:order_create' %}?name={{ p.name|urlencode }}&phone={{ p.contact_no|urlencode }}">অর্ডার তৈরি</a><button class="btn btn-sm btn-quiet">সমাধান হয়েছে</button></form>
+    {% elif p.resolved_by %}<p class="muted small">{{ p.resolved_by.name }} সমাধান করেছেন</p>{% endif %}
+  </article>
+  {% endfor %}
+</div>{% else %}<div class="box"><p class="empty">এখানে কিছু নেই।</p></div>{% endif %}
 {% endblock %}

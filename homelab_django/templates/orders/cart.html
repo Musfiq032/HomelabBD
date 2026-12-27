@@ -1,11 +1,12 @@
 {% extends "base.html" %}
+{% load brand %}
 {% block title %}কার্ট{% endblock %}
 {% block content %}
+<div class="page-head"><div class="wrap"><h1>আপনার কার্ট</h1></div></div>
 <section class="section"><div class="wrap">
-  <h1>আপনার কার্ট</h1>
   {% if cart.is_empty %}
     <div class="empty">
-      <p>কার্ট খালি।</p>
+      <p>কার্ট খালি। টেস্ট বেছে নিন, অথবা প্রেসক্রিপশনের ছবি পাঠান।</p>
       <a class="btn btn-primary" href="{% url 'catalog:service_list' %}">টেস্ট বেছে নিন</a>
       <a class="btn btn-outline" href="{% url 'orders:upload_prescription' %}">প্রেসক্রিপশন দিন</a>
     </div>
@@ -13,11 +14,11 @@
   <div class="detail">
     <div>
       {% if s.package %}
-      <div class="card" style="margin-bottom:16px">
+      <div class="package-in-cart">
         <div class="actions"><h3>{{ s.package.name }}</h3>
           <form method="post" action="{% url 'orders:cart_remove_package' %}">{% csrf_token %}<button class="btn btn-sm btn-outline" type="submit">সরান</button></form>
         </div>
-        <p class="muted small">{{ s.package_lines|length }}টি টেস্ট · {{ s.package.lab.name }}</p>
+        <p class="muted small">{{ s.package.lab.name }}, {{ s.package_lines|length|bn }}টি টেস্ট</p>
         <p class="small">{% for l in s.package_lines %}{{ l.service.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
         <span class="price">৳{{ s.package.price|floatformat:0 }}{% if s.package_discount %}<del>৳{{ s.package.regular_price|floatformat:0 }}</del>{% endif %}</span>
       </div>
@@ -53,11 +54,11 @@
         {% endfor %}
       </form>
       {% endif %}
-      <p style="margin-top:20px"><a href="{% url 'catalog:service_list' %}">+ আরও টেস্ট যোগ করুন</a></p>
+      <p style="margin-top:20px"><a href="{% url 'catalog:service_list' %}">আরও টেস্ট যোগ করুন</a></p>
     </div>
 
     <aside class="card">
-      <h3>হিসাব</h3>
+      <h2 class="h3">হিসাব</h2>
       {% include "orders/_summary.html" %}
       <form method="post" action="{% url 'orders:cart_coupon' %}" class="coupon-form">
         {% csrf_token %}

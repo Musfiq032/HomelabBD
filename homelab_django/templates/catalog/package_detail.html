@@ -1,39 +1,104 @@
 {% extends "base.html" %}
+{% load brand static %}
 {% block title %}{{ package.name }}{% endblock %}
 {% block description %}{{ package.description|truncatechars:150 }}{% endblock %}
 {% block content %}
-<section class="section">
-  <div class="wrap">
-    <div class="breadcrumb"><a href="{% url 'core:home' %}">হোম</a> / <a href="{% url 'catalog:package_list' %}">প্যাকেজ</a></div>
-    <div class="detail">
-      <div>
-        <h1>{{ package.name }}</h1>
-        <div class="facts">
-          <span class="tag">{{ package.lab.name }}</span>
-          <span class="tag">{{ items|length }}টি টেস্ট</span>
-          {% if package.discount_percentage %}<span class="tag tag-red">{{ package.discount_percentage|floatformat:0 }}% ছাড়</span>{% endif %}
-        </div>
-        {% if package.image %}<img class="card-img" src="{{ package.image.url }}" alt="{{ package.name }}" style="margin-bottom:20px">{% endif %}
-        {% if package.description %}<p>{{ package.description|linebreaksbr }}</p>{% endif %}
-        <h2 style="margin-top:28px">যে টেস্টগুলো আছে</h2>
-        <table class="table">
-          <thead><tr><th>টেস্ট</th><th>স্যাম্পল</th><th class="num">আলাদা দাম</th></tr></thead>
-          <tbody>
-          {% for s, price in items %}
-            <tr><td><a href="{{ s.get_absolute_url }}">{{ s.name }}</a></td><td>{{ s.sample_type|default:"-" }}</td><td class="num">{% if price %}৳{{ price.price|floatformat:0 }}{% else %}-{% endif %}</td></tr>
-          {% endfor %}
-          </tbody>
-        </table>
+{% include "partials/sample_art.html" %}
+<div class="td">
+<div class="page-head td-head"><div class="wrap">
+  <div class="td-grid"><div class="td-title has-rack">
+    <div class="breadcrumb"><a href="{% url 'catalog:package_list' %}">সব প্যাকেজ</a>{% if package.category %} / <a href="{% url 'catalog:package_list' %}?category={{ package.category.pk }}">{{ package.category.name }}</a>{% endif %}</div>
+    <h1>{{ package.name }}</h1>
+    <ul class="facts">
+      <li>{% include "partials/icon.html" with n="tube" %}{{ items|length|bn }}টি টেস্ট</li>
+      <li>{% include "partials/icon.html" with n="report" %}রিপোর্ট {{ package.days|bn }} দিনে</li>
+      <li>{% include "partials/icon.html" with n="home" %}নমুনা নেওয়া হয় বাসায়</li>
+    </ul>
+    <div class="td-art rack">{% for t in package.tubes|slice:":4" %}{% include "partials/tube.html" with tube=t class="rack-tube" %}{% endfor %}</div>
+  </div></div>
+</div></div>
+
+<div class="wrap td-grid td-body">
+  <div class="td-main">
+    {% if package.description or package.image %}
+    <section id="about">
+      {% if package.image %}<img class="card-img" src="{{ package.image.url }}" alt="{{ package.name }}" style="margin-bottom:24px">{% endif %}
+      {% if package.description %}<div class="td-clip" data-clip><p>{{ package.description|linebreaksbr }}</p></div>{% endif %}
+    </section>
+    {% endif %}
+
+    <section id="tests">
+      <h2>যে টেস্টগুলো আছে</h2>
+      <p class="muted">টেস্টের নামে চাপ দিলে বিস্তারিত দেখা যাবে।</p>
+      <div class="pd-tests faq">
+        {% for s, price in items %}
+        <details name="pd-test"><summary>{% include "partials/tube.html" with tube=s.sample_tube class="pd-tube" %}<span><strong>{{ s.name }}</strong><small>{{ s.group.name|default:"" }}</small></span>{% if price %}<b>৳{{ price.price|floatformat:0 }}</b>{% endif %}</summary>
+          <div class="pd-more">{% for title, text in s.about %}<p><strong>{{ title }}</strong><span lang="en">{{ text|linebreaksbr }}</span></p>{% endfor %}<a href="{{ s.get_absolute_url }}">এই টেস্টের পেজ দেখুন</a></div>
+        </details>
+        {% endfor %}
       </div>
-      <aside class="card">
-        <span class="muted small">প্যাকেজের দাম</span>
-        <span class="price">৳{{ package.price|floatformat:0 }}{% if package.discount_percentage %}<del>৳{{ package.regular_price|floatformat:0 }}</del>{% endif %}</span>
-        <form method="post" action="{% url 'orders:cart_add_package' package.pk %}">{% csrf_token %}
-          <button class="btn btn-primary btn-block" type="submit">বুক করুন</button>
-        </form>
-        <p class="muted small">সকাল ৮টা থেকে রাত ৮টা, ঘরে এসে স্যাম্পল নেওয়া হয়।</p>
-      </aside>
-    </div>
+      {% if package.saving > 0 %}
+      <div class="pd-save" data-seen>
+        <p class="pd-bar" style="--w:100%"><span>আলাদা আলাদা করলে</span><strong>৳{{ package.regular|floatformat:0 }}</strong></p>
+        <p class="pd-bar now" style="--w:{% widthratio package.now package.regular 100 %}%"><span>প্যাকেজে</span><strong>৳{{ package.now|floatformat:0 }}</strong></p>
+        <p class="pd-gain">আপনার সাশ্রয় <strong>৳{{ package.saving|floatformat:0 }}</strong></p>
+      </div>
+      {% endif %}
+      <p class="td-advice">রিপোর্টের ফলাফল বুঝতে সবসময় আপনার চিকিৎসকের পরামর্শ নিন।</p>
+    </section>
+
+    {% include "partials/when.html" with days=package.days %}
+
+    {% if samples %}
+    <section id="sample">
+      <h2>কী কী নমুনা লাগবে</h2>
+      <div class="pd-samples">
+        {% for x in samples %}
+        <article>{% include "partials/tube.html" with tube=x.tube class="pd-big" %}
+          <div><h3>{% if x.info.what %}{{ x.info.what }}{% else %}{{ x.tests.0.sample_type }}{% endif %}</h3><p>{{ x.info.tube }}</p><p class="muted">{% for s in x.tests %}{{ s.name }}{% if not forloop.last %}, {% endif %}{% endfor %}</p></div></article>
+        {% endfor %}
+      </div>
+      {% if fasting %}
+      <div class="td-fast must"><b>৮-১২<small>ঘণ্টা</small></b><p><strong>খালি পেটে নমুনা দিতে হয়।</strong> এই প্যাকেজে {{ fasting|join:", " }} আছে, তাই নমুনা দেওয়ার আগে ৮ থেকে ১২ ঘণ্টা না খেয়ে থাকুন। সকালের সময় বাছলে সুবিধা হয়।</p></div>
+      {% else %}
+      <div class="td-fast"><p><strong>খালি পেটে থাকতে হবে?</strong> কিছু টেস্টে লাগে। এই প্যাকেজে লাগবে কি না, বুক করার সময় আমাদের টিম জানিয়ে দেবে।</p></div>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% include "partials/book_faq.html" %}
   </div>
-</section>
+
+  <aside class="td-book" aria-label="বুকিং"><div class="paper">
+    <form method="post" action="{% url 'orders:cart_add_package' package.pk %}" id="book" data-book>
+      {% csrf_token %}
+      <input type="hidden" name="day" data-day-field disabled>
+      <h2>প্যাকেজের দাম</h2>
+      <p class="price pd-price">৳{{ package.now|floatformat:0 }}{% if package.saving > 0 %} <del>৳{{ package.regular|floatformat:0 }}</del> <em>{{ package.discount_percentage|floatformat:0|bn }}% ছাড়</em>{% endif %}</p>
+      <p class="pd-lab">পরীক্ষা হবে <strong>{{ package.lab.name }}</strong>-এ</p>
+      <table class="summary">
+        <tr><td>{{ items|length|bn }}টি টেস্টের দাম</td><td class="num">৳{{ package.regular|floatformat:0 }}</td></tr>
+        {% if package.saving > 0 %}<tr><td>ছাড়</td><td class="num pcard-save">-৳{{ package.saving|floatformat:0 }}</td></tr>{% endif %}
+        <tr><td>কালেকশন চার্জ</td><td class="num">৳{{ collection_charge|floatformat:0 }}</td></tr>
+        <tr><td>ম্যাটেরিয়াল খরচ</td><td class="num">৳{{ material_cost|floatformat:0 }}</td></tr>
+        <tr class="total"><td>মোট</td><td class="num">৳{{ total|floatformat:0 }}</td></tr>
+      </table>
+      {% if package.pk == cart_package %}<a class="btn btn-primary btn-block" href="{% url 'orders:cart' %}">কার্টে আছে, কার্ট দেখুন</a>
+      {% else %}<button class="btn btn-primary btn-block" type="submit">বুক করুন</button>{% endif %}
+      <p class="muted small">এর সাথে আরও টেস্ট নিলেও কালেকশন চার্জ ও ম্যাটেরিয়াল খরচ একবারই লাগে।</p>
+    </form>
+  </div></aside>
+</div>
+{% if package.pk != cart_package %}
+<div class="td-bar" data-book-bar><p><strong>৳{{ total|floatformat:0 }}</strong><span>{{ package.lab.name }}</span></p><button class="btn btn-primary" type="submit" form="book">বুক করুন</button></div>
+{% endif %}
+</div>
+
+{% if others %}
+<section class="section section-mist td-related"><div class="wrap">
+  <div class="section-head"><h2>আরও প্যাকেজ</h2><a href="{% url 'catalog:package_list' %}">সবগুলো দেখুন</a></div>
+  <div class="tests packs">{% for p in others %}{% include "partials/pack_card.html" %}{% endfor %}</div>
+</div></section>
+{% endif %}
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/test-detail.js' %}" defer></script>{% endblock %}

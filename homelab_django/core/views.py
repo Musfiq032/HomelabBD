@@ -1,8 +1,12 @@
 from django.db.models import Min
 from django.shortcuts import render
+from django.urls import reverse
 
 from catalog.models import Banner, Lab, Package, Service
 from core.models import Status
+from orders.cart import setting_amount
+
+from .faq import faq_groups
 
 
 def home(request):
@@ -12,12 +16,25 @@ def home(request):
     """
     popular = (Service.objects.active()
                .annotate(min_price=Min("prices__price"))
+               .filter(min_price__gt=0)
                .select_related("group")
-               .order_by("-book_count", "name")[:8])
+               .order_by("-book_count", "name")[:7])
+    # "ল্যাবভেদে দাম" অংশের জাভাস্ক্রিপ্ট এই তালিকা পড়ে (templates/core/home.html-এ json_script)
+    compare = [{
+        "name": s.name, "sample": s.sample_type, "days": s.report_days, "url": s.get_absolute_url(),
+        "add": reverse("orders:cart_add_service", args=[s.pk]),
+        "prices": [{"id": p.lab_id, "lab": p.lab.name, "price": int(p.price)} for p in s.active_prices()],
+    } for s in popular]
+    # যেগুলোর দাম ল্যাবভেদে আলাদা সেগুলো আগে, নইলে তুলনার বারগুলো সমান দেখায়
+    pairs = sorted(zip(popular, compare), key=lambda x: len({p["price"] for p in x[1]["prices"]}) < 2)
+    popular, compare = [s for s, _ in pairs], [c for _, c in pairs]
     context = {
+        "compare": compare,
+        "collection_charge": setting_amount("Collection charge", "200"),
+        "material_cost": setting_amount("Material cost", "50"),
         "banners": Banner.objects.active(),
         "popular_services": popular,
-        "packages": Package.objects.active().select_related("lab", "category")[:6],
+        "packages": Package.objects.active().select_related("lab", "category").prefetch_related("services"),
         "labs": Lab.objects.filter(status=Status.ACTIVE, prices__isnull=False).distinct(),  # দাম আছে এমন ল্যাব
         "service_count": Service.objects.active().count(),
     }
@@ -25,7 +42,7 @@ def home(request):
 
 
 def faq(request):
-    return render(request, "core/faq.html")
+    return render(request, "core/faq.html", {"groups": faq_groups()})
 
 
 def terms(request):

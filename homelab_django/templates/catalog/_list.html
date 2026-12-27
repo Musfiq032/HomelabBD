@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% load brand static %}
+{# টেস্ট ও প্যাকেজের তালিকার একই খোলস: শিরোনাম, শর্টকাট, ফিল্টার, টুলবার। ফিল্টারের কাজ static/js/tests.js-এ #}
+{% block content %}
+{% include "partials/sample_art.html" %}
+<div class="page-head tests-head"><div class="wrap">
+  <h1 data-live="title">{% block heading %}{% endblock %}</h1>
+  <div class="search" role="search"{% block suggest %}{% endblock %}>
+    {% include "partials/icon.html" with n="search" %}
+    <input type="search" name="q" form="facets" value="{{ q }}" placeholder="{% block placeholder %}{% endblock %}" aria-label="খুঁজুন" autocomplete="off">
+    <button class="btn btn-primary" type="submit" form="facets">খুঁজুন</button>
+  </div>
+  {% if topics %}
+  <nav class="topics" aria-label="জনপ্রিয় বিষয়">
+    {% for t in topics %}<a href="{{ list_url }}?{{ topic_key }}={{ t.value }}" data-topic="{{ t.value }}" data-name="{{ topic_key }}"{% if t.on %} class="on" aria-current="true"{% endif %}>{% include "partials/topic_icon.html" with n=t.icon %}{{ t.label }}</a>{% endfor %}
+  </nav>
+  {% endif %}
+</div></div>
+<section class="section tests-section">
+  <div class="wrap tests-layout">
+    <aside class="facets" id="facets-panel" aria-label="ফিল্টার">
+      <form id="facets" method="get" action="{{ list_url }}">
+        <div class="facets-top"><h2>ফিল্টার</h2><a href="{{ list_url }}" data-reset>সব মুছুন</a><button type="button" class="facets-close" data-facets-close aria-label="ফিল্টার বন্ধ করুন">{% include "partials/icon.html" with n="x" %}</button></div>
+        <div class="facets-body">
+          {% block facets %}{% endblock %}
+        </div>
+        <div class="facets-foot"><button class="btn btn-primary btn-block" type="submit" data-facets-apply><span data-live="apply">{{ total|bn }}টি {% block unit1 %}{% endblock %} দেখুন</span></button></div>
+      </form>
+      <div class="facets-rx"><p><strong>কোন টেস্ট লাগবে বুঝতে পারছেন না?</strong> প্রেসক্রিপশনের ছবি পাঠান, আমরা দেখে জানাব।</p><a class="btn btn-sm btn-navy" href="{% url 'orders:upload_prescription' %}">ছবি পাঠান</a></div>
+    </aside>
+    <div class="tests-main">
+      <div class="tests-bar">
+        <p class="tests-count" data-live="count" role="status"><strong>{{ total|bn }}টি</strong> {% block unit2 %}{% endblock %}</p>
+        <button class="btn btn-sm btn-outline facets-open" type="button" data-facets-open aria-controls="facets-panel" aria-expanded="false">ফিল্টার<span data-live="active">{% if chips %} ({{ chips|length|bn }}){% endif %}</span></button>
+        <label class="tests-sort"><span>সাজান</span><select name="sort" form="facets">{% for v, label in sorts %}<option value="{{ v }}"{% if v == sort %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        {% block toggle %}{% endblock %}
+      </div>
+      <div class="tests-chips" data-live="chips">{% if chips %}{% for c in chips %}<a href="{{ list_url }}{{ c.url }}" data-live-link>{{ c.label }}{% include "partials/icon.html" with n="x" %}<span class="sr">সরান</span></a>{% endfor %}<a class="clear" href="{{ list_url }}" data-reset>সব মুছুন</a>{% endif %}</div>
+      <div data-live="results" data-results>
+      {% if total %}{% block cards %}{% endblock %}
+      {% else %}
+        <div class="empty">
+          {% if chips %}<p>এই ফিল্টারে কিছু নেই। একটি ফিল্টার সরিয়ে দেখুন।</p>
+          <a class="btn btn-primary" href="{{ list_url }}" data-reset>সব ফিল্টার মুছুন</a>
+          {% else %}<p>"{{ q }}" দিয়ে কিছু পাওয়া যায়নি। বানান বদলে দেখুন, অথবা প্রেসক্রিপশনের ছবি পাঠান।</p>
+          <a class="btn btn-primary" href="{% url 'orders:upload_prescription' %}">প্রেসক্রিপশন দিন</a>{% endif %}
+          <a class="btn btn-outline" href="tel:{{ site_phone|cut:'-' }}">{{ site_phone }}</a>
+        </div>
+      {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% block after %}{% endblock %}
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/tests.js' %}" defer></script>{% block more_scripts %}{% endblock %}{% endblock %}

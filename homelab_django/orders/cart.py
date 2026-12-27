@@ -5,6 +5,9 @@
 """
 from decimal import Decimal
 
+from django.utils import timezone
+from django.utils.dateparse import parse_date
+
 from catalog.models import Lab, LabPrice, Package, Service
 from core.models import SiteSetting, Status
 
@@ -32,6 +35,10 @@ class Cart:
         if not self.data["package"]:
             return set()
         return set(Package.objects.filter(pk=self.data["package"]).values_list("services__pk", flat=True))
+
+    def service_ids(self):
+        """কার্টে থাকা সব টেস্ট, প্যাকেজের ভেতরেরগুলোসহ।"""
+        return set(self.data["services"]) | self._package_service_ids()
 
     def add_service(self, service_id, lab_id=None):
         """টেস্ট যোগ করে। ফল: "added", "in_package" (প্যাকেজে আগেই আছে, তাই যোগ হয়নি)
@@ -72,6 +79,20 @@ class Cart:
         if not self.data["package"]:
             self.data["lab"] = lab_id
             self.save()
+
+    def set_day(self, text):
+        """টেস্টের পেজে বেছে নেওয়া নমুনার তারিখ (YYYY-MM-DD); চেকআউটের ফর্মে আগে থেকে বসে।"""
+        self.data["day"] = text
+        self.save()
+
+    @property
+    def day(self):
+        """আগে বাছা তারিখ, যদি এখনো আজ বা তার পরের হয়।"""
+        try:
+            day = parse_date(self.data.get("day") or "")
+        except ValueError:
+            return None
+        return day if day and day >= timezone.localdate() else None
 
     def set_coupon(self, code):
         self.data["coupon"] = code

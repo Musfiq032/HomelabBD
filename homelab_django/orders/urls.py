@@ -17,6 +17,7 @@ urlpatterns = [
     path("checkout/", views.checkout, name="checkout"),
     path("my-orders/", views.my_orders, name="my_orders"),
     path("orders/<str:order_id>/", views.order_detail, name="order_detail"),
+    path("orders/<str:order_id>/again/", views.order_again, name="order_again"),
     path("track/", views.track_order, name="track"),
     path("report-login/", RedirectView.as_view(pattern_name="orders:track", query_string=True)),  # পুরনো URL
     path("upload-prescription/", views.upload_prescription, name="upload_prescription"),

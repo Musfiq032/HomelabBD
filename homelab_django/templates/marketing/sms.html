@@ -1,12 +1,12 @@
 {% extends "staff/base_staff.html" %}
 {% block title %}SMS মার্কেটিং{% endblock %}
 {% block staff_content %}
-<h1>SMS মার্কেটিং</h1>
+<div class="section-head"><h1>SMS মার্কেটিং</h1></div>
 {% include "marketing/_tabs.html" %}
 <div class="grid-2 wide-left">
   <div>
     {% if preview %}
-    <div class="card confirm-card">
+    <div class="box confirm-card">
       <h3>পাঠানোর আগে দেখে নিন</h3>
       <div class="stats compact">
         <div class="stat"><span>সঠিক নম্বর</span><strong>{{ preview.numbers }}</strong></div>
@@ -26,14 +26,14 @@
       </form>
     </div>
     {% endif %}
-    <form method="post" novalidate {% if preview %}hidden{% endif %}>{% csrf_token %}
+    <form class="box" method="post" novalidate {% if preview %}hidden{% endif %}>{% csrf_token %}
       {% include "partials/form_fields.html" %}
       <p class="small muted" data-sms-count></p>
       <button class="btn btn-primary">যাচাই করুন</button>
     </form>
   </div>
-  <aside class="card">
-    <h3>গ্রাহকের নম্বর বসান</h3>
+  <aside class="box">
+    <div class="box-head"><h2>গ্রাহকের নম্বর বসান</h2></div>
     <p class="small"><a class="btn btn-outline btn-sm" href="?source=accounts">অ্যাকাউন্ট আছে এমন সব গ্রাহক</a></p>
     <form method="get" class="small"><input type="hidden" name="source" value="orders">
       <p>এই সময়ে যাঁরা অর্ডার করেছেন:</p>

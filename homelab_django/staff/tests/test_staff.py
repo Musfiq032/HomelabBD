@@ -149,3 +149,76 @@ class StaffViewTests(StaffBase):
         self.client.post(reverse("staff:assignments") + "?tab=unpaid", {"action": "pay", "ids": [a.pk]})
         a.refresh_from_db()
         self.assertTrue(a.is_paid)
+
+
+class PanelTests(StaffBase):
+    """নতুন প্যানেলের অংশ: খোঁজা, এক নজরে, বোর্ড, পুরনো গ্রাহক, চার্ট।"""
+
+    def setUp(self):
+        self.order = self.make_order()
+        self.client.login(username=self.staff.phone, password=self.password)
+
+    def get(self, name, *args, **params):
+        return self.client.get(reverse("staff:" + name, args=args), params)
+
+    def test_customers_and_collectors_are_kept_out(self):
+        urls = [reverse("staff:order_search"), reverse("staff:customer_lookup"),
+                reverse("staff:order_peek", args=[self.order.order_id])]
+        for user in (self.customer, self.provider):
+            self.client.login(username=user.phone, password=self.password)
+            self.assertEqual([self.client.get(u).status_code for u in urls], [403] * 3)
+            self.assertEqual(self.client.post(reverse("staff:order_move", args=[self.order.order_id]),
+                                              {"status": "confirmed"}).status_code, 403)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, OrderStatus.PENDING)
+
+    def test_search_takes_bangla_digits(self):
+        self.assertEqual(self.get("order_search", q="০১৭১১১১").json()["results"][0]["id"], self.order.order_id)
+        self.assertEqual(self.get("order_search", q="#" + self.order.order_id).json()["results"][0]["name"], "রহিম")
+        self.assertEqual(self.get("order_search", q="র").json()["results"], [])
+
+    def test_customer_lookup(self):
+        data = self.get("customer_lookup", phone="+8801711111111").json()
+        self.assertEqual((data["count"], data["values"]["address"]), (1, "ঢাকা"))
+        self.assertEqual(self.get("customer_lookup", phone="017").json(), {"count": 0})
+
+    def test_board_moves_only_to_simple_stages(self):
+        self.assertContains(self.get("order_list", view="board"), 'data-id="%s"' % self.order.order_id)
+        url = reverse("staff:order_move", args=[self.order.order_id])
+        self.assertEqual(self.client.get(url).status_code, 405)
+        self.assertEqual(self.client.post(url, {"status": "confirmed"}).json()["before"], "pending")
+        for bad in ("assigned-provider", "report-delivered", "canceled", ""):
+            self.assertEqual(self.client.post(url, {"status": bad}).status_code, 400)
+        self.order.refresh_from_db()
+        self.assertEqual(self.order.status, OrderStatus.CONFIRMED)
+
+    def test_next_step_follows_the_order(self):
+        self.assertContains(self.get("order_peek", self.order.order_id), "ফোন করে নিশ্চিত করুন")
+        url = reverse("staff:order_detail", args=[self.order.order_id])
+        self.client.post(url, {"action": "status", "status-status": "confirmed"})
+        self.assertContains(self.client.get(url), "সংগ্রহকারী বাছুন")
+        self.assertRegex(self.client.get(url + "?open=assign").content.decode(), r'id="act-assign" data-act open')
+        self.client.post(url, {"action": "status", "status-status": "sample-collected"})
+        self.assertContains(self.client.get(url), "ল্যাব থেকে রিপোর্ট এলে")
+
+    def test_charts_leave_out_canceled_orders(self):
+        add_payment(self.order, self.staff, 200, "cash")
+        canceled = self.make_order()
+        cancel_order(canceled, self.staff, "ভুল")
+        context = self.get("dashboard").context
+        self.assertEqual(context["series"]["days"][-1][1:], [1, 200.0])
+        self.assertEqual(context["series"]["months"][-1][1:], [1, 200.0])
+        self.assertEqual((len(context["series"]["days"]), len(context["series"]["months"])), (30, 12))
+        self.assertEqual((context["month"]["orders"], context["month"]["collected_percent"]), (1, 33))
+        self.assertEqual([t["n"] for t in context["popular"]["tests"]], [1])
+
+    def test_poll_counts_waiting_work(self):
+        self.assertEqual(self.get("notifications_poll").json()["todo"],
+                         {"orders": 1, "reports": 0, "prescriptions": 0})
+        self.client.login(username=self.provider.phone, password=self.password)
+        self.assertEqual(self.get("notifications_poll").json()["todo"], {})
+
+    def test_dates_are_prefilled_for_the_date_input(self):
+        today = timezone.localdate().isoformat()
+        self.assertContains(self.get("order_create"), 'value="%s"' % today)
+        self.assertContains(self.get("order_detail", self.order.order_id), 'value="%s"' % today)

@@ -1,16 +1,65 @@
 {% extends "base.html" %}
+{% load brand static %}
 {% block title %}প্রেসক্রিপশন দিন{% endblock %}
 {% block content %}
-<div class="wrap">
-  <div class="auth-box" style="max-width:520px">
-    <h1 style="font-size:1.6rem">প্রেসক্রিপশন দিন, বাকিটা আমরা করব</h1>
-    <p class="muted small">ডাক্তারের দেওয়া প্রেসক্রিপশনের ছবি তুলে পাঠান। আমাদের টিম দেখে আপনাকে ফোন করে টেস্ট ও দাম জানাবে।</p>
-    <form method="post" enctype="multipart/form-data" novalidate>
+<div class="page-head desk-head"><div class="wrap">
+  <h1>প্রেসক্রিপশন দিন, বাকিটা আমরা করব</h1>
+  <p>ছবি তুলে পাঠান। আমাদের টিম দেখে ফোন করে টেস্ট ও দাম জানাবে।</p>
+</div></div>
+<div class="wrap desk">
+  <div class="auth-shadow desk-form"><div class="paper">
+    {% if sent %}
+    <div class="sent" role="status">
+      <svg viewBox="0 0 160 160" aria-hidden="true"><path class="sent-sheet" fill="#EFF7F7" d="M38 14h84v104l-26 26H38Z"/><path class="sent-sheet" fill="#2CC9B5" d="m122 118-26 26v-26Z"/><circle class="sent-disc" cx="80" cy="76" r="36" fill="#04756A"/><path class="sent-tick" pathLength="1" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" d="m64 77 12 12 21-25"/></svg>
+      <h2>প্রেসক্রিপশন পেয়েছি</h2>
+      <p>{{ sent.name }}, আমাদের টিম দেখে শিগগিরই <strong class="nowrap">{{ sent.phone }}</strong> নম্বরে ফোন করবে। ফোনটি কাছে রাখুন।</p>
+      <p class="sent-go"><a class="btn btn-primary" href="{% url 'catalog:service_list' %}">টেস্টগুলো দেখুন</a> <a class="btn btn-outline" href="{% url 'orders:upload_prescription' %}">আরেকটি পাঠান</a></p>
+    </div>
+    {% else %}
+    <form method="post" enctype="multipart/form-data" novalidate data-smart data-rx data-max="{{ max_mb }}">
       {% csrf_token %}
-      {% include "partials/form_fields.html" %}
-      <button class="btn btn-primary btn-block" type="submit">পাঠান</button>
+      {% if form.non_field_errors %}<ul class="errorlist notice-error">{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+      <div class="field rx-field">
+        <label for="{{ form.image.id_for_label }}">{{ form.image.label }}</label>
+        {{ form.image }}
+        <label class="rx-zone" for="{{ form.image.id_for_label }}">
+          <svg viewBox="0 0 120 120" aria-hidden="true"><g class="rx-page"><path fill="#fff" stroke="#131E3C" stroke-width="3" stroke-linejoin="round" d="M28 10h64v72L74 100H28Z"/><path fill="#2CC9B5" stroke="#131E3C" stroke-width="3" stroke-linejoin="round" d="M92 82 74 100V82Z"/><text x="37" y="38" font-size="22" font-weight="700" fill="#04756A">Rx</text><path fill="none" stroke="#8FA3B4" stroke-width="3" stroke-linecap="round" d="M38 52c6-7 9 7 15 0s9 5 15 0 8 4 12 0M38 68c6-7 9 7 15 0s9 5 15 0"/></g><path class="rx-tray" fill="none" stroke="#131E3C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" d="M10 92v18h100V92"/></svg>
+          <strong>ছবি বেছে নিন<span class="rx-desktop">, অথবা এখানে টেনে ছেড়ে দিন</span></strong>
+          <small>ছবি বা PDF, সর্বোচ্চ {{ max_mb|bn }} MB</small>
+        </label>
+        <button class="btn btn-outline btn-block rx-cam" type="button" data-rx-cam>{% include "partials/icon.html" with n="camera" %}ক্যামেরা দিয়ে তুলুন</button>
+        <div class="rx-view" data-rx-view hidden>
+          <div class="rx-shot"><img alt="আপনার বেছে নেওয়া প্রেসক্রিপশন" data-rx-img><span class="rx-pdf">PDF</span><i class="rx-scan"></i></div>
+          <div class="rx-meta"><strong data-rx-name></strong><span data-rx-size></span><p data-rx-note role="status"></p>
+            <p><button class="link-btn" type="button" data-rx-change>বদলান</button> <button class="link-btn" type="button" data-rx-clear>সরান</button></p></div>
+        </div>
+        <p class="errorlist" data-rx-error role="alert" hidden></p>
+        {{ form.image.errors }}
+      </div>
+      <div class="two">{% include "partials/field.html" with field=form.name %}{% include "partials/field.html" with field=form.contact_no %}</div>
+      <button class="btn btn-primary btn-block" type="submit" data-busy="পাঠানো হচ্ছে">প্রেসক্রিপশন পাঠান</button>
+      <p class="muted small desk-note">{% include "partials/icon.html" with n="lock" %}শুধু আমাদের টিম এটি দেখে। {{ retention_days|bn }} দিন পর মুছে ফেলা হয়।</p>
     </form>
-    <p class="muted small" style="margin-top:12px">ছবি বা PDF, সর্বোচ্চ ৫ MB। ৯০ দিন পর প্রেসক্রিপশন মুছে ফেলা হয়।</p>
-  </div>
+    {% endif %}
+  </div></div>
+  <aside class="snap" data-snap aria-label="ভালো ছবি তোলার নিয়ম">
+    <div class="snap-phone" data-shot="page" aria-hidden="true"><div class="snap-paper"><b>Rx</b><i></i><i></i><i></i><i></i></div><span class="snap-ok">✓</span></div>
+    <div><h2>ছবি তোলার সময় খেয়াল রাখুন</h2>
+    <div class="snap-tips" role="group" aria-label="নিয়ম">
+      <button type="button" data-tip="page" aria-pressed="true"><strong>পুরো পাতা</strong><span>ওপরের নাম থেকে নিচের সই পর্যন্ত</span></button>
+      <button type="button" data-tip="straight" aria-pressed="false"><strong>সোজা করে</strong><span>টেবিলে রেখে ঠিক ওপর থেকে</span></button>
+      <button type="button" data-tip="light" aria-pressed="false"><strong>ভালো আলোয়</strong><span>নিজের ছায়া যেন না পড়ে</span></button>
+      <button type="button" data-tip="sharp" aria-pressed="false"><strong>লেখা স্পষ্ট</strong><span>হাত স্থির রেখে তুলুন</span></button>
+    </div></div>
+  </aside>
 </div>
+<section class="section section-mist"><div class="wrap">
+  <h2>পাঠানোর পর কী হয়</h2>
+  <ol class="next-steps">
+    <li>{% include "partials/icon.html" with n="search" %}<strong>আমরা দেখি</strong><span>প্রেসক্রিপশনে কোন কোন টেস্ট আছে, টিম মিলিয়ে নেয়।</span></li>
+    <li>{% include "partials/icon.html" with n="phone" %}<strong>ফোন করি</strong><span>টেস্ট, ল্যাব ও মোট খরচ আপনাকে জানাই।</span></li>
+    <li>{% include "partials/icon.html" with n="home" %}<strong>বাসায় আসি</strong><span>আপনি রাজি হলে ঠিক করা সময়ে নমুনা নেওয়া হয়।</span></li>
+  </ol>
+</div></section>
 {% endblock %}
+{% block scripts %}<script src="{% static 'js/forms.js' %}" defer></script>{% endblock %}
