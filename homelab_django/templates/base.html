@@ -19,9 +19,9 @@
   <a class="skip" href="#main">মূল অংশে যান</a>
   {% block header %}{% include "partials/header.html" %}{% endblock %}
   <main id="main">
-    {% if messages %}
+    {% block messages %}{% if messages %}
       <ul class="messages" role="status">{% for m in messages %}<li class="{{ m.tags }}">{{ m }}</li>{% endfor %}</ul>
-    {% endif %}
+    {% endif %}{% endblock %}
     {% block content %}{% endblock %}
   </main>
   {% block footer %}{% include "partials/footer.html" %}{% endblock %}

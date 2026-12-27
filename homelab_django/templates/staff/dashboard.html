@@ -1,33 +1,68 @@
 {% extends "staff/base_staff.html" %}
-{% load humanize %}
+{% load brand %}
 {% block title %}স্টাফ ড্যাশবোর্ড{% endblock %}
 {% block staff_content %}
-<div class="section-head"><h1>আজকের অবস্থা</h1><a class="btn btn-primary btn-sm" href="{% url 'staff:order_create' %}">+ ফোনের অর্ডার</a></div>
-<div class="stats">
-  <a class="stat" href="{% url 'staff:order_list' %}?status=pending"><span>নিশ্চিত করা বাকি</span><strong>{{ stats.pending }}</strong></a>
-  <a class="stat" href="{% url 'staff:order_list' %}?date={% now 'Y-m-d' %}"><span>আজ সংগ্রহ করতে হবে</span><strong>{{ stats.collect_today }}</strong></a>
-  <a class="stat" href="{% url 'staff:order_list' %}?status=processing"><span>ল্যাবে আছে</span><strong>{{ stats.processing }}</strong></a>
-  <a class="stat" href="{% url 'staff:reports' %}?tab=ready"><span>রিপোর্ট পাঠানো বাকি</span><strong>{{ stats.reports_ready }}</strong></a>
-  <a class="stat" href="{% url 'staff:prescriptions' %}"><span>নতুন প্রেসক্রিপশন</span><strong>{{ stats.prescriptions }}</strong></a>
-  <div class="stat"><span>আজ নতুন অর্ডার</span><strong>{{ stats.new_today }}</strong></div>
-  <div class="stat"><span>এ মাসে অর্ডার</span><strong>{{ stats.month_orders }}</strong></div>
-  <div class="stat"><span>এ মাসে জমা</span><strong>৳{{ stats.month_received|floatformat:0|intcomma }}</strong></div>
-  <a class="stat" href="{% url 'staff:order_list' %}?due=on"><span>মোট বকেয়া</span><strong>৳{{ stats.due_total|floatformat:0|intcomma }}</strong></a>
+<div class="section-head"><div><h1>আজকের অবস্থা</h1><p class="muted">{{ today|date:"l, j F Y"|bn }}</p></div></div>
+
+<div class="todo">
+  <a href="{% url 'staff:order_list' %}?status=pending"{% if stats.pending %} class="hot"{% endif %}><i>{% include "partials/icon.html" with n="phone" %}</i><strong>{{ stats.pending }}</strong><span>নিশ্চিত করা বাকি</span></a>
+  <a href="{% url 'staff:order_list' %}?date={{ today|date:'Y-m-d' }}"><i>{% include "partials/icon.html" with n="scooter" %}</i><strong>{{ stats.collect_today }}</strong><span>আজ সংগ্রহ বাকি</span></a>
+  <a href="{% url 'staff:reports' %}"><i>{% include "partials/icon.html" with n="tube" %}</i><strong>{{ stats.processing }}</strong><span>ল্যাবে আছে</span></a>
+  <a href="{% url 'staff:reports' %}?tab=ready"{% if stats.reports_ready %} class="hot"{% endif %}><i>{% include "partials/icon.html" with n="report" %}</i><strong>{{ stats.reports_ready }}</strong><span>রিপোর্ট পাঠানো বাকি</span></a>
+  <a href="{% url 'staff:prescriptions' %}"{% if stats.prescriptions %} class="hot"{% endif %}><i>{% include "partials/icon.html" with n="camera" %}</i><strong>{{ stats.prescriptions }}</strong><span>নতুন প্রেসক্রিপশন</span></a>
 </div>
 
-<div class="grid-2">
-  <div>
-    <h2 class="h3">আজকের সংগ্রহ</h2>
-    {% include "staff/_order_table.html" with orders=today_orders empty="আজ কোনো সংগ্রহ নেই।" %}
+<div class="dash">
+  <section class="box dash-wide" data-chart>
+    <div class="box-head"><div><h2>অর্ডার ও জমা</h2><p class="muted">বাতিল অর্ডার বাদে</p></div>
+      <div class="seg" role="group" aria-label="কী দেখবেন" data-metric><button type="button" data-v="2" class="on" aria-pressed="true">জমা</button><button type="button" data-v="1" aria-pressed="false">অর্ডার</button></div>
+      <div class="seg" role="group" aria-label="কত দিনের" data-span><button type="button" data-v="7" aria-pressed="false">৭ দিন</button><button type="button" data-v="30" class="on" aria-pressed="true">৩০ দিন</button><button type="button" data-v="12" aria-pressed="false">১২ মাস</button></div>
+    </div>
+    <p class="chart-sum"><strong data-chart-sum></strong> <span class="muted" data-chart-of></span></p>
+    <div class="chart" data-chart-plot></div>
+    <details class="chart-table"><summary>টেবিলে দেখুন</summary><div data-chart-table></div></details>
+    {{ series|json_script:"dash-series" }}
+  </section>
+
+  <section class="box gauge-box">
+    <div class="box-head"><div><h2>এ মাসে আদায়</h2><p class="muted">এ মাসের অর্ডারের বিলের কতটুকু উঠেছে</p></div></div>
+    <div class="gauge" role="img" aria-label="বিলের {{ month.collected_percent }} শতাংশ আদায় হয়েছে" style="--p:{{ month.collected_percent }}">
+      <svg viewBox="0 0 220 122" aria-hidden="true"><path pathLength="100" d="M16 110a94 94 0 0 1 188 0"/><path class="on" pathLength="100" d="M16 110a94 94 0 0 1 188 0"/></svg>
+      <p><strong>{{ month.collected_percent }}%</strong>আদায় হয়েছে</p>
+    </div>
+    <dl class="trio"><div><dt>মোট বিল</dt><dd>৳{{ month.bills.total|taka }}</dd></div><div><dt>আদায়</dt><dd>৳{{ month.bills.received|taka }}</dd></div><div><dt>বাকি</dt><dd>৳{{ month.bills.due|taka }}</dd></div></dl>
+  </section>
+
+  <section class="box dash-strip">
+    <div><span>আজ নতুন অর্ডার</span><strong>{{ stats.new_today }}</strong></div>
+    <div><span>এ মাসে অর্ডার</span><strong>{{ month.orders }}</strong>{% include "staff/_change.html" with c=month.orders_change %}</div>
+    <div><span>এ মাসে জমা</span><strong>৳{{ month.received|taka }}</strong>{% include "staff/_change.html" with c=month.received_change %}</div>
+    <a href="{% url 'staff:order_list' %}?due=on"><span>মোট বকেয়া</span><strong>৳{{ stats.due_total|taka }}</strong><small>কার কাছে, দেখুন</small></a>
+  </section>
+
+  <section class="box dash-wide">
+    <div class="box-head"><div><h2>আজকের সংগ্রহ</h2><p class="muted">{% if today_orders %}{{ today_orders|length|bn }}টির মধ্যে {{ collected_today|bn }}টির নমুনা এসেছে{% else %}আজ কোনো সংগ্রহ নেই{% endif %}</p></div><a class="more" href="{% url 'staff:assignments' %}">সংগ্রহকারীদের কাজ</a></div>
+    {% regroup today_orders by get_time_slot_display as slots %}
+    {% if today_orders %}<ol class="day">{% for slot in slots %}<li><h3>{{ slot.grouper|default:"সময় ঠিক হয়নি" }}</h3><ul>
+      {% for o in slot.list %}<li><button type="button" class="day-row{% if o.collected %} done{% endif %}" data-peek-url="{% url 'staff:order_peek' o.order_id %}"><i class="face" aria-hidden="true">{% if o.collected %}✓{% else %}{{ o.patient_name|slice:":1" }}{% endif %}</i><span><b>{{ o.patient_name }}</b>{% if o.thana %}{{ o.thana }}{% else %}{{ o.address|truncatechars:28 }}{% endif %}</span><span class="who-goes{% if not o.collector and not o.collected %} none{% endif %}">{% if o.collector %}{{ o.collector.name }}{% elif o.collected %}নমুনা এসেছে{% else %}কাউকে দেওয়া হয়নি{% endif %}</span></button></li>{% endfor %}</ul></li>{% endfor %}</ol>
+    {% else %}<p class="empty">নতুন অর্ডার নিশ্চিত হলে এখানে সময় অনুযায়ী আসবে।</p>{% endif %}
+  </section>
+
+  <div class="dash-side">
+  <section class="box">
+    <div class="box-head"><div><h2>কোন ধাপে কয়টি</h2><p class="muted">এখন চলমান অর্ডার</p></div><a class="more" href="{% url 'staff:order_list' %}?view=board">বোর্ডে দেখুন</a></div>
+    <ul class="bars">{% for s in stages %}<li><a href="{% url 'staff:order_list' %}?status={{ s.key }}"><span>{{ s.name }}</span><b>{{ s.n }}</b><i style="width:{{ s.width }}%"></i></a></li>{% endfor %}</ul>
+  </section>
+  <section class="box" data-swap>
+    <div class="box-head"><div><h2>বেশি চাহিদা</h2><p class="muted">গত ৩০ দিনে</p></div><div class="seg" role="group" aria-label="কীসের তালিকা"><button type="button" data-v="tests" class="on" aria-pressed="true">টেস্ট</button><button type="button" data-v="labs" aria-pressed="false">ল্যাব</button></div></div>
+    <ul class="bars" data-swap-to="tests">{% for t in popular.tests %}<li><div><span>{{ t.name }}</span><b>{{ t.n }}</b><i style="width:{{ t.width }}%"></i></div></li>{% empty %}<li class="muted">এখনো কোনো অর্ডার নেই।</li>{% endfor %}</ul>
+    <ul class="bars" data-swap-to="labs" hidden>{% for t in popular.labs %}<li><div><span>{{ t.name }}</span><b>{{ t.n }}</b><i style="width:{{ t.width }}%"></i></div></li>{% empty %}<li class="muted">এখনো কোনো অর্ডার নেই।</li>{% endfor %}</ul>
+  </section>
   </div>
-  <div>
-    <h2 class="h3">সাম্প্রতিক নোটিফিকেশন</h2>
-    <ul class="plain notif-list">
-      {% for n in notifications %}<li class="{% if not n.is_read %}unread{% endif %}"><a href="{{ n.link|default:'#' }}">{{ n.message }}</a><small class="muted">{{ n.created_at|timesince }} আগে</small></li>
-      {% empty %}<li class="muted">কিছু নেই।</li>{% endfor %}
-    </ul>
-  </div>
+
+  <section class="box dash-all box-table">
+    <div class="box-head"><h2>সর্বশেষ অর্ডার</h2><a class="more" href="{% url 'staff:order_list' %}">সব দেখুন</a></div>
+    {% include "staff/_order_table.html" with orders=recent %}
+  </section>
 </div>
-<h2 class="h3" style="margin-top:24px">সর্বশেষ অর্ডার</h2>
-{% include "staff/_order_table.html" with orders=recent %}
 {% endblock %}

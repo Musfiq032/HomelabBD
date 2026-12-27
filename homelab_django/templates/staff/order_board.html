@@ -1,0 +1,29 @@
+{% extends "staff/base_staff.html" %}
+{% load brand %}
+{% block title %}অর্ডারের বোর্ড{% endblock %}
+{% block staff_content %}
+{% include "staff/_order_tools.html" %}
+<p class="muted board-tip">কার্ড টেনে অন্য ধাপে নিন, অথবা কার্ডের নিচের বাছাই থেকে বদলান। সংগ্রহকারী বা রিপোর্ট পাঠানোর ধাপে নিলে সেই ফর্মটি খুলবে।</p>
+<div class="board" data-board>
+  {% csrf_token %}
+  {% for col in columns %}
+  <section class="lane" data-lane="{{ col.key }}" data-label="{{ col.label }}"{% if col.form %} data-form="{{ col.form }}"{% endif %}>
+    <h2>{{ col.label }} <b data-lane-count>{{ col.count }}</b></h2>
+    <div class="lane-cards">
+      {% for o in col.orders %}
+      <article class="kard" draggable="true" data-id="{{ o.order_id }}" data-url="{% url 'staff:order_detail' o.order_id %}" data-move="{% url 'staff:order_move' o.order_id %}">
+        <div class="kard-top"><a href="{% url 'staff:order_detail' o.order_id %}">#{{ o.order_id }}</a><button type="button" class="icon-btn" data-peek-url="{% url 'staff:order_peek' o.order_id %}" aria-label="অর্ডার {{ o.order_id }} এক নজরে">{% include "partials/icon.html" with n="eye" %}</button></div>
+        <strong>{{ o.patient_name }}</strong>
+        <p>{{ o.lab.name }}</p>
+        <p>{% include "partials/icon.html" with n="cal" %}{{ o.sample_collection_date|date:"d M"|default:"তারিখ নেই" }}{% if o.time_slot %}, {{ o.get_time_slot_display }}{% endif %}</p>
+        {% if o.due %}<p class="text-red">বকেয়া ৳{{ o.due|taka }}</p>{% endif %}
+        <select aria-label="অর্ডার {{ o.order_id }}-এর ধাপ">{% for c in columns %}<option value="{{ c.key }}"{% if c.key == o.status %} selected{% endif %}>{{ c.label }}</option>{% endfor %}</select>
+      </article>
+      {% endfor %}
+      <p class="lane-none">এখানে কিছু নেই</p>
+    </div>
+    {% if col.count > col.orders|length %}<a class="more" href="{% url 'staff:order_list' %}?status={{ col.key }}">বাকিগুলো তালিকায় দেখুন</a>{% endif %}
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

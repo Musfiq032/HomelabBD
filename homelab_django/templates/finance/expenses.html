@@ -1,28 +1,28 @@
 {% extends "staff/base_staff.html" %}
-{% load humanize %}
+{% load brand %}
 {% block title %}খরচ{% endblock %}
 {% block staff_content %}
-<h1>খরচ</h1>
+<div class="section-head"><h1>খরচ</h1></div>
 <div class="grid-2 wide-left">
-  <div>
+  <div class="box box-table">
     <form class="toolbar filters" method="get">
       {{ range_form.start }} {{ range_form.end }}
       <button class="btn btn-primary btn-sm" type="submit">দেখুন</button>
     </form>
-    {% if by_category %}<div class="chips">{% for c in by_category %}<span class="chip">{{ c.category__name }}: <strong>৳{{ c.t|floatformat:0|intcomma }}</strong></span>{% endfor %}</div>{% endif %}
-    <table class="table compact">
+    {% if by_category %}<div class="chips">{% for c in by_category %}<span class="chip">{{ c.category__name }}: <strong>৳{{ c.t|taka }}</strong></span>{% endfor %}</div>{% endif %}
+    <table class="table compact stack">
       <thead><tr><th>তারিখ</th><th>খাত</th><th>বিবরণ</th><th>কে লিখলেন</th><th class="num">টাকা</th><th></th></tr></thead>
       <tbody>
       {% for e in items %}
-        <tr><td>{{ e.expense_date|date:"d M Y" }}</td><td>{{ e.category.name }}</td><td>{{ e.description }}</td><td>{{ e.created_by.name|default:"" }}</td><td class="num">৳{{ e.amount|floatformat:0|intcomma }}</td>
-          <td><form method="post" onsubmit="return confirm('এই খরচটি মুছে ফেলবেন?')">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ e.pk }}"><button class="btn btn-sm btn-outline">মুছুন</button></form></td></tr>
+        <tr><td>{{ e.expense_date|date:"d M Y" }}</td><td>{{ e.category.name }}</td><td>{{ e.description }}</td><td>{{ e.created_by.name|default:"" }}</td><td class="num">৳{{ e.amount|taka }}</td>
+          <td><form method="post" data-confirm="এই খরচটি মুছে ফেলবেন?">{% csrf_token %}<input type="hidden" name="action" value="delete"><input type="hidden" name="id" value="{{ e.pk }}"><button class="btn btn-sm btn-outline">মুছুন</button></form></td></tr>
       {% empty %}<tr><td colspan="6" class="muted">এই সময়ে কোনো খরচ নেই।</td></tr>{% endfor %}
       </tbody>
-      <tfoot><tr><td colspan="4"><strong>মোট</strong></td><td class="num"><strong>৳{{ total|floatformat:0|intcomma }}</strong></td><td></td></tr></tfoot>
+      <tfoot><tr><td colspan="4"><strong>মোট</strong></td><td class="num"><strong>৳{{ total|taka }}</strong></td><td></td></tr></tfoot>
     </table>
   </div>
-  <aside class="card">
-    <h3>নতুন খরচ</h3>
+  <aside class="box">
+    <div class="box-head"><h2>নতুন খরচ</h2></div>
     <form method="post" novalidate>{% csrf_token %}
       {% include "partials/form_fields.html" %}
       <button class="btn btn-primary btn-sm">যোগ করুন</button>

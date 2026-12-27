@@ -1,8 +1,9 @@
 {% extends "staff/base_staff.html" %}
-{% load humanize %}
+{% load brand %}
 {% block title %}বোনাস{% endblock %}
 {% block staff_content %}
-<h1>বোনাস</h1>
+<div class="section-head"><h1>বোনাস</h1></div>
+<div class="box box-table">
 <form class="toolbar filters" method="get">
   <input type="hidden" name="tab" value="{{ tab }}">
   {{ pick.bonus }}
@@ -15,15 +16,15 @@
   <a href="?bonus={{ bonus_type.pk }}&tab=unpaid" class="{% if tab != 'paid' %}active{% endif %}">দেওয়া বাকি</a>
   <a href="?bonus={{ bonus_type.pk }}&tab=paid" class="{% if tab == 'paid' %}active{% endif %}">দেওয়া হয়েছে</a>
 </div>
-<p class="small">{{ bonus_type.name }}: {{ bonus_type.get_kind_display }}{% if bonus_type.kind == "percentage" %} ({{ bonus_type.amount|floatformat:0 }}% মূল বেতনের){% elif bonus_type.kind == "fixed" %} (৳{{ bonus_type.amount|floatformat:0 }}){% endif %}</p>
-<table class="table compact">
+<p class="small">{{ bonus_type.name }}: {{ bonus_type.get_kind_display }}{% if bonus_type.kind == "percentage" %} ({{ bonus_type.amount|floatformat:0 }}% মূল বেতনের){% elif bonus_type.kind == "fixed" %} (৳{{ bonus_type.amount|taka }}){% endif %}</p>
+<table class="table compact stack">
 {% if tab == "paid" %}
   <thead><tr><th>সময়</th><th>কর্মচারী</th><th>মাধ্যম</th><th>কে দিলেন</th><th class="num">টাকা</th></tr></thead>
-  <tbody>{% for b in items %}<tr><td>{{ b.created_at|date:"d M Y" }}</td><td>{{ b.employee.name }}</td><td>{{ b.get_method_display }}</td><td>{{ b.created_by.name|default:"" }}</td><td class="num">৳{{ b.amount|floatformat:0|intcomma }}</td></tr>
+  <tbody>{% for b in items %}<tr><td>{{ b.created_at|date:"d M Y" }}</td><td>{{ b.employee.name }}</td><td>{{ b.get_method_display }}</td><td>{{ b.created_by.name|default:"" }}</td><td class="num">৳{{ b.amount|taka }}</td></tr>
   {% empty %}<tr><td colspan="5" class="muted">এখনো কাউকে দেওয়া হয়নি।</td></tr>{% endfor %}</tbody>
 {% else %}
   <thead><tr><th>কর্মচারী</th><th class="num">মূল বেতন</th><th>টাকা / মাধ্যম / নোট</th></tr></thead>
-  <tbody>{% for e in items %}<tr><td>{{ e.name }}<br><small class="muted">{{ e.designation.name }}</small></td><td class="num">৳{{ e.base_salary|floatformat:0|intcomma }}</td>
+  <tbody>{% for e in items %}<tr><td>{{ e.name }}<br><small class="muted">{{ e.designation.name }}</small></td><td class="num">৳{{ e.base_salary|taka }}</td>
     <td><form method="post" class="inline-pay">{% csrf_token %}<input type="hidden" name="employee" value="{{ e.pk }}">
       <input type="number" name="amount" min="1" step="1" required value="{% if e.suggested %}{{ e.suggested|floatformat:0 }}{% endif %}" aria-label="টাকা">
       <select name="method" aria-label="মাধ্যম">{% for v, l in row.fields.method.choices %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
@@ -33,4 +34,5 @@
 {% endif %}
 </table>
 {% endif %}
+</div>
 {% endblock %}

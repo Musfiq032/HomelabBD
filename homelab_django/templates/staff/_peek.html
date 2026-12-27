@@ -1,0 +1,16 @@
+{% load brand %}
+<div class="peek-head"><div><h2>#{{ order.order_id }}</h2><span class="tag status-{{ order.status }}">{{ order.get_status_display }}</span></div><button type="button" class="icon-btn" data-peek-close aria-label="বন্ধ করুন">{% include "partials/icon.html" with n="x" %}</button></div>
+<div class="peek-body">
+  <div class="person big"><i class="face" aria-hidden="true">{{ order.patient_name|slice:":1" }}</i><span>{{ order.patient_name }}<small class="muted">{% if order.age_years %}{{ order.age_years }} বছর{% endif %}{% if order.gender %}{% if order.age_years %}, {% endif %}{{ order.get_gender_display }}{% endif %}</small></span></div>
+  <div class="btn-row"><a class="btn btn-outline btn-sm" href="tel:{{ order.contact_no }}">{% include "partials/icon.html" with n="phone" %}{{ order.contact_no }}</a></div>
+  {% if next %}{% include "staff/_next.html" %}{% endif %}
+  <dl class="peek-list">
+    <div><dt>সংগ্রহ</dt><dd>{{ order.sample_collection_date|date:"d M Y"|default:"তারিখ নেই" }}{% if order.time_slot %}, {{ order.get_time_slot_display }}{% endif %}</dd></div>
+    <div><dt>ঠিকানা</dt><dd>{{ order.address }}{% if order.thana %}, {{ order.thana }}{% endif %}</dd></div>
+    <div><dt>ল্যাব</dt><dd>{{ order.lab.name }}{% if order.package %}, {{ order.package.name }}{% endif %}</dd></div>
+    {% if order.note %}<div><dt>নোট</dt><dd>{{ order.note|linebreaksbr }}</dd></div>{% endif %}
+  </dl>
+  <ul class="peek-tests">{% for i in items %}<li><span>{{ i.service.name }}</span><b>৳{{ i.price|taka }}</b></li>{% endfor %}</ul>
+  <dl class="trio"><div><dt>মোট</dt><dd>৳{{ order.total|taka }}</dd></div><div><dt>জমা</dt><dd>৳{{ order.received_amount|taka }}</dd></div><div><dt>বকেয়া</dt><dd{% if order.due %} class="text-red"{% endif %}>৳{{ order.due|taka }}</dd></div></dl>
+</div>
+<div class="peek-foot"><a class="btn btn-primary" href="{{ url }}">পুরো অর্ডার খুলুন</a><a class="btn btn-outline" href="{% url 'staff:order_invoice' order.order_id %}" target="_blank">ইনভয়েস</a></div>

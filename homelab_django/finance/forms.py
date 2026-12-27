@@ -8,8 +8,8 @@ from .models import Expense, ExpenseCategory
 
 
 class DateRangeForm(forms.Form):
-    start = forms.DateField(label="শুরু", widget=forms.DateInput(attrs={"type": "date"}))
-    end = forms.DateField(label="শেষ", widget=forms.DateInput(attrs={"type": "date"}))
+    start = forms.DateField(label="শুরু", widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
+    end = forms.DateField(label="শেষ", widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
 
     def __init__(self, data=None, *args, **kwargs):
         today = timezone.localdate()
@@ -52,7 +52,7 @@ class ExpenseForm(forms.ModelForm):
     class Meta:
         model = Expense
         fields = ["expense_date", "category", "amount", "description"]
-        widgets = {"expense_date": forms.DateInput(attrs={"type": "date"})}
+        widgets = {"expense_date": forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"})}
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

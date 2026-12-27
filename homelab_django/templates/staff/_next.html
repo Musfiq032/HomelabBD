@@ -1,0 +1,4 @@
+{# পরের কাজ। url = অর্ডারের পেজ #}
+<div class="next"><i>{% include "partials/icon.html" with n="check" %}</i><p><small>পরের কাজ</small><strong>{{ next.title }}</strong>{{ next.text }}</p>
+{% if next.do == "confirm" or next.do == "collected" %}<form method="post" action="{{ url }}">{% csrf_token %}<input type="hidden" name="action" value="status"><input type="hidden" name="status-status" value="{% if next.do == 'confirm' %}confirmed{% else %}sample-collected{% endif %}"><button class="btn btn-primary btn-sm" type="submit">{{ next.button }}</button></form>
+{% else %}<a class="btn btn-primary btn-sm" href="{{ url }}?open={{ next.do }}#act-{{ next.do }}" data-open-act="{{ next.do }}">{{ next.button }}</a>{% endif %}</div>

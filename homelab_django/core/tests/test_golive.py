@@ -1,9 +1,11 @@
 import secrets
+from decimal import Decimal
 
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 
 from accounts.models import User
 from catalog.models import Lab, LabPrice, Service
+from core.templatetags.brand import taka
 
 
 class GoLiveTests(TestCase):
@@ -40,3 +42,10 @@ class GoLiveTests(TestCase):
         from django.template.loader import get_template
         html = get_template("500.html").render({})
         self.assertIn("সাময়িক একটি সমস্যা", html)
+
+
+class TakaTests(SimpleTestCase):
+    def test_indian_grouping(self):
+        for value, text in ((0, "0"), (500, "500"), (Decimal("1000.00"), "1,000"), (115450, "1,15,450"),
+                            (12345678, "1,23,45,678"), (-2500, "-2,500"), (None, "")):
+            self.assertEqual(taka(value), text)

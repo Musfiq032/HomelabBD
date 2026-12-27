@@ -13,7 +13,7 @@ class OrderFilterForm(forms.Form):
     q = forms.CharField(label="খুঁজুন", required=False,
                         widget=forms.TextInput(attrs={"placeholder": "অর্ডার আইডি, নাম বা মোবাইল"}))
     status = forms.ChoiceField(label="অবস্থা", required=False, choices=[("", "সব অবস্থা")] + OrderStatus.choices)
-    date = forms.DateField(label="সংগ্রহের তারিখ", required=False, widget=forms.DateInput(attrs={"type": "date"}))
+    date = forms.DateField(label="সংগ্রহের তারিখ", required=False, widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
     due = forms.BooleanField(label="শুধু বকেয়া", required=False)
 
 
@@ -42,7 +42,7 @@ class RefundForm(forms.Form):
 
 class AssignForm(forms.Form):
     provider = forms.ModelChoiceField(label="সংগ্রহকারী", queryset=User.objects.none())
-    date = forms.DateField(label="তারিখ", widget=forms.DateInput(attrs={"type": "date"}))
+    date = forms.DateField(label="তারিখ", widget=forms.DateInput(format="%Y-%m-%d", attrs={"type": "date"}))
     time_slot = forms.ChoiceField(label="সময়", choices=TimeSlot.choices)
     amount = forms.DecimalField(label="সংগ্রহকারীর পারিশ্রমিক (৳)", min_value=0, decimal_places=2, initial=0,
                                 required=False)

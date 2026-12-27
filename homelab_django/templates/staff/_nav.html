@@ -1,0 +1,34 @@
+{# পাশের মেনু। লেখা ও আইকন এক জায়গায়, কোন রোল কী দেখবে তা আগের মতোই #}
+{% with n=request.resolver_match.url_name %}
+{% if user.is_staff %}
+<div class="sb-group"><p>প্রতিদিনের কাজ</p>
+  <a href="{% url 'staff:dashboard' %}" class="{% if n == 'dashboard' %}active{% endif %}">{% include "partials/icon.html" with n="grid" %}<span>ড্যাশবোর্ড</span></a>
+  <a href="{% url 'staff:order_list' %}" class="{% if n == 'order_list' or n == 'order_detail' %}active{% endif %}">{% include "partials/icon.html" with n="list" %}<span>অর্ডার</span><b data-todo="orders" title="নিশ্চিত করা বাকি" hidden></b></a>
+  <a href="{% url 'staff:order_create' %}" class="{% if n == 'order_create' %}active{% endif %}">{% include "partials/icon.html" with n="phone" %}<span>ফোনের অর্ডার</span></a>
+  <a href="{% url 'staff:reports' %}" class="{% if n == 'reports' %}active{% endif %}">{% include "partials/icon.html" with n="report" %}<span>রিপোর্ট</span><b data-todo="reports" title="পাঠানো বাকি" hidden></b></a>
+  <a href="{% url 'staff:assignments' %}" class="{% if n == 'assignments' %}active{% endif %}">{% include "partials/icon.html" with n="scooter" %}<span>সংগ্রহকারী ও বিল</span></a>
+  <a href="{% url 'staff:prescriptions' %}" class="{% if n == 'prescriptions' %}active{% endif %}">{% include "partials/icon.html" with n="camera" %}<span>প্রেসক্রিপশন</span><b data-todo="prescriptions" title="অপেক্ষমাণ" hidden></b></a>
+</div>
+{% endif %}
+{% if user.role == "provider" %}<div class="sb-group"><p>আমার কাজ</p>
+  <a href="{% url 'staff:my_collections' %}" class="{% if n == 'my_collections' %}active{% endif %}">{% include "partials/icon.html" with n="scooter" %}<span>আমার সংগ্রহ</span></a>
+</div>{% endif %}
+{% if can_reports or can_finance %}<div class="sb-group"><p>হিসাব</p>
+  {% if can_reports %}<a href="{% url 'finance:report_index' %}" class="{% if n == 'report_index' or n == 'report' %}active{% endif %}">{% include "partials/icon.html" with n="chart" %}<span>হিসাব ও রিপোর্ট</span></a>{% endif %}
+  {% if can_finance %}
+  <a href="{% url 'finance:lab_bills' %}" class="{% if n == 'lab_bills' %}active{% endif %}">{% include "partials/icon.html" with n="bill" %}<span>ল্যাব বিল</span></a>
+  <a href="{% url 'finance:commissions' %}" class="{% if n == 'commissions' %}active{% endif %}">{% include "partials/icon.html" with n="percent" %}<span>ল্যাবের কমিশন</span></a>
+  <a href="{% url 'finance:expenses' %}" class="{% if n == 'expenses' %}active{% endif %}">{% include "partials/icon.html" with n="wallet" %}<span>খরচ</span></a>
+  {% endif %}
+</div>{% endif %}
+{% if can_hr %}<div class="sb-group"><p>কর্মচারী</p>
+  <a href="{% url 'hr:employees' %}" class="{% if n == 'employees' or n == 'employee_detail' %}active{% endif %}">{% include "partials/icon.html" with n="users" %}<span>কর্মচারী</span></a>
+  <a href="{% url 'hr:salaries' %}" class="{% if n == 'salaries' %}active{% endif %}">{% include "partials/icon.html" with n="cal" %}<span>বেতন</span></a>
+  <a href="{% url 'hr:bonuses' %}" class="{% if n == 'bonuses' %}active{% endif %}">{% include "partials/icon.html" with n="gift" %}<span>বোনাস</span></a>
+</div>{% endif %}
+<div class="sb-group"><p>অন্যান্য</p>
+  {% if can_marketing %}<a href="{% url 'marketing:sms' %}" class="{% if n == 'sms' or n == 'drafts' or n == 'history' %}active{% endif %}">{% include "partials/icon.html" with n="sms" %}<span>SMS মার্কেটিং</span></a>{% endif %}
+  <a href="{% url 'staff:notifications' %}" class="{% if n == 'notifications' %}active{% endif %}">{% include "partials/icon.html" with n="bell" %}<span>নোটিফিকেশন</span></a>
+  {% if user.is_staff %}<a href="{% url 'admin:index' %}">{% include "partials/icon.html" with n="gear" %}<span>অফিস প্যানেল (সব ডাটা)</span></a>{% endif %}
+</div>
+{% endwith %}

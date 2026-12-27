@@ -1,6 +1,6 @@
-<details class="action" {% if open_action == name %}open{% endif %}>
-  <summary>{{ title }}</summary>
-  <form method="post" novalidate{% if multipart %} enctype="multipart/form-data"{% endif %}>
+<details class="action" id="act-{{ name }}" data-act {% if open_action == name %}open{% endif %}>
+  <summary>{% include "partials/icon.html" with n=icon %}{{ title }}</summary>
+  <form method="post" action="{% url 'staff:order_detail' order.order_id %}" novalidate{% if danger %} data-confirm="অর্ডারটি বাতিল করবেন? গ্রাহকের কাছে এটি বাতিল দেখাবে।"{% endif %}{% if multipart %} enctype="multipart/form-data"{% endif %}>
     {% csrf_token %}
     <input type="hidden" name="action" value="{{ name }}">
     {% include "partials/form_fields.html" %}

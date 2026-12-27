@@ -1,0 +1,1 @@
+{% load brand %}{% if c is not None %}<small class="change {% if c < 0 %}down{% else %}up{% endif %}">{% if c == 0 %}গত মাসের এই সময়ের সমান{% elif c > 0 %}গত মাসের এই সময়ের চেয়ে {{ c|bn }}% বেশি{% else %}গত মাসের এই সময়ের চেয়ে {{ c|cut:"-"|bn }}% কম{% endif %}</small>{% else %}<small>গত মাসের তথ্য নেই</small>{% endif %}

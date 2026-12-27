@@ -1,17 +1,18 @@
-{% if orders %}
+{% load brand %}{% if orders %}
 <div class="table-wrap">
-<table class="table compact">
-  <thead><tr><th>অর্ডার</th><th>রোগী</th><th>সংগ্রহ</th><th>ল্যাব</th><th>অবস্থা</th><th class="num">মোট</th><th class="num">বকেয়া</th></tr></thead>
+<table class="table compact stack orders">
+  <thead><tr><th>অর্ডার</th><th>রোগী</th><th>সংগ্রহ</th><th>ল্যাব</th><th>অবস্থা</th><th class="num">মোট</th><th class="num">বকেয়া</th><th><span class="sr">দেখুন</span></th></tr></thead>
   <tbody>
   {% for o in orders %}
     <tr>
-      <td><a href="{% url 'staff:order_detail' o.order_id %}"><strong>#{{ o.order_id }}</strong></a>{% if o.source == "on-call" %} <span class="tag">ফোন</span>{% endif %}</td>
-      <td>{{ o.patient_name }}<br><small class="muted">{{ o.contact_no }}{% if o.thana %} · {{ o.thana }}{% endif %}</small></td>
+      <td><a href="{% url 'staff:order_detail' o.order_id %}"><strong>#{{ o.order_id }}</strong></a>{% if o.source == "on-call" %}<br><small class="muted">ফোনে নেওয়া</small>{% endif %}</td>
+      <td><div class="person"><i class="face" aria-hidden="true">{{ o.patient_name|slice:":1" }}</i><span>{{ o.patient_name }}<small class="muted">{{ o.contact_no }}{% if o.thana %}, {{ o.thana }}{% endif %}</small></span></div></td>
       <td>{{ o.sample_collection_date|date:"d M" }}<br><small class="muted">{{ o.get_time_slot_display }}</small></td>
-      <td><small>{{ o.lab.name }}</small></td>
+      <td>{{ o.lab.name }}</td>
       <td><span class="tag status-{{ o.status }}">{{ o.get_status_display }}</span></td>
-      <td class="num">৳{{ o.total|floatformat:0 }}</td>
-      <td class="num">{% if o.due %}<strong class="text-red">৳{{ o.due|floatformat:0 }}</strong>{% else %}-{% endif %}</td>
+      <td class="num">৳{{ o.total|taka }}</td>
+      <td class="num">{% if o.due and o.status != "canceled" %}<strong class="text-red">৳{{ o.due|taka }}</strong>{% else %}-{% endif %}</td>
+      <td class="act"><button type="button" class="icon-btn" data-peek-url="{% url 'staff:order_peek' o.order_id %}" aria-label="অর্ডার {{ o.order_id }} এক নজরে">{% include "partials/icon.html" with n="eye" %}</button></td>
     </tr>
   {% endfor %}
   </tbody>
