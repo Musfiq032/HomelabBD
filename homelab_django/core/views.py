@@ -6,6 +6,8 @@ from catalog.models import Banner, Lab, Package, Service
 from core.models import Status
 from orders.cart import setting_amount
 
+from .faq import faq_groups
+
 
 def home(request):
     """হোম পেজ। Next.js-এর (client)/page.tsx-এর বদলে।
@@ -40,7 +42,7 @@ def home(request):
 
 
 def faq(request):
-    return render(request, "core/faq.html")
+    return render(request, "core/faq.html", {"groups": faq_groups()})
 
 
 def terms(request):

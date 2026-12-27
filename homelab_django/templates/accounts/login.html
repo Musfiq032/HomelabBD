@@ -1,19 +1,14 @@
-{% extends "base.html" %}
+{% extends "accounts/_gate.html" %}
 {% block title %}লগইন{% endblock %}
-{% block content %}
-<div class="auth">
-  <div class="auth-shadow"><div class="auth-box">
-    <h1>লগইন করুন</h1>
-    <form method="post" novalidate>
-      {% csrf_token %}
-      {% include "partials/form_fields.html" %}
-      <input type="hidden" name="next" value="{{ next }}">
-      <button class="btn btn-primary btn-block" type="submit">লগইন</button>
-    </form>
-    <p class="auth-links">
-      <a href="{% url 'accounts:password_reset' %}">পাসওয়ার্ড ভুলে গেছেন?</a>
-      <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">নতুন অ্যাকাউন্ট খুলুন</a>
-    </p>
-  </div></div>
-</div>
+{% block side %}
+<h2>আপনার সব টেস্ট এক জায়গায়</h2>
+<ul><li>আগের সব অর্ডার ও রিপোর্ট</li><li>অর্ডার এখন কোন ধাপে আছে</li><li>বুকিংয়ে নাম-ঠিকানা আগে থেকেই বসানো</li></ul>
+{% endblock %}
+{% block heading %}লগইন করুন{% endblock %}
+{% block extra %}<input type="hidden" name="next" value="{{ next }}">
+<p class="gate-forgot"><a href="{% url 'accounts:password_reset' %}">পাসওয়ার্ড ভুলে গেছেন?</a></p>{% endblock %}
+{% block button %}লগইন{% endblock %}
+{% block links %}
+<p class="gate-new">নতুন এসেছেন? <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">নতুন অ্যাকাউন্ট খুলুন</a></p>
+<a class="gate-skip" href="{% url 'orders:track' %}">{% include "partials/icon.html" with n="report" %}<span><strong>শুধু রিপোর্ট দেখতে চান?</strong>লগইন লাগবে না, অর্ডার আইডি দিলেই হবে।</span>{% include "partials/icon.html" with n="next" %}</a>
 {% endblock %}

@@ -1,16 +1,13 @@
-{% extends "base.html" %}
+{% extends "accounts/_gate.html" %}
 {% block title %}{{ title }}{% endblock %}
-{% block content %}
-<div class="auth">
-  <div class="auth-shadow"><div class="auth-box">
-    <h1>{{ title }}</h1>
-    <p class="muted">{{ phone }} নম্বরে একটি ৬ অঙ্কের কোড পাঠানো হয়েছে। কোডটি ৫ মিনিট কাজ করবে।</p>
-    <form method="post" novalidate>
-      {% csrf_token %}
-      {% include "partials/form_fields.html" %}
-      <button class="btn btn-primary btn-block" type="submit">{{ button }}</button>
-    </form>
-    <p class="auth-links">কোড পাননি? <a href="{% url resend_url %}">আবার পাঠান</a></p>
-  </div></div>
-</div>
+{% block side %}
+<h2>আর একটি ধাপ বাকি</h2>
+<ul><li>SMS আসতে এক মিনিট লাগতে পারে</li><li>কোডটি কাউকে বলবেন না, আমরাও চাইব না</li></ul>
 {% endblock %}
+{% block steps %}<ol class="gate-steps"><li class="done">মোবাইল নম্বর</li><li class="on" aria-current="step">কোড ও পাসওয়ার্ড</li></ol>{% endblock %}
+{% block heading %}{{ title }}{% endblock %}
+{% block intro %}<p class="muted"><strong class="nowrap">{{ phone }}</strong> নম্বরে ৬ অঙ্কের কোড পাঠানো হয়েছে।</p>
+<p class="gate-clock" data-left="{{ seconds_left }}" hidden></p>{% endblock %}
+{% block extra %}<ul class="gate-rules" data-rules hidden><li data-rule="len">কমপক্ষে ৬ অক্ষর</li><li data-rule="same">দুটি পাসওয়ার্ড একই</li></ul>{% endblock %}
+{% block button %}{{ button }}{% endblock %}
+{% block links %}<p class="gate-new">কোড পাননি? <a href="{% url resend_url %}">আবার পাঠান</a></p>{% endblock %}

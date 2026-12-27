@@ -1,16 +1,11 @@
-{% extends "base.html" %}
+{% extends "accounts/_gate.html" %}
 {% block title %}নতুন অ্যাকাউন্ট{% endblock %}
-{% block content %}
-<div class="auth">
-  <div class="auth-shadow"><div class="auth-box">
-    <h1>নতুন অ্যাকাউন্ট খুলুন</h1>
-    <p class="muted">আপনার মোবাইলে একটি যাচাই কোড পাঠানো হবে।</p>
-    <form method="post" novalidate>
-      {% csrf_token %}
-      {% include "partials/form_fields.html" %}
-      <button class="btn btn-primary btn-block" type="submit">কোড পাঠান</button>
-    </form>
-    <p class="auth-links">আগে থেকে অ্যাকাউন্ট আছে? <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">লগইন করুন</a></p>
-  </div></div>
-</div>
+{% block side %}
+<h2>আপনার নামে একটি অ্যাকাউন্ট</h2>
+<ul><li>অর্ডার ও রিপোর্ট এক জায়গায় থাকে</li><li>বারবার নাম ও নম্বর লিখতে হয় না</li><li>খুলতে কোনো টাকা লাগে না</li></ul>
 {% endblock %}
+{% block steps %}<ol class="gate-steps"><li class="on" aria-current="step">নাম ও মোবাইল</li><li>কোড ও পাসওয়ার্ড</li></ol>{% endblock %}
+{% block heading %}নতুন অ্যাকাউন্ট খুলুন{% endblock %}
+{% block intro %}<p class="muted">আপনার মোবাইলে একটি ৬ অঙ্কের কোড যাবে।</p>{% endblock %}
+{% block button %}কোড পাঠান{% endblock %}
+{% block links %}<p class="gate-new">আগে থেকে অ্যাকাউন্ট আছে? <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">লগইন করুন</a></p>{% endblock %}

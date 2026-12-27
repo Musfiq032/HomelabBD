@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.db.models import Q
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
@@ -10,7 +11,7 @@ from core.models import Notification
 
 from .cart import Cart
 from .coupons import CouponError, check_coupon
-from .forms import CheckoutForm, PrescriptionForm, TrackOrderForm
+from .forms import MAX_UPLOAD_MB, CheckoutForm, PrescriptionForm, TrackOrderForm
 from .models import Order
 from .services import create_order_from_cart
 
@@ -186,6 +187,17 @@ ORDER_STEPS = [
 ]
 
 
+# "রিপোর্ট খুঁজুন" পেজে প্রতিটি ধাপের মানে
+STEP_NOTES = {
+    "pending": "আপনার অর্ডার আমরা পেয়েছি। টিম সেটি দেখছে।",
+    "confirmed": "ফোনে কথা বলে টেস্ট, ঠিকানা ও সময় ঠিক হয়েছে।",
+    "assigned-provider": "কে নমুনা নিতে যাবেন তা ঠিক হয়েছে।",
+    "sample-collected": "আপনার বাসা থেকে নমুনা নেওয়া হয়েছে।",
+    "processing": "আপনার বেছে নেওয়া ল্যাবে পরীক্ষা চলছে।",
+    "report-delivered": "রিপোর্ট নামানোর বাটন অর্ডারের পেজে এসে গেছে।",
+}
+
+
 def _step_index(status):
     keys = [k for k, _ in ORDER_STEPS]
     if status == "complete":
@@ -199,7 +211,7 @@ def track_order(request):
     # SMS-এর লিংকে শুধু ?order_id= থাকে; তখন ফর্মে আইডি বসিয়ে মোবাইল নম্বর চাওয়া হয়
     form = TrackOrderForm(data, initial={"order_id": request.GET.get("order_id", "")})
     if form.is_bound and form.is_valid():
-        order = Order.objects.filter(order_id=form.cleaned_data["order_id"].strip(),
+        order = Order.objects.filter(order_id=form.cleaned_data["order_id"],
                                      contact_no=form.cleaned_data["contact_no"]).first()
         if order:
             tracked = request.session.get("tracked_orders", [])
@@ -207,7 +219,16 @@ def track_order(request):
                 request.session["tracked_orders"] = (tracked + [order.order_id])[-20:]
             return redirect("orders:order_detail", order_id=order.order_id)
         form.add_error(None, "এই আইডি ও মোবাইল নম্বরে কোনো অর্ডার পাওয়া যায়নি।")
-    return render(request, "orders/track.html", {"form": form})
+    # আগে যেগুলো খুলেছেন বা নিজের অ্যাকাউন্টের অর্ডার: আবার আইডি লিখতে হয় না
+    mine = Q(order_id__in=request.session.get("tracked_orders", []))
+    if request.user.is_authenticated:
+        mine |= Q(customer=request.user)
+    recent = list(Order.objects.filter(mine).order_by("-created_at")[:3])
+    for o in recent:
+        o.step = _step_index(o.status) + 1
+    return render(request, "orders/track.html", {
+        "form": form, "recent": recent, "steps": [(k, label, STEP_NOTES[k]) for k, label in ORDER_STEPS],
+        "retention_days": settings.REPORT_RETENTION_DAYS})
 
 
 # ---------------------------------------------------------------- প্রেসক্রিপশন
@@ -224,6 +245,8 @@ def upload_prescription(request):
         Notification.objects.create(message=f"নতুন প্রেসক্রিপশন: {p.name} ({p.contact_no})",
                                     link="/staff/prescriptions/",
                                     audience=Notification.Audience.ADMIN)
-        messages.success(request, "প্রেসক্রিপশন পেয়েছি। আমাদের টিম শিগগিরই আপনাকে ফোন করবে।")
+        request.session["rx_sent"] = {"name": p.name, "phone": p.contact_no}
         return redirect("orders:upload_prescription")
-    return render(request, "orders/upload_prescription.html", {"form": form})
+    return render(request, "orders/upload_prescription.html", {
+        "form": form, "sent": request.session.pop("rx_sent", None) if request.method == "GET" else None,
+        "retention_days": settings.PRESCRIPTION_RETENTION_DAYS, "max_mb": MAX_UPLOAD_MB})
