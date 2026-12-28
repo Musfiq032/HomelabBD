@@ -155,6 +155,30 @@
     sync();
   }
 
+  // ---------------------------------------------------------------- হিরো: একেক ল্যাবের পথ জ্বলে ওঠে
+  var route = document.querySelector("[data-route]");
+  if (route) {
+    var labs = route.querySelectorAll("li a"), sets = [labs].concat(Array.prototype.map.call(route.querySelectorAll("svg"), function (s) {
+      return s.querySelectorAll(".lit");
+    }));
+    var at = 0, timer = null;
+    var light = function (n) {
+      if (n === at) return;
+      at = n;
+      sets.forEach(function (set) { set.forEach(function (el, i) { el.classList.toggle("on", i === n); }); });
+    };
+    var play = function () { if (!calm && !timer && labs.length > 1) timer = setInterval(function () { light((at + 1) % labs.length); }, 3600); };
+    var stop = function () { clearInterval(timer); timer = null; };
+    labs.forEach(function (a, i) {
+      a.addEventListener("pointerenter", function () { light(i); });
+      a.addEventListener("focus", function () { light(i); });
+    });
+    // মাউস বা কিবোর্ড ভেতরে থাকলে থামে, পর্দার বাইরে গেলেও থামে
+    route.addEventListener("pointerenter", stop); route.addEventListener("pointerleave", play);
+    route.addEventListener("focusin", stop); route.addEventListener("focusout", play);
+    new IntersectionObserver(function (e) { if (e[0].isIntersecting) play(); else stop(); }).observe(route);
+  }
+
   // ---------------------------------------------------------------- প্রশ্ন খুললে পাশের ইনফোগ্রাফিক বদলায়
   var faq = document.querySelector("[data-faq]");
   if (faq) {

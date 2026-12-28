@@ -1,0 +1,17 @@
+{# হিরোর ইনফোগ্রাফিক: বাসা থেকে বেছে নেওয়া ল্যাব হয়ে রিপোর্ট। একটির পর একটি ল্যাবের পথ জ্বলে (static/js/home.js); JS ছাড়া প্রথমটি জ্বলে থাকে। #}{% load brand %}
+<div class="route" data-route>
+  <p class="route-end">{% include "partials/icon.html" with n="home" %}<span><strong>আপনার বাসা</strong>সংগ্রাহক এসে নমুনা নেন</span></p>
+  <svg class="route-lines" viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true">
+    {% for lab in labs %}<path d="{{ lab.route_in }}"/>{% endfor %}
+    {% for lab in labs %}<path class="lit{% if forloop.first %} on{% endif %}" d="{{ lab.route_in }}"/>{% endfor %}
+  </svg>
+  <ul>
+    {% for lab in labs %}<li><a href="{% url 'catalog:service_list' %}?lab={{ lab.pk }}"{% if forloop.first %} class="on"{% endif %}><strong>{{ lab.name }}</strong><span>{{ lab.tests|bn }}টি টেস্ট</span></a></li>
+    {% endfor %}
+  </ul>
+  <svg class="route-lines out" viewBox="0 0 600 80" preserveAspectRatio="none" aria-hidden="true">
+    {% for lab in labs %}<path d="{{ lab.route_out }}"/>{% endfor %}
+    {% for lab in labs %}<path class="lit{% if forloop.first %} on{% endif %}" d="{{ lab.route_out }}"/>{% endfor %}
+  </svg>
+  <p class="route-end">{% include "partials/icon.html" with n="report" %}<span><strong>রিপোর্ট অনলাইনে</strong>ওয়েবসাইটে দেখুন, নামিয়ে নিন</span></p>
+</div>

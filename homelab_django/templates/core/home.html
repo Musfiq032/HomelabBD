@@ -15,13 +15,7 @@
       </form>
       <p class="hero-more">{{ service_count|bn }}টি টেস্ট থেকে খুঁজুন, অথবা <a href="{% url 'orders:upload_prescription' %}">প্রেসক্রিপশনের ছবি পাঠান</a></p>
     </div>
-    <div class="hero-labs">
-      <h2>যে ল্যাবে পরীক্ষা করাতে পারেন</h2>
-      <ul>
-        {% for lab in labs %}<li><a href="{% url 'catalog:service_list' %}?lab={{ lab.pk }}"><strong>{{ lab.name }}</strong><span>{{ lab.tests|bn }}টি টেস্ট</span></a></li>
-        {% endfor %}
-      </ul>
-    </div>
+    {% if labs %}{% include "core/_hero_route.html" %}{% endif %}
   </div>
 </section>
 

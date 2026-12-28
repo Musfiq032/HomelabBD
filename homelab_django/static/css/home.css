@@ -1,19 +1,33 @@
 /* হোম পেজের নিজস্ব অংশ: হিরো, নমুনার যাত্রা, দামের তুলনা, প্যাকেজ রেল, প্রেসক্রিপশন */
 
-/* ---------- হিরো: এক রঙের পটভূমি, খোঁজার ঘর আর ল্যাবের তালিকা ---------- */
-.hero { background: var(--navy); color: #fff; }
-.hero-in { width: min(1320px, 100% - 40px); margin: auto; padding: clamp(48px, 7vw, 104px) 0 clamp(56px, 7.5vw, 112px); display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 112px); align-items: end; }
-.hero h1 { font-size: clamp(2.3rem, 5vw, 4.4rem); line-height: 1.28; margin-bottom: .22em; text-wrap: balance; }
+/* ---------- হিরো: গ্রেডিয়েন্ট, খোঁজার ঘর আর নমুনার পথের ইনফোগ্রাফিক ---------- */
+/* ওপরটা নেভি থাকে, যাতে হেডারের সাথে মিশে যায় */
+.hero { color: #fff; background: radial-gradient(95% 105% at 100% 108%, #06908A 0%, rgba(6, 110, 125, .75) 42%, rgba(19, 30, 60, 0) 100%), radial-gradient(80% 80% at 22% 125%, #0A6CAB 0%, rgba(19, 30, 60, 0) 100%), var(--navy); }
+.hero-in { width: min(1320px, 100% - 40px); margin: auto; padding: clamp(48px, 7vw, 104px) 0 clamp(56px, 7.5vw, 112px); display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
+.hero h1 { font-size: clamp(2.3rem, 4.6vw, 4.1rem); line-height: 1.28; margin-bottom: .22em; text-wrap: balance; }
 .hero .lead { font-size: clamp(1.05rem, 1.4vw, 1.2rem); color: #D5DEEC; max-width: 32em; margin-bottom: 28px; }
 .hero .search { border-color: transparent; padding: 8px; max-width: 640px; z-index: 5; }
 .hero-more { margin: 16px 0 0; color: #D5DEEC; }
 .hero-more a { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
-.hero-labs h2 { font-size: 1.05rem; font-weight: 500; color: #B9C5DA; margin-bottom: 10px; }
-.hero-labs ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid #3A4869; }
-.hero-labs a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 18px 0; border-bottom: 1px solid #3A4869; color: #fff; }
-.hero-labs strong { font-size: 1.2rem; font-weight: 600; } .hero-labs span { color: #B9C5DA; white-space: nowrap; }
-.hero-labs a:hover { text-decoration: none; border-color: #fff; } .hero-labs a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
-@media (max-width: 960px) { .hero-in { grid-template-columns: minmax(0, 1fr); } }
+/* বাসা, ল্যাব, রিপোর্ট: তিন সারি, মাঝে দাগ */
+.route { text-align: center; }
+.route-end { display: flex; flex-direction: column-reverse; align-items: center; gap: 12px; margin: 0; line-height: 1.45; color: #D5E6EC; }
+.route-end:last-child { flex-direction: column; }
+.route-end .icon { flex: none; box-sizing: content-box; width: 34px; height: 34px; padding: 15px; border-radius: 50%; background: #fff; color: var(--deep-teal); }
+.route-end strong { display: block; color: #fff; font-size: 1.15rem; }
+.route-lines { display: block; width: 100%; height: 68px; overflow: visible; }
+.route-lines path { fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.route-lines .lit { stroke: #fff; stroke-width: 4; clip-path: inset(-4px -4px 100% -4px); }
+.route-lines .lit.on { clip-path: inset(-4px); transition: clip-path .55s ease-in-out; }
+.route-lines.out .lit.on { transition-delay: .8s; }
+.route ul { list-style: none; margin: 0; padding: 0; display: flex; }
+.route li { flex: 1; min-width: 0; padding: 0 6px; display: flex; }
+.route li a { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 16px 8px; border-radius: var(--radius); border: 1.5px solid rgba(255, 255, 255, .4); color: #fff; line-height: 1.35; transition: background-color .3s, color .3s, border-color .3s; }
+.route li a:hover { text-decoration: none; border-color: #fff; }
+.route li a.on { background: #fff; border-color: #fff; color: var(--navy); transition-delay: .45s; }
+.route li strong { font-weight: 600; } .route li span { font-size: .92rem; }
+@media (max-width: 960px) { .hero-in { grid-template-columns: minmax(0, 1fr); } .route { width: min(600px, 100%); margin: auto; } }
+@media (max-width: 520px) { .route li { padding: 0 3px; } .route li a { padding: 12px 4px; font-size: .88rem; } }
 @media (max-width: 800px) { .hero .btn { padding-inline: 16px; } }
 
 /* ---------- নমুনার যাত্রা ---------- */
