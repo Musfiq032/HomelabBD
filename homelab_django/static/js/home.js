@@ -155,16 +155,6 @@
     sync();
   }
 
-  // ---------------------------------------------------------------- ব্যানার: মাউসের সাথে গভীরতা
-  var hero = document.querySelector("[data-hero]");
-  if (hero && !calm && window.matchMedia("(hover: hover)").matches) {
-    var layers = hero.querySelectorAll("[data-depth]");
-    hero.addEventListener("pointermove", function (e) {
-      var x = e.clientX / window.innerWidth - .5, y = e.clientY / window.innerHeight - .5;
-      layers.forEach(function (l) { l.style.transform = "translate(" + -x * l.dataset.depth * 2 + "px," + -y * l.dataset.depth * .6 + "px)"; });
-    });
-  }
-
   // ---------------------------------------------------------------- প্রশ্ন খুললে পাশের ইনফোগ্রাফিক বদলায়
   var faq = document.querySelector("[data-faq]");
   if (faq) {

@@ -1,66 +1,19 @@
 /* হোম পেজের নিজস্ব অংশ: হিরো, নমুনার যাত্রা, দামের তুলনা, প্যাকেজ রেল, প্রেসক্রিপশন */
 
-/* ---------- হিরো: রাতের শহর, চার ধাপের ইনফোগ্রাফিক ---------- */
-.hero { background: linear-gradient(#0E1731, #17294F 70%); color: #fff; overflow: clip; position: relative; }
-.hero-in { position: relative; z-index: 2; width: min(1320px, 100% - 40px); margin: auto; min-height: min(800px, calc(100svh - var(--header))); display: flex; align-items: center; justify-content: space-between; gap: 40px; pointer-events: none; }
-.hero-text { padding: 32px 0 150px; width: min(560px, 46%); pointer-events: auto; }
-.hero h1 { font-size: clamp(2.3rem, 4.1vw, 3.7rem); line-height: 1.3; margin-bottom: .35em; }
-.hero .lead { font-size: clamp(1.05rem, 1.4vw, 1.2rem); color: #D5DEEC; max-width: 30em; margin-bottom: 26px; }
-.hero .search { border-color: transparent; padding: 8px; }
+/* ---------- হিরো: এক রঙের পটভূমি, খোঁজার ঘর আর ল্যাবের তালিকা ---------- */
+.hero { background: var(--navy); color: #fff; }
+.hero-in { width: min(1320px, 100% - 40px); margin: auto; padding: clamp(48px, 7vw, 104px) 0 clamp(56px, 7.5vw, 112px); display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: clamp(40px, 7vw, 112px); align-items: end; }
+.hero h1 { font-size: clamp(2.3rem, 5vw, 4.4rem); line-height: 1.28; margin-bottom: .22em; text-wrap: balance; }
+.hero .lead { font-size: clamp(1.05rem, 1.4vw, 1.2rem); color: #D5DEEC; max-width: 32em; margin-bottom: 28px; }
+.hero .search { border-color: transparent; padding: 8px; max-width: 640px; z-index: 5; }
 .hero-more { margin: 16px 0 0; color: #D5DEEC; }
-.hero-more a { color: #fff; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--mint); }
-.hero-scene { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; overflow: visible; }
-.hero-scene [data-depth] { transition: transform .5s ease-out; }
-
-/* শুরুর ক্রম: স্কুটার আসে, লেখা ওঠে */
-.ride { animation: ride 1.9s cubic-bezier(.2, .7, .25, 1) both; }
-.ride .wheel > * { transform-box: fill-box; transform-origin: center; animation: spin 1.9s cubic-bezier(.2, .7, .25, 1) both; }
-@keyframes ride { from { transform: translateX(-1000px); } } @keyframes spin { from { transform: rotate(-1900deg); } }
-.hero-text > * { animation: hero-up .9s var(--ease) both; }
-.hero-text > .lead { animation-delay: .1s; } .hero-text > .search { animation-delay: .2s; z-index: 5; } .hero-text > .hero-more { animation-delay: .3s; }
-@keyframes hero-up { from { opacity: 0; translate: 0 26px; } }
-.tw { animation: twinkle 7s ease-in-out var(--d) infinite; } @keyframes twinkle { 0%, 70%, 100% { opacity: 1; } 80% { opacity: .15; } }
-
-/* নলের ভেতর দিয়ে নমুনা এগোয়, পৌঁছালে ধাপটি জ্বলে ওঠে। ১২ সেকেন্ডে এক চক্র */
-.hero-info { flex: none; width: min(600px, 46%); max-height: calc(min(800px, 100svh - var(--header)) - 130px); margin-bottom: 92px; overflow: visible; }
-.tube, .flow { fill: none; stroke-linecap: round; }
-.tube { stroke: #33497A; stroke-width: 16; }
-.flow { stroke: var(--mint); stroke-width: 8; stroke-dasharray: 3; }
-.bead { fill: #fff; stroke: var(--teal); stroke-width: 5; opacity: 0; offset-path: path("M80 80V125Q80 150 105 150H415Q440 150 440 175V265Q440 290 415 290H105Q80 290 80 315V405Q80 430 105 430H415Q440 430 440 455V500"); offset-rotate: 0deg; }
-.stop .off { fill: #1A2850; stroke: #33497A; stroke-width: 6; }
-.stop .ping { fill: none; stroke: var(--mint); stroke-width: 4; opacity: 0; }
-.hero-info .num { font-size: 38px; font-weight: 700; fill: #8FA3C8; }
-.say-h { font-size: 29px; font-weight: 700; fill: #fff; } .say-t { font-size: 21px; fill: #D5DEEC; }
-@media (prefers-reduced-motion: no-preference) {
-  .flow { animation: flow 12s infinite both; }
-  .bead { animation: bead 12s infinite both; }
-  .on-disc { animation: 12s infinite both; } .say { animation: 12s infinite both; } .ping { animation: 12s infinite both; }
-  .s1 .on-disc { animation-name: disc1; } .s1 .say { animation-name: say1; } .s1 .ping { animation-name: ping1; }
-  .s2 .on-disc { animation-name: disc2; } .s2 .say { animation-name: say2; } .s2 .ping { animation-name: ping2; }
-  .s3 .on-disc { animation-name: disc3; } .s3 .say { animation-name: say3; } .s3 .ping { animation-name: ping3; }
-  .s4 .on-disc { animation-name: disc4; } .s4 .say { animation-name: say4; } .s4 .ping { animation-name: ping4; }
-  .bub { animation: bub 1.8s ease-in infinite; } .b2 { animation-delay: -.9s; }
-}
-@keyframes flow { 0%, 6% { stroke-dashoffset: 3; opacity: 1; } 22%, 28% { stroke-dashoffset: 2; } 44%, 50% { stroke-dashoffset: 1; } 66%, 94% { stroke-dashoffset: 0; opacity: 1; } 98%, 100% { stroke-dashoffset: 0; opacity: 0; } }
-@keyframes bead { 0%, 6% { offset-distance: 0%; opacity: 0; } 8% { opacity: 1; } 22%, 28% { offset-distance: 33.33%; } 44%, 50% { offset-distance: 66.67%; } 64% { opacity: 1; } 66%, 100% { offset-distance: 100%; opacity: 0; } }
-@keyframes disc1 { 0%, 1% { transform: scale(0); } 4% { transform: scale(1.1); } 6%, 94% { transform: none; opacity: 1; } 98%, 100% { transform: none; opacity: 0; } }
-@keyframes say1 { 0%, 1% { opacity: .72; } 5%, 94% { opacity: 1; } 98%, 100% { opacity: .72; } }
-@keyframes ping1 { 0%, 3% { transform: none; opacity: 0; } 4% { opacity: .9; } 11%, 100% { transform: scale(1.45); opacity: 0; } }
-@keyframes disc2 { 0%, 21% { transform: scale(0); } 24% { transform: scale(1.1); } 26%, 94% { transform: none; opacity: 1; } 98%, 100% { transform: none; opacity: 0; } }
-@keyframes say2 { 0%, 21% { opacity: .72; } 25%, 94% { opacity: 1; } 98%, 100% { opacity: .72; } }
-@keyframes ping2 { 0%, 23% { transform: none; opacity: 0; } 24% { opacity: .9; } 31%, 100% { transform: scale(1.45); opacity: 0; } }
-@keyframes disc3 { 0%, 43% { transform: scale(0); } 46% { transform: scale(1.1); } 48%, 94% { transform: none; opacity: 1; } 98%, 100% { transform: none; opacity: 0; } }
-@keyframes say3 { 0%, 43% { opacity: .72; } 47%, 94% { opacity: 1; } 98%, 100% { opacity: .72; } }
-@keyframes ping3 { 0%, 45% { transform: none; opacity: 0; } 46% { opacity: .9; } 53%, 100% { transform: scale(1.45); opacity: 0; } }
-@keyframes disc4 { 0%, 65% { transform: scale(0); } 68% { transform: scale(1.1); } 70%, 94% { transform: none; opacity: 1; } 98%, 100% { transform: none; opacity: 0; } }
-@keyframes say4 { 0%, 65% { opacity: .72; } 69%, 94% { opacity: 1; } 98%, 100% { opacity: .72; } }
-@keyframes ping4 { 0%, 67% { transform: none; opacity: 0; } 68% { opacity: .9; } 75%, 100% { transform: scale(1.45); opacity: 0; } }
-@keyframes bub { from { transform: none; opacity: 1; } to { transform: translateY(-14px); opacity: 0; } }
-@media (max-width: 1100px) {
-  .hero-in { min-height: 0; flex-direction: column; align-items: stretch; gap: 36px; width: calc(100% - 40px); }
-  .hero-text { padding: 32px 0 0; width: min(620px, 100%); }
-  .hero-info { width: min(520px, 100%); max-height: none; margin: 0 auto 120px; }
-}
+.hero-more a { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+.hero-labs h2 { font-size: 1.05rem; font-weight: 500; color: #B9C5DA; margin-bottom: 10px; }
+.hero-labs ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid #3A4869; }
+.hero-labs a { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 18px 0; border-bottom: 1px solid #3A4869; color: #fff; }
+.hero-labs strong { font-size: 1.2rem; font-weight: 600; } .hero-labs span { color: #B9C5DA; white-space: nowrap; }
+.hero-labs a:hover { text-decoration: none; border-color: #fff; } .hero-labs a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+@media (max-width: 960px) { .hero-in { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 800px) { .hero .btn { padding-inline: 16px; } }
 
 /* ---------- নমুনার যাত্রা ---------- */
@@ -143,6 +96,3 @@
 .faq-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 24px 72px; align-items: start; }
 .faq-all { margin: 24px 0 0; font-weight: 600; }
 @media (max-width: 860px) { .faq-split { grid-template-columns: minmax(0, 1fr); } }
-
-/* কম মোশন চাইলে দৃশ্য স্থির থাকে, অন্তহীন অ্যানিমেশন চলে না */
-@media (prefers-reduced-motion: reduce) { .hero-scene * { animation: none !important; } }

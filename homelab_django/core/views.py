@@ -1,4 +1,4 @@
-from django.db.models import Min
+from django.db.models import Count, Min
 from django.shortcuts import render
 from django.urls import reverse
 
@@ -35,7 +35,9 @@ def home(request):
         "banners": Banner.objects.active(),
         "popular_services": popular,
         "packages": Package.objects.active().select_related("lab", "category").prefetch_related("services"),
-        "labs": Lab.objects.filter(status=Status.ACTIVE, prices__isnull=False).distinct(),  # দাম আছে এমন ল্যাব
+        # দাম আছে এমন ল্যাব, আর সেখানে কয়টি টেস্ট করানো যায়
+        "labs": (Lab.objects.filter(status=Status.ACTIVE, prices__price__gt=0, prices__service__in=Service.objects.active())
+                 .annotate(tests=Count("prices__service", distinct=True)).order_by("-tests")),
         "service_count": Service.objects.active().count(),
     }
     return render(request, "core/home.html", context)
