@@ -102,13 +102,17 @@ class BanglaSearchTests(TestCase):
         self.assertEqual(self.names("disorders"), ["TSH (Thyroid Stimulating Hormone)"])
 
 
-class HomeLabCountTests(TestCase):
-    def test_home_counts_only_labs_with_prices(self):
+class HomeLabNamesTests(TestCase):
+    def test_hero_names_no_lab_and_unpriced_labs_stay_hidden(self):
         lab = Lab.objects.create(code="A", name="Lab A")
         Lab.objects.create(code="B", name="Lab B")  # কোনো দাম নেই
         LabPrice.objects.create(service=Service.objects.create(code=1, name="CBC"), lab=lab, price=400, b2b_price=200)
         r = self.client.get(reverse("core:home"))
-        self.assertEqual(list(r.context["labs"]), [lab])
+        html = r.content.decode()
+        hero = html[html.index('<section class="hero"'):html.index('data-journey')]
+        self.assertNotIn("Lab A", hero)  # ল্যাব বদলাতে পারে, তাই ব্যানারে নাম থাকে না
+        self.assertContains(r, "Lab A")  # দামের তুলনায় থাকে
+        self.assertNotContains(r, "Lab B")
 
 
 class ServiceFilterTests(TestCase):
