@@ -1,0 +1,26 @@
+{# হিরোর ইনফোগ্রাফিক: শরীরের কোন অংশের টেস্ট। অঙ্গের জায়গা মোটামুটি, চেনার জন্য; গ্রুপ ও সংখ্যা core/views.py-র body_map থেকে #}{% load brand %}
+<div class="body-map" data-body>
+  <svg viewBox="0 0 560 520" aria-hidden="true">
+    <defs>
+      <linearGradient id="body-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset="1" stop-color="#2CC9B5" stop-opacity=".12"/></linearGradient>
+      <linearGradient id="body-fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+      <mask id="body-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="560" height="520"><path fill="url(#body-fade)" d="M0 0H560V520H0Z"/></mask>
+    </defs>
+    <g class="figure" mask="url(#body-mask)">
+      <path d="M280 18C312 18 326 42 325 74C337 70 336 98 322 97C319 110 312 119 304 126L304 154C304 176 320 182 348 190C386 200 402 222 406 262L420 396L430 560L394 560L382 402L366 296L358 396C358 440 370 476 374 560L186 560C190 476 202 440 202 396L194 296L178 402L166 560L130 560L140 396L154 262C158 222 174 200 212 190C240 182 256 176 256 154L256 126C248 119 241 110 238 97C224 98 223 70 235 74C234 42 248 18 280 18Z"/>
+    </g>
+    {% for b in body_map %}
+    {% if b.part == "thyroid" %}<g class="organ{% if forloop.first %} on{% endif %}"><path class="lead" d="M448 172H336L304 167"/><g class="shape"><path d="M280 173C274 181 261 182 259 169C257 153 269 150 278 165H282C291 150 303 153 301 169C299 182 286 181 280 173Z"/></g></g>
+    {% elif b.part == "heart" %}<g class="organ{% if forloop.first %} on{% endif %}"><path class="lead" d="M448 274H356L328 272"/><g class="shape"><path d="M298 300C262 276 266 246 285 246C294 246 298 254 298 258C299 254 304 246 313 247C331 250 332 278 298 300Z"/></g></g>
+    {% elif b.part == "pancreas" %}<g class="organ{% if forloop.first %} on{% endif %}"><path class="lead" d="M448 384H344"/><g class="shape"><path d="M260 392C260 380 275 379 289 381C307 383 320 370 335 372C343 374 343 383 334 387C318 396 300 394 286 398C272 404 260 402 260 392Z"/></g></g>
+    {% elif b.part == "liver" %}<g class="organ{% if forloop.first %} on{% endif %}"><path class="lead" d="M112 262H186L226 318"/><g class="shape"><path d="M210 332C212 313 242 308 281 314C303 318 315 321 318 326C306 341 284 346 268 356C248 369 221 369 213 356C209 349 209 340 210 332Z"/></g></g>
+    {% elif b.part == "kidney" %}<g class="organ{% if forloop.first %} on{% endif %}"><path class="lead" d="M112 366H188L222 428"/><g class="shape"><path d="M238 414C224 414 219 428 221 443C223 457 235 463 243 455C249 449 243 443 243 435C243 427 250 414 238 414Z"/><path d="M322 414C336 414 341 428 339 443C337 457 325 463 317 455C311 449 317 443 317 435C317 427 310 414 322 414Z"/></g></g>
+    {% elif b.part == "blood" %}<g class="organ{% if forloop.first %} on{% endif %}"><path class="lead" d="M112 470H130L150 416"/><g class="shape"><path d="M159 376C163 387 173 393 173 404A14 14 0 0 1 145 404C145 393 155 387 159 376Z"/></g></g>
+    {% endif %}{% endfor %}
+  </svg>
+  <ul>
+    {% for b in body_map %}<li class="at-{{ b.part }}"><a href="{% url 'catalog:service_list' %}?group={{ b.group.pk }}"{% if forloop.first %} class="on"{% endif %}><strong>{{ b.group.label }}</strong><span>{{ b.group.tests|bn }}টি টেস্ট</span></a></li>
+    {% endfor %}
+  </ul>
+  <p>যে অংশে চাপবেন, তার টেস্ট দেখাবে</p>
+</div>

@@ -1,11 +1,25 @@
-from django.db.models import Min
+from django.db.models import Count, Min, Q
 from django.shortcuts import render
 from django.urls import reverse
 
-from catalog.models import Banner, Package, Service
+from catalog.models import Banner, Package, Service, ServiceGroup
+from core.models import Status
 from orders.cart import setting_amount
 
 from .faq import faq_groups
+
+
+# হিরোর শরীরের মানচিত্র: গ্রুপের নাম (অ্যাডমিনে যেমন আছে) -> templates/core/_hero_body.html-এর অংশ
+BODY_PARTS = {"Thyroid Disorders": "thyroid", "Heart Disease": "heart", "Diabetes": "pancreas",
+              "Liver Disease": "liver", "Kidney Disease": "kidney", "Hematology": "blood"}
+
+
+def body_map():
+    """মানচিত্রের গ্রুপগুলো, কয়টি টেস্ট আছে তাসহ; যে গ্রুপে এখন টেস্ট নেই সেটি বাদ।"""
+    groups = {g.name: g for g in ServiceGroup.objects.filter(
+        type=ServiceGroup.Type.SERVICE, status=Status.ACTIVE, name__in=BODY_PARTS,
+    ).annotate(tests=Count("services", filter=Q(services__status=Status.ACTIVE))).filter(tests__gt=0)}
+    return [{"part": part, "group": groups[name]} for name, part in BODY_PARTS.items() if name in groups]
 
 
 def home(request):
@@ -34,6 +48,7 @@ def home(request):
         "banners": Banner.objects.active(),
         "popular_services": popular,
         "packages": Package.objects.active().select_related("lab", "category").prefetch_related("services"),
+        "body_map": body_map(),
         "service_count": Service.objects.active().count(),
     }
     return render(request, "core/home.html", context)

@@ -115,6 +115,18 @@ class HomeLabNamesTests(TestCase):
         self.assertNotContains(r, "Lab B")
 
 
+class HomeBodyMapTests(TestCase):
+    def test_map_shows_only_groups_with_tests(self):
+        heart = ServiceGroup.objects.create(name="Heart Disease")
+        ServiceGroup.objects.create(name="Liver Disease")  # কোনো টেস্ট নেই
+        Service.objects.create(code=1, name="Troponin I", group=heart)
+        Service.objects.create(code=2, name="Old test", group=heart, status="inactive")
+        r = self.client.get(reverse("core:home"))
+        self.assertEqual([(b["part"], b["group"].tests) for b in r.context["body_map"]], [("heart", 1)])
+        self.assertContains(r, "?group=%d" % heart.pk)
+        self.assertNotContains(r, "at-liver")
+
+
 class ServiceFilterTests(TestCase):
     @classmethod
     def setUpTestData(cls):

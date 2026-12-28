@@ -155,6 +155,27 @@
     sync();
   }
 
+  // ---------------------------------------------------------------- হিরো: শরীরের মানচিত্র
+  var map = document.querySelector("[data-body]");
+  if (map) {
+    var organs = map.querySelectorAll(".organ"), names = map.querySelectorAll("li a"), at = 0, timer = null;
+    var light = function (n) {
+      at = n;
+      [organs, names].forEach(function (set) { set.forEach(function (el, i) { el.classList.toggle("on", i === n); }); });
+    };
+    var play = function () { if (!calm && !timer && names.length > 1) timer = setInterval(function () { light((at + 1) % names.length); }, 2400); };
+    var stop = function () { clearInterval(timer); timer = null; };
+    names.forEach(function (a, i) {
+      a.addEventListener("focus", function () { light(i); });
+      [a, organs[i]].forEach(function (el) { el.addEventListener("pointerenter", function () { light(i); }); });
+      organs[i].addEventListener("click", function () { a.click(); });
+    });
+    // মাউস বা কিবোর্ড ভেতরে থাকলে, আর পর্দার বাইরে গেলে থামে
+    map.addEventListener("pointerenter", stop); map.addEventListener("pointerleave", play);
+    map.addEventListener("focusin", stop); map.addEventListener("focusout", play);
+    new IntersectionObserver(function (e) { if (e[0].isIntersecting) play(); else stop(); }).observe(map);
+  }
+
   // ---------------------------------------------------------------- প্রশ্ন খুললে পাশের ইনফোগ্রাফিক বদলায়
   var faq = document.querySelector("[data-faq]");
   if (faq) {
