@@ -1,21 +1,11 @@
-from django.db.models import Count, Min
+from django.db.models import Min
 from django.shortcuts import render
 from django.urls import reverse
 
-from catalog.models import Banner, Lab, Package, Service
-from core.models import Status
+from catalog.models import Banner, Package, Service
 from orders.cart import setting_amount
 
 from .faq import faq_groups
-
-
-def lab_routes(labs):
-    """হিরোর ইনফোগ্রাফিকের দাগ: মাঝখান (x=300) থেকে প্রতিটি ল্যাবের কলামে, আবার মাঝখানে। দৃশ্যের মাপ 600 x 80।"""
-    for i, lab in enumerate(labs):
-        x = round(600 * (i + .5) / len(labs))
-        lab.route_in = f"M300 0C300 48 {x} 32 {x} 80"
-        lab.route_out = f"M{x} 0C{x} 48 300 32 300 80"
-    return labs
 
 
 def home(request):
@@ -37,10 +27,6 @@ def home(request):
     # যেগুলোর দাম ল্যাবভেদে আলাদা সেগুলো আগে, নইলে তুলনার বারগুলো সমান দেখায়
     pairs = sorted(zip(popular, compare), key=lambda x: len({p["price"] for p in x[1]["prices"]}) < 2)
     popular, compare = [s for s, _ in pairs], [c for _, c in pairs]
-    # দাম আছে এমন ল্যাব, আর সেখানে কয়টি টেস্ট করানো যায়
-    labs = lab_routes(list(
-        Lab.objects.filter(status=Status.ACTIVE, prices__price__gt=0, prices__service__in=Service.objects.active())
-        .annotate(tests=Count("prices__service", distinct=True)).order_by("-tests")[:4]))
     context = {
         "compare": compare,
         "collection_charge": setting_amount("Collection charge", "200"),
@@ -48,7 +34,6 @@ def home(request):
         "banners": Banner.objects.active(),
         "popular_services": popular,
         "packages": Package.objects.active().select_related("lab", "category").prefetch_related("services"),
-        "labs": labs,
         "service_count": Service.objects.active().count(),
     }
     return render(request, "core/home.html", context)

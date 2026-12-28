@@ -5,8 +5,8 @@
 {% block content %}
 <section class="hero" data-hero>
   <div class="hero-in">
-    <div class="hero-text">
-      <h1>ঘরে বসে নমুনা দিন, রিপোর্ট পান হাতে</h1>
+    <h1>ঘরে বসে নমুনা দিন, রিপোর্ট পান হাতে</h1>
+    <div class="hero-find">
       <p class="lead">আমাদের সংগ্রাহক আপনার বাসায় গিয়ে নমুনা নেবেন। পরীক্ষা হবে আপনার বেছে নেওয়া ল্যাবে।</p>
       <form class="search" action="{% url 'catalog:service_list' %}" method="get" role="search" data-suggest-box>
         {% include "partials/icon.html" with n="search" %}
@@ -15,7 +15,7 @@
       </form>
       <p class="hero-more">{{ service_count|bn }}টি টেস্ট থেকে খুঁজুন, অথবা <a href="{% url 'orders:upload_prescription' %}">প্রেসক্রিপশনের ছবি পাঠান</a></p>
     </div>
-    {% if labs %}{% include "core/_hero_route.html" %}{% endif %}
+    {% include "core/_hero_line.html" %}
   </div>
 </section>
 

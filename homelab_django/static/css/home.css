@@ -1,33 +1,34 @@
 /* হোম পেজের নিজস্ব অংশ: হিরো, নমুনার যাত্রা, দামের তুলনা, প্যাকেজ রেল, প্রেসক্রিপশন */
 
-/* ---------- হিরো: গ্রেডিয়েন্ট, খোঁজার ঘর আর নমুনার পথের ইনফোগ্রাফিক ---------- */
+/* ---------- হিরো: গ্রেডিয়েন্ট, খোঁজার ঘর আর এক দাগের ইনফোগ্রাফিক ---------- */
 /* ওপরটা নেভি থাকে, যাতে হেডারের সাথে মিশে যায় */
-.hero { color: #fff; background: radial-gradient(95% 105% at 100% 108%, #06908A 0%, rgba(6, 110, 125, .75) 42%, rgba(19, 30, 60, 0) 100%), radial-gradient(80% 80% at 22% 125%, #0A6CAB 0%, rgba(19, 30, 60, 0) 100%), var(--navy); }
-.hero-in { width: min(1320px, 100% - 40px); margin: auto; padding: clamp(48px, 7vw, 104px) 0 clamp(56px, 7.5vw, 112px); display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: clamp(40px, 6vw, 96px); align-items: center; }
-.hero h1 { font-size: clamp(2.3rem, 4.6vw, 4.1rem); line-height: 1.28; margin-bottom: .22em; text-wrap: balance; }
-.hero .lead { font-size: clamp(1.05rem, 1.4vw, 1.2rem); color: #D5DEEC; max-width: 32em; margin-bottom: 28px; }
-.hero .search { border-color: transparent; padding: 8px; max-width: 640px; z-index: 5; }
-.hero-more { margin: 16px 0 0; color: #D5DEEC; }
+.hero { color: #fff; overflow: clip; background: radial-gradient(95% 105% at 100% 108%, #06908A 0%, rgba(6, 110, 125, .75) 42%, rgba(19, 30, 60, 0) 100%), radial-gradient(80% 80% at 22% 125%, #0A6CAB 0%, rgba(19, 30, 60, 0) 100%), var(--navy); }
+.hero-in { width: min(1320px, 100% - 40px); margin: auto; padding: clamp(40px, 5vw, 76px) 0 clamp(44px, 4.5vw, 68px); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(36px, 4.5vw, 68px) clamp(32px, 5vw, 80px); align-items: center; }
+.hero h1 { font-size: clamp(2.3rem, 4.6vw, 4.1rem); line-height: 1.28; margin: 0; text-wrap: balance; }
+.hero .lead { font-size: clamp(1.05rem, 1.4vw, 1.2rem); color: #D5DEEC; max-width: 32em; margin-bottom: 22px; }
+.hero .search { border-color: transparent; padding: 8px; z-index: 5; }
+.hero-more { margin: 14px 0 0; color: #D5DEEC; }
 .hero-more a { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
-/* বাসা, ল্যাব, রিপোর্ট: তিন সারি, মাঝে দাগ */
-.route { text-align: center; }
-.route-end { display: flex; flex-direction: column-reverse; align-items: center; gap: 12px; margin: 0; line-height: 1.45; color: #D5E6EC; }
-.route-end:last-child { flex-direction: column; }
-.route-end .icon { flex: none; box-sizing: content-box; width: 34px; height: 34px; padding: 15px; border-radius: 50%; background: #fff; color: var(--deep-teal); }
-.route-end strong { display: block; color: #fff; font-size: 1.15rem; }
-.route-lines { display: block; width: 100%; height: 68px; overflow: visible; }
-.route-lines path { fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.route-lines .lit { stroke: #fff; stroke-width: 4; clip-path: inset(-4px -4px 100% -4px); }
-.route-lines .lit.on { clip-path: inset(-4px); transition: clip-path .55s ease-in-out; }
-.route-lines.out .lit.on { transition-delay: .8s; }
-.route ul { list-style: none; margin: 0; padding: 0; display: flex; }
-.route li { flex: 1; min-width: 0; padding: 0 6px; display: flex; }
-.route li a { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 16px 8px; border-radius: var(--radius); border: 1.5px solid rgba(255, 255, 255, .4); color: #fff; line-height: 1.35; transition: background-color .3s, color .3s, border-color .3s; }
-.route li a:hover { text-decoration: none; border-color: #fff; }
-.route li a.on { background: #fff; border-color: #fff; color: var(--navy); transition-delay: .45s; }
-.route li strong { font-weight: 600; } .route li span { font-size: .92rem; }
-@media (max-width: 960px) { .hero-in { grid-template-columns: minmax(0, 1fr); } .route { width: min(600px, 100%); margin: auto; } }
-@media (max-width: 520px) { .route li { padding: 0 3px; } .route li a { padding: 12px 4px; font-size: .88rem; } }
+
+/* এক দাগের ইনফোগ্রাফিক: দাগ বাঁ থেকে ডানে আঁকা হয়, তারপর টিল আলো দাগ ধরে ঘোরে */
+.line { grid-column: 1 / -1; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); text-align: center; line-height: 1.5; }
+.line svg { display: block; width: 100%; overflow: visible; margin-bottom: 14px; }
+.line path { fill: none; stroke-width: 5; stroke-linejoin: round; }
+.line .fill path { fill: var(--mint); }
+.line .ink { stroke: #fff; }
+.line .run { stroke: var(--mint); stroke-dasharray: .22 1.3; stroke-dashoffset: .23; }
+.line strong { display: block; font-size: 1.25rem; }
+.line span { color: #D5E6EC; }
+@media (prefers-reduced-motion: no-preference) {
+  .line .ink { stroke-dasharray: 1.01; animation: ink .85s calc(var(--i) * .8s + .2s) ease-in-out both; }
+  .line .fill { animation: fill-in .5s calc(var(--i) * .8s + .9s) ease-out both; }
+  .line .run { animation: run 9s calc(var(--i) * 1.5s + 4.5s) linear infinite; }
+}
+@keyframes ink { from { stroke-dashoffset: 1.01; } to { stroke-dashoffset: 0; } }
+@keyframes fill-in { from { opacity: 0; } }
+@keyframes run { 0% { stroke-dashoffset: .23; } 20%, 100% { stroke-dashoffset: -1.01; } }
+@media (max-width: 960px) { .hero-in { grid-template-columns: minmax(0, 1fr); gap: 20px; } .line { margin-top: 24px; } }
+@media (max-width: 600px) { .line { grid-template-columns: 1fr 1fr; row-gap: 28px; } .line svg { margin-bottom: 8px; } .line strong { font-size: 1.1rem; } .line span { display: block; font-size: .95rem; padding: 0 6px; } }
 @media (max-width: 800px) { .hero .btn { padding-inline: 16px; } }
 
 /* ---------- নমুনার যাত্রা ---------- */
